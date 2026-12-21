@@ -11,10 +11,14 @@
 
   // ───────── state ─────────
   const blankUI = () => ({ theme: "auto", vars: {}, status: DEF_STATUS.slice(), cview: "cards",
-    home: Object.keys(SECTIONS).map(k => [k, 1]) });
-  const blank = () => ({ v: 2, upd: 0, setup: null, m: {}, unlock: {}, done: {}, grade: {}, ui: blankUI(), hist: {}, customPresets: {} });
+    home: Object.keys(SECTIONS).map(k => [k, 1]),
+    lessonFont: "sans", mathScale: 1.1, width: "normal", solOpen: false,
+    examShuffle: { items: false, choices: false }, finalMinutes: 0, examCfg: {} });
+  const blank = () => ({ v: 2, upd: 0, setup: null, m: {}, unlock: {}, done: {}, grade: {}, ui: blankUI(), hist: {}, customPresets: {},
+    q: {}, fin: {}, exams: [], run: null, mig: {} });
   const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || "null") || d; } catch (e) { return d; } };
   const norm = o => { const s = Object.assign(blank(), o || {}); s.ui = Object.assign(blankUI(), s.ui || {});
+    s.ui.examShuffle = Object.assign({ items: false, choices: false }, s.ui.examShuffle);
     for (const k of Object.keys(SECTIONS)) if (!s.ui.home.some(h => h[0] === k)) s.ui.home.push([k, 1]); return s; };
   let S = norm(load(LS, null));
   if (!localStorage.getItem(LS)) {                          // migrate v1
@@ -31,6 +35,7 @@
   function index() {
     P = presets()[S.setup && S.setup.preset] || window.PRESETS["pup-2022"];
     C = P.courses; byCode = Object.fromEntries(C.map(c => [c.code, c]));
+    for (const d of P.drills || []) byCode["drill:" + d.content] = { code: "drill:" + d.content, title: d.subject + " board drill", content: d.content, kind: "drill", modules: [], pre: [], y: 0, s: 1, units: 0 };
     LINE = {}; COVER = {};
     for (const sub of T) for (const tc of sub.courses) for (const [id, topic, items] of tc.lines) LINE[id] = { id, topic, items, subj: sub, tc };
     C.filter(c => c.kind !== "lab").forEach(c => c.modules.forEach((m, i) => (m[1] || []).forEach(id => (COVER[id] ||= []).push({ c, i }))));
@@ -74,6 +79,9 @@
     for (const [k] of THEME_VARS) st.setProperty("--" + k, v[k]);
     st.fontSize = L.font + "px";
     document.body.classList.toggle("compact", L.density === "compact");
+    document.body.classList.toggle("serif", S.ui.lessonFont === "serif");
+    document.body.classList.toggle("wide", S.ui.width === "wide");
+    st.setProperty("--math", S.ui.mathScale || 1.1);
     const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = v.card;
   }
   mq.addEventListener("change", () => { applyLook(); });
@@ -107,7 +115,11 @@
   }
 
   // ───────── reviewer scores (async fill-in) ─────────
-  const revScore = r => Reviewers.score(r);   // answer files are cached inside Reviewers; saves are re-read each time
+  async function contentScore(slug) {
+    const C = await Content.load(slug); if (!C) return null;
+    if (Content.migrate(C, S)) save(true);
+    return Content.score(C, S);
+  }
   const fmtScore = b => b && b.done ? `${Math.round(100 * b.right / b.done)}% <span class="mute">(${b.right}/${b.done})</span>` : `<span class="mute">—</span>`;
 
   // ───────── views ─────────
@@ -165,7 +177,7 @@
     },
     gaps() {
       const gaps = []; C.forEach(c => c.modules.forEach((m, i) => { if (m[2] && m[2].gap && !isLocked(c) && mod(c, i).s === 0) gaps.push({ c, m }); }));
-      const need = C.filter(c => c.kind === "board" && !c.reviewer && !isLocked(c));
+      const need = C.filter(c => c.kind === "board" && !c.content && !isLocked(c));
       let h = "";
       if (gaps.length) h += `<div class="banner"><b>TOS topics missing from your reviewers (${gaps.length})</b> · ` + gaps.map(x => `<a href="${link(x.c)}">${esc(x.c.code)}: ${esc(x.m[0])}</a>`).join(" · ") + `</div>`;
       if (need.length) h += `<div class="banner"><b>Board courses with no reviewer yet (${need.length})</b> · ` + need.map(c => `<a href="${link(c)}">${esc(c.code)} ${esc(c.title)}</a>`).join(" · ") + `</div>`;
@@ -197,7 +209,7 @@
     if (isThisSem(c)) out.push(`<span class="chip rev">now</span>`);
     if (c.kind === "milestone") out.push(`<span class="chip">${S.done[c.code] ? "done" : "milestone"}</span>`);
     if (c.kind === "lab") out.push(`<span class="chip">lab</span>`);
-    if (c.reviewer) out.push(`<span class="chip rev" data-rev="${esc(c.code)}">reviewer</span>`);
+    if (c.content) out.push(`<span class="chip rev" data-rev="${esc(c.code)}">reviewer</span>`);
     else if (c.kind === "board" && !lock) out.push(`<span class="chip need">no reviewer</span>`);
     [...new Set(c.modules.flatMap(m => m[1] || []).map(id => id.split("-")[0]))].forEach(s => out.push(`<span class="chip">${s}</span>`));
     if (c.modules.some(m => m[2] && m[2].gap)) out.push(`<span class="chip gap">gap</span>`);
@@ -235,15 +247,15 @@
       ((c.pre || []).length ? ` · Prereq: ${c.pre.map(p => byCode[p] ? `<a href="${link(byCode[p])}">${esc(p)}</a>` : esc(p)).join(", ")}` : "") + `</p><div class="toolbar">`;
     if (c.y > curYear()) h += `<button data-act="unlock">${lock ? "Unlock this course" : "Lock again"}</button>`;
     h += `<label class="small mute">Final grade <input data-act="grade" size="5" value="${esc(S.grade[c.code] || "")}" placeholder="e.g. 1.25"></label>`;
-    if (c.reviewer) h += `<a class="chip rev" href="${esc(c.reviewer.path)}">Open ${esc(c.reviewer.label)} ↗</a><span class="small mute" id="revtot"></span>`;
-    else if (c.kind === "board") h += `<span class="chip need">No reviewer yet — modules follow CHED + TOS</span>`;
+    if (!c.content && c.kind === "board") h += `<span class="chip need">No reviewer content yet — modules follow CHED + TOS</span>`;
     h += `</div>`;
+    if (c.content) h += `<div id="studyblock" class="mute small">Loading reviewer…</div>`;
     if (lock) h += `<div class="banner">Locked: later-year course. You can still plan, but it's not current work.</div>`;
     if (!c.modules.length) return h + `<div class="card"><label><input type="checkbox" data-act="done" ${S.done[c.code] ? "checked" : ""}> Completed</label>
       <p class="mute small">No board items map to this course. Track it as a milestone.</p></div>`;
 
     h += `<div class="card"><table class="mods"><thead><tr><th>#</th><th>Module</th><th class="hide-sm">TOS</th><th>Status</th>
-      ${c.reviewer ? `<th>Quiz</th>` : ""}<th class="hide-sm">Confidence</th><th class="hide-sm">Last</th></tr></thead><tbody>`;
+      ${c.content ? `<th>Quiz</th><th></th>` : ""}<th class="hide-sm">Confidence</th><th class="hide-sm">Last</th></tr></thead><tbody>`;
     c.modules.forEach((m, i) => {
       const st = mod(c, i);
       h += `<tr data-i="${i}"><td>${i + 1}</td><td>${esc(m[0])}${m[2] && m[2].gap ? ` <span class="chip gap" title="In TOS, not in your reviewer">gap</span>` : ""}
@@ -251,7 +263,7 @@
         <textarea data-act="note" rows="1" placeholder="notes, weak spots, page refs">${esc(st.n || "")}</textarea></td>
         <td class="hide-sm"><div class="pill-list">${(m[1] || []).map(id => `<a class="chip" href="#/board/${id.split("-")[0]}" title="${esc(LINE[id] ? LINE[id].topic : "")}">${id}</a>`).join("") || `<span class="small mute">—</span>`}</div></td>
         <td><select class="st" data-act="s" data-s="${st.s}">${[0, 1, 2, 3].map(k => `<option value="${k}" ${k === st.s ? "selected" : ""}>${stName(k)}</option>`).join("")}</select></td>
-        ${c.reviewer ? `<td class="quiz small">…</td>` : ""}
+        ${c.content ? `<td class="quiz small">…</td><td>${m[2] && m[2].gap ? "" : `<a class="btnlike sm" href="#/c/${encodeURIComponent(c.code)}/m/${i + 1}">Study</a>`}</td>` : ""}
         <td class="hide-sm"><span class="conf">${[1, 2, 3, 4, 5].map(k => `<b data-act="c" data-v="${k}" class="${k <= st.c ? "on" : ""}">★</b>`).join("")}</span></td>
         <td class="hide-sm small mute">${date(st.t)}${st.t ? `<br>${daysAgo(st.t)}d ago` : ""}</td></tr>`;
     });
@@ -268,9 +280,9 @@
     return h;
   }
   async function fillCourseQuiz(c) {
-    if (!c || !c.reviewer) return;
-    const sc = await revScore(c.reviewer);
-    const tot = $("#revtot"); if (tot) tot.innerHTML = sc ? `Overall ${fmtScore(sc.total)}${sc.partial ? " · open via GitHub Pages for per-module scores" : ""}` : "No answers saved in this browser yet";
+    if (!c || !c.content) return;
+    const blk = $("#studyblock"); if (blk) blk.outerHTML = `<div id="studyblock">${await study.studyBlock(c)}</div>`;
+    const sc = await contentScore(c.content);
     document.querySelectorAll("table.mods tr[data-i]").forEach(tr => {
       const i = +tr.dataset.i, b = sc && sc.byMod[i + 1], cell = tr.querySelector(".quiz");
       if (cell) cell.innerHTML = c.modules[i][2] && c.modules[i][2].gap ? `<span class="mute">not in reviewer</span>` : fmtScore(b);
@@ -282,7 +294,7 @@
   }
   async function fillCardQuiz() {
     for (const el of document.querySelectorAll("[data-rev]")) {
-      const c = byCode[el.dataset.rev]; const sc = c && await revScore(c.reviewer);
+      const c = byCode[el.dataset.rev]; const sc = c && await contentScore(c.content);
       if (sc && sc.total.done) el.textContent = `quiz ${Math.round(100 * sc.total.right / sc.total.done)}%`;
     }
   }
@@ -290,8 +302,8 @@
   function viewBoard(focus) {
     let h = `<h1>ECELE board map</h1><p class="mute">PRC Board of ECE enhanced TOS (Res. 2022-10). Each subject = 100 items.
       A line's readiness averages every module that covers it. Lines with no module are true gaps.</p>`;
-    const rv = P.boardReviewers || [];
-    if (rv.length) h += `<div class="toolbar">` + rv.map((r, k) => `<a class="chip rev" href="${esc(r.path)}">${esc(r.label)} ↗</a><span class="small mute" data-brev="${k}"></span>`).join("") + `</div>`;
+    const rv = P.drills || [];
+    if (rv.length) h += `<div class="toolbar"><span class="small mute">Board drills:</span>` + rv.map((r, k) => `<a class="chip rev" href="#/d/${esc(r.content)}">${esc(r.subject)} · ${esc(r.content)}</a><span class="small mute" data-brev="${k}"></span>`).join("") + `</div>`;
     h += `<div class="toolbar">` + T.map(s => `<a class="chip ${s.id === focus ? "rev" : ""}" href="#/board/${s.id}">${s.id} · ${pct(subjReady(s))}%</a>`).join("") + `<a class="chip" href="#/board">all</a></div>`;
     for (const sub of T) {
       if (focus && sub.id !== focus) continue;
@@ -310,8 +322,8 @@
     return h;
   }
   async function fillBoardReviewers() {
-    const rv = P.boardReviewers || [];
-    for (let k = 0; k < rv.length; k++) { const sc = await revScore(rv[k]), el = document.querySelector(`[data-brev="${k}"]`);
+    const rv = P.drills || [];
+    for (let k = 0; k < rv.length; k++) { const sc = await contentScore(rv[k].content), el = document.querySelector(`[data-brev="${k}"]`);
       if (el && sc) el.innerHTML = fmtScore(sc.total); }
   }
 
@@ -345,13 +357,23 @@
         <p class="mute small">Muted text sample · <a href="#/settings">link</a></p><div class="legend">${[0, 1, 2, 3].map(k => `<span><span class="dot s${k}"></span>${stName(k)}</span>`).join("")}</div></div></div>
     </div>
 
+    <h2>Reading & exams</h2><div class="card form"><div class="two">
+      <label>Lesson font<select data-act="ui" data-k="lessonFont">${[["sans", "Sans-serif"], ["serif", "Serif (LaTeX-like)"]].map(([v, l]) => `<option value="${v}" ${S.ui.lessonFont === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+      <label>Page width<select data-act="ui" data-k="width">${[["normal", "Normal"], ["wide", "Wide"]].map(([v, l]) => `<option value="${v}" ${S.ui.width === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+      <label>Math size <input type="range" min="0.9" max="1.6" step="0.05" value="${S.ui.mathScale}" data-act="ui" data-k="mathScale"></label>
+      <label><span><input type="checkbox" data-act="ui" data-k="solOpen" ${S.ui.solOpen ? "checked" : ""}> Open solutions automatically after answering</span></label>
+      <label>Finals time limit (minutes, 0 = none)<input type="number" min="0" max="600" value="${S.ui.finalMinutes}" data-act="ui" data-k="finalMinutes"></label>
+      <label><span><input type="checkbox" data-act="exsh" data-k="items" ${S.ui.examShuffle.items ? "checked" : ""}> Shuffle item order in finals</span>
+        <span><input type="checkbox" data-act="exsh" data-k="choices" ${S.ui.examShuffle.choices ? "checked" : ""}> Shuffle choices in finals</span></label>
+    </div><p class="small mute">Custom exams have their own options on the Exam page.</p></div>
+
     <h2>Home layout</h2><div class="card">${S.ui.home.map(([id, on], k) => `<div class="hrow"><label><input type="checkbox" data-act="home-on" data-k="${k}" ${on ? "checked" : ""}> ${SECTIONS[id]}</label>
       <span><button data-act="home-up" data-k="${k}" ${k === 0 ? "disabled" : ""}>↑</button><button data-act="home-dn" data-k="${k}" ${k === S.ui.home.length - 1 ? "disabled" : ""}>↓</button></span></div>`).join("")}</div>
 
     <h2>Sync (GitHub Gist)</h2><div class="card form">
       ${sy.gist ? `<p>Connected · gist <code>${esc(sy.gist.slice(0, 8))}…</code> · <span id="syncst">${esc(Sync.status())}</span></p>
         <div class="toolbar"><button data-act="sync-now">Sync now</button><button data-act="sync-off">Disconnect this device</button></div>`
-      : `<p class="small mute">Backs up your progress, every reviewer's answers, and your theme/layout to a <b>secret gist in your own GitHub account</b>.
+      : `<p class="small mute">Backs up your progress, quiz and exam answers, and your theme/layout to a <b>secret gist in your own GitHub account</b>.
         Create a token at GitHub → Settings → Developer settings → Fine-grained tokens with only <b>Gists: read and write</b>.
         The token stays in this browser only. Use the same token on your other devices.</p>
         <label>GitHub token<input id="gh-tok" type="password" autocomplete="off" placeholder="github_pat_…"></label>
@@ -369,26 +391,64 @@
   }
 
   // ───────── router ─────────
-  function render() {
+  const study = Study({
+    S: () => S, save, render: () => render(), esc, $, bar, tone, P: () => P, byCode: code => byCode[code],
+    mod, stName, math: () => renderMath()
+  });
+  const route = () => { const [path, qs] = decodeURIComponent(location.hash.slice(1) || "/").split("?");
+    return { parts: path.split("/").filter(Boolean), q: new URLSearchParams(qs || "") }; };
+  let renderSeq = 0;
+  async function render() {
     applyLook();
-    const parts = decodeURIComponent(location.hash.slice(1) || "/").split("/").filter(Boolean);
+    const { parts, q } = route(), seq = ++renderSeq;
     let html, nav = "home", after = null;
     if (!S.setup && parts[0] !== "setup") { html = viewSetup(true); nav = ""; }
     else if (parts[0] === "setup") { html = viewSetup(!S.setup); nav = "settings"; }
-    else if (parts[0] === "c") { const code = parts.slice(1).join("/"); html = viewCourse(code); after = () => fillCourseQuiz(byCode[code]); }
+    else if (parts[0] === "c") {
+      const code = parts[1], c = byCode[code];
+      $("#app").innerHTML = `<p class="mute">Loading…</p>`;
+      if (parts[2] === "m") html = await study.viewModule(code, +parts[3]);
+      else if (parts[2] === "sheet") html = await study.viewSheet(code);
+      else if (parts[2] === "final") { await study.startFinal(code, parts[3]); return; }
+      else if (c && c.kind === "drill") html = await drillPage(c);
+      else { html = viewCourse(code); after = () => fillCourseQuiz(c); }
+    }
+    else if (parts[0] === "run") { html = await study.viewRun(); nav = "exam"; }
+    else if (parts[0] === "exam") { html = await study.viewExam(q); nav = "exam"; }
+    else if (parts[0] === "misses") { html = await study.viewMisses(q); nav = "misses"; }
     else if (parts[0] === "board") { html = viewBoard(parts[1]); nav = "board"; after = fillBoardReviewers; }
     else if (parts[0] === "settings") { html = viewSettings(); nav = "settings"; }
     else { snapshot(); html = viewHome(); after = fillCardQuiz; }
+    if (seq !== renderSeq) return;                 // a newer navigation won
     $("#app").innerHTML = html;
     document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.dataset.nav === nav));
+    renderMath();
     if (after) after();
   }
-  const curCourse = () => { const p = decodeURIComponent(location.hash.slice(1)).split("/").filter(Boolean); return p[0] === "c" ? byCode[p.slice(1).join("/")] : null; };
+  function renderMath(el) {
+    if (!window.renderMathInElement) return;
+    renderMathInElement(el || $("#app"), { delimiters: [{ left: "\\[", right: "\\]", display: true }, { left: "\\(", right: "\\)", display: false }, { left: "$$", right: "$$", display: true }],
+      macros: Object.assign({}, KMAC), throwOnError: false, ignoredClasses: ["katex"] });
+  }
+  const KMAC = { "\\U": "\\,\\mathrm{#1}", "\\pll": "\\mathbin{\\|}", "\\ans": "{\\color{#2f6fd0}{#1}}", "\\ok": "\\checkmark" };
+  async function drillPage(c) {
+    const C = await study.course(c.content); if (!C) return `<p>Content missing.</p>`;
+    const sc = Content.score(C, S);
+    return `<p class="small"><a href="#/board">← Board</a></p><h1>${esc(C.title)}</h1><p class="mute">${esc(C.subject)} board drill · ${sc.total.right}/${sc.total.done} correct of ${sc.total.all}</p>
+      <div class="toolbar"><a class="btnlike" href="#/exam">Custom exam…</a><a class="btnlike" href="#/misses?c=${encodeURIComponent(c.code)}">Missed items</a></div>
+      <div class="card"><table><tbody>${C.modules.map(m => { const b = sc.byMod[m.n] || { done: 0, right: 0 };
+        return `<tr><td>Day ${m.n}</td><td><a href="#/c/${encodeURIComponent(c.code)}/m/${m.n}">${esc(m.title)}</a></td><td class="small">${b.done ? Math.round(100 * b.right / b.done) + "%" : "—"} <span class="mute">(${b.done}/${m.items.length})</span></td></tr>`; }).join("")}</tbody></table></div>`;
+  }
+  const curCourse = () => { const { parts } = route(); return parts[0] === "c" ? byCode[parts[1]] : null; };
   const setMod = (c, i, patch) => { const k = mkey(c, i); S.m[k] = Object.assign({ s: 0, c: 0, t: 0, n: "" }, S.m[k], patch); save(); };
   const readFile = (el, fn) => el.files[0] && el.files[0].text().then(t => { let o; try { o = JSON.parse(t); } catch (e) { alert("Not valid JSON."); return; } fn(o); el.value = ""; });
 
   document.addEventListener("change", e => {
     const el = e.target, act = el.dataset.act, c = curCourse();
+    if (study.onChange(el)) return;
+    if (act === "mstat" && c) { setMod(c, +el.dataset.i, { s: +el.value, t: Date.now() }); el.dataset.s = el.value; return; }
+    if (act === "ui") { const k = el.dataset.k; S.ui[k] = el.type === "checkbox" ? el.checked : el.type === "number" || el.type === "range" ? +el.value : el.value; save(); applyLook(); return; }
+    if (act === "exsh") { S.ui.examShuffle[el.dataset.k] = el.checked; save(); return; }
     if (act === "s" && c) { setMod(c, +el.closest("tr").dataset.i, { s: +el.value, t: Date.now() }); render(); }
     else if (act === "note" && c) setMod(c, +el.closest("tr").dataset.i, { n: el.value });
     else if (act === "grade" && c) { S.grade[c.code] = el.value.trim(); save(); }
@@ -411,9 +471,11 @@
   });
   document.addEventListener("input", e => { if (e.target.dataset.act === "font") { L.font = +e.target.value; applyLook(); } });
 
-  document.addEventListener("click", e => {
+  document.addEventListener("click", async e => {
     const el = e.target.closest("[data-act]"); if (!el || el.tagName === "INPUT" || el.tagName === "SELECT" || el.tagName === "TEXTAREA") return;
     const act = el.dataset.act, c = curCourse(), k = el.dataset.k;
+    if (act === "jump") e.preventDefault();
+    if (await study.onClick(el, act)) return;
     if (act === "c" && c) { const i = +el.closest("tr").dataset.i, v = +el.dataset.v; setMod(c, i, { c: mod(c, i).c === v ? 0 : v }); render(); }
     else if (act === "unlock" && c) { S.unlock[c.code] = !S.unlock[c.code]; save(); render(); }
     else if (act === "cview") { S.ui.cview = el.dataset.v; save(); render(); }
@@ -442,7 +504,7 @@
   Sync.init({
     getHub: () => S,
     setHub: o => { S = norm(o); try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {} index(); render(); },
-    reviewerKeys: () => [...new Set(Object.values(presets()).flatMap(p => [...p.courses.filter(c => c.reviewer).map(c => c.reviewer.key), ...(p.boardReviewers || []).map(r => r.key)]))],
+    reviewerKeys: () => [],   // reviewer answers now live inside the hub state
     onStatus: s => { const el = $("#syncst"); if (el) el.textContent = s; const d = $("#syncdot"); if (d) { d.title = "Sync: " + s; d.className = s.startsWith("error") ? "bad" : s.startsWith("synced") ? "ok" : ""; } }
   });
   render();

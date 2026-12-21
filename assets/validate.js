@@ -32,12 +32,7 @@
         if (!Array.isArray(m) || !m[0]) errs.push(`${at} M${i + 1}: module must be [title, [ids], flags?]`);
         for (const id of (m && m[1]) || []) { if (!ids.has(id)) errs.push(`${at} M${i + 1}: unknown TOS id ${id}`); used.add(id); }
       });
-      if (c.reviewer) {
-        const r = c.reviewer;
-        if (!r.path || !r.key) errs.push(`${at}: reviewer needs path and key`);
-        if (r.fmt && !["mark", "a", "pick"].includes(r.fmt)) errs.push(`${at}: reviewer fmt must be mark, a or pick`);
-        if ((r.fmt === "a" || r.fmt === "pick") && !r.data) errs.push(`${at}: reviewer fmt "${r.fmt}" needs a data path`);
-      }
+      if (c.content && !/^[a-z0-9-]+$/.test(c.content)) errs.push(`${at}: content slug must be lowercase letters, digits, dashes`);
     }
     for (const c of p.courses || []) for (const pre of c.pre || [])
       if (!codes.has(pre)) warns.push(`${c.code}: prereq ${pre} is not in this preset`);
@@ -46,6 +41,23 @@
     return { errs, warns };
   }
 
-  const api = { validateTOS, validatePreset };
+  // Content file (content/<slug>/course.js) structure check.
+  function validateContent(C) {
+    const errs = [], ids = new Set();
+    if (!C || !Array.isArray(C.modules)) return ["not a course object"];
+    const ns = new Set(C.modules.map(m => m.n));
+    const chk = (it, where) => {
+      if (!it.id) errs.push(`${where}: item without id`);
+      else if (ids.has(it.id)) errs.push(`${where}: duplicate item id ${it.id}`); else ids.add(it.id);
+      if (!["mcq", "id", "ps"].includes(it.type)) errs.push(`${where} ${it.id}: type must be mcq, id or ps`);
+      if (it.type === "mcq" && (!Array.isArray(it.ch) || !(it.cor >= 0 && it.cor < it.ch.length))) errs.push(`${where} ${it.id}: mcq needs ch[] and a valid cor`);
+      if (!it.q) errs.push(`${where} ${it.id}: empty question`);
+    };
+    C.modules.forEach(m => { if (!m.title) errs.push(`module ${m.n}: no title`); (m.items || []).forEach(it => chk(it, `M${m.n}`)); });
+    (C.finals || []).forEach(f => f.items.forEach(it => { chk(it, `Final ${f.id}`); if (it.n && !ns.has(it.n)) errs.push(`Final ${f.id} ${it.id}: module ${it.n} does not exist`); }));
+    return errs;
+  }
+
+  const api = { validateTOS, validatePreset, validateContent };
   if (typeof module !== "undefined") module.exports = api; else root.Validate = api;
 })(this);

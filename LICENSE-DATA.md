@@ -10,6 +10,6 @@ Do not sell them as part of a review package.
 ## Not covered by this license
 - `data/tos.js` restates the PRC Board of Electronics Engineering *Enhanced Tables of Specifications*
   (Res. 2022-10). That document belongs to the PRC; it is cited, not claimed.
-- `reviewers/` are personal study notes. They cite their sources (textbooks, course modules).
+- `content/` holds personal study notes. They cite their sources (textbooks, course modules).
   Rights in the cited works stay with their owners. If you own content quoted there and want it
   removed, open an issue and it will be taken down.

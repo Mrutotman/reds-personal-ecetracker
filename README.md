@@ -8,14 +8,18 @@ No build step, no server, no account. Plain HTML + JS on GitHub Pages. Installab
 
 ## Features
 
+- **Study app**: every course with content has lessons (with figures and LaTeX math), a quiz per module with worked solutions, a formula sheet, and 3 finals sets.
+- **Exams**: take finals in exam mode (timer, submit, per-module breakdown, review), or build your own exam from any courses and modules — set item count, time limit, pool (quizzes / finals), only new or missed items, shuffled order and choices.
+- **Missed items**: every wrong answer in one place, retry until it clears.
+
 - **First-run setup**: pick your school preset, year, term and target exam month.
 - **Home**: board readiness per subject, pace to your exam, this semester's courses, modules due for review, gaps, and the whole curriculum.
 - **Course pages**: status per module (4 levels, names are yours), 1–5 confidence, notes, last studied, review reminders (14 days after Reviewed, 30 after Mastered).
-- **Quiz scores from reviewers**: if a course has a reviewer, its quiz score shows next to each module. You get a flag when your rating and your score disagree.
+- **Quiz scores**: your quiz score shows next to each module, with a flag when your rating and your score disagree.
 - **Board map**: all 4 subjects (Math 20%, GEAS 20%, Electronics 30%, EST 30%), every TOS line with its item count and the modules covering it.
 - **Pass check**: 70% weighted average, no subject below 60% (RA 9292 Sec. 18).
 - **Pace**: weeks left, readiness needed per week, your actual rate from daily history, plus "on track" or "behind" per subject.
-- **Customizable**: 7 themes plus auto, a full color editor (live preview, contrast warning, export and share themes), compact or comfy layout, font size, card, list or table curriculum views, home sections you can show, hide and reorder, and renameable status levels.
+- **Customizable**: serif (LaTeX-like) or sans lesson font, math size, page width, solutions open or closed, 7 themes plus auto, a full color editor (live preview, contrast warning, export and share themes), compact or comfy layout, font size, card, list or table curriculum views, home sections you can show, hide and reorder, and renameable status levels.
 - **Sync (optional)**: a secret GitHub Gist in *your* account holds your progress, every reviewer's answers and your theme. The token stays in your browser.
 
 ## Use it
@@ -56,12 +60,14 @@ index.html                 app shell (add a <script> per preset here)
 manifest.webmanifest, sw.js  installable app + offline cache
 assets/app.js              views, state, pace
 assets/themes.js           theme presets + contrast check
-assets/reviewers.js        reads reviewer saves, scores per module
+assets/content.js          loads course content, imports old reviewer answers
+assets/study.js            lessons, quizzes, finals, exam builder, misses
 assets/sync.js             Gist sync
 assets/validate.js         preset checker (app + CI)
 data/tos.js                PRC TOS: subject → course → line [id, topic, items]
 data/presets/*.js          school curricula
-reviewers/<slug>/          course reviewers (personal study notes)
+content/<slug>/course.js   course content (lessons, items, finals)
+vendor/katex/              KaTeX (MIT) for offline math
 tools/validate.js          `node tools/validate.js`
 ```
 
@@ -76,27 +82,30 @@ tools/validate.js          `node tools/validate.js`
 
 To try a preset without a PR, use Settings → Data → **Export current preset**, edit the JSON, then **Import preset**.
 
-## Add a reviewer
+## Content format
 
-Put it in `reviewers/<slug>/`, then add this to the course:
+Each course's study material is one file: `content/<slug>/course.js`, linked from a preset course with `content: "<slug>"`.
 
 ```js
-reviewer: { path: "reviewers/<slug>/index.html", key: "<its localStorage key>", label: "…", fmt: "mark" }
+(window.CONTENT = window.CONTENT || {})["<slug>"] = {
+  slug, code, title, ref, kind: "course",          // or "drill" (board drills, + subject)
+  sheet: "<html formula sheet>",
+  modules: [{ n: 1, title, short, ref, goals: [], lesson: "<html>", formulas: "<html>", items: [Item] }],
+  finals:  [{ id: "A", items: [Item] }, { id: "B", ... }, { id: "C", ... }]
+};
+// Item = { id, n (module), type: "mcq" | "id" | "ps", tag, q, ch: [], cor, a, sol, fig }
 ```
 
-`fmt` tells the hub how to read the reviewer's save:
-- `mark`: save has `mark[key] = 1|0`, and module quiz keys look like `m3q4`.
-- `a`: save has `a[id].p`. Also set `data:` to its questions JSON (`quizzes{N:[{id,m,k}]}`).
-- `pick`: save has `pick[key]`. Also set `data:` to its JSON (`modules[{m, quiz[{key,cor}]}]`).
+- Math: write LaTeX with `\\( … \\)` (inline) or `\\[ … \\]` (display). KaTeX renders it offline (`vendor/katex`).
+- `mcq` = multiple choice (`ch`, `cor` = index of the right choice). `id` = type the answer, then self-check against `a`. `ps` = solve on paper, reveal, self-check.
+- Course module N lines up with the preset's module N (gap modules last).
+- `node tools/validate.js` checks every content file (unique ids, valid answers, modules exist).
 
-Reviewer module N lines up with the course's module N. Put gap modules last.
-Reviewer scores only show when the reviewer is served from the same site as the hub (GitHub Pages or a local server, not `file://`).
+## Course content
 
-## Reviewers
-
-The reviewers in `reviewers/` are my personal study notes for my own courses, shared for my blockmates. They cite their
+The material in `content/` is my personal study notes for my own courses, shared for my blockmates. They cite their
 sources (Boylestad, Floyd, Hayt, the PUP course modules and others). Rights in those works stay with their owners.
-If you own quoted content and want it removed, open an issue. Math in the reviewers loads KaTeX from a CDN, so it needs internet the first time.
+If you own quoted content and want it removed, open an issue.
 
 ## License
 
@@ -109,4 +118,4 @@ If you own quoted content and want it removed, open an issue. Math in the review
 ```
 python3 -m http.server 8000     # then open http://localhost:8000
 ```
-Opening `index.html` directly works too, but reviewer scores and offline mode need a server.
+Opening `index.html` directly works too; offline install needs a server.

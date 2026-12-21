@@ -9,14 +9,17 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
 <header class="top">
-  <div class="brand"><b>Red's Personal ECE Tracker</b><span>BSECE courses → PRC ECELE TOS 2022</span></div>
+  <div class="brand"><b>Red's Personal ECE Tracker</b><span>Lessons · quizzes · finals · board map</span></div>
   <nav>
     <a href="#/" data-nav="home">Home</a>
     <a href="#/board" data-nav="board">Board</a>
+    <a href="#/exam" data-nav="exam">Exam</a>
+    <a href="#/misses" data-nav="misses">Misses</a>
     <a href="#/settings" data-nav="settings">Settings <span id="syncdot"></span></a>
   </nav>
 </header>
@@ -28,7 +31,10 @@
 <script src="data/presets/pup-2022.js"></script>
 <script src="assets/themes.js"></script>
 <script src="assets/validate.js"></script>
-<script src="assets/reviewers.js"></script>
+<script src="vendor/katex/katex.min.js"></script>
+<script src="vendor/katex/auto-render.min.js"></script>
+<script src="assets/content.js"></script>
+<script src="assets/study.js"></script>
 <script src="assets/sync.js"></script>
 <script src="assets/app.js"></script>
 </body>

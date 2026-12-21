@@ -1,12 +1,8 @@
 // School preset: PUP BSECE Curriculum 2022 (BOR Res. No. 2825 s. 2022). Major + board-mapped courses only.
 // Copy this file to add another school. Run `node tools/validate.js` before a PR.
 // Module lists follow CHED CMO No. 101 s. 2017 course specs, cut to match the PRC TOS lines (data/tos.js).
-// Module = [title, [TOS line ids], flags]. flags.gap = topic is in the TOS but not in your reviewer yet.
-// reviewer = { path, key, label, fmt, data? }. key = the reviewer's localStorage key.
-//   fmt "mark": save has mark[k] = 1|0, module quiz keys look like m<N>q<n>      (no extra file needed)
-//   fmt "a":    save has a[id].p, answer key + module in data (questions.json: quizzes{m:[{id,m,k}]}, finals)
-//   fmt "pick": save has pick[key], answer key in data (data.json: modules[{m,quiz[{key,cor}]}])
-// Reviewer module N lines up with this course's module N (gap modules go last).
+// Module = [title, [TOS line ids], flags]. flags.gap = topic is in the TOS but not in the course content yet.
+// content = slug of content/<slug>/course.js (lessons, quizzes, finals). Course module N = content module N; gap modules go last.
 (window.PRESETS = window.PRESETS || {})["pup-2022"] = {
   id: "pup-2022",
   name: "PUP BSECE 2022",
@@ -118,7 +114,7 @@
 
   // ───────── YEAR 2 · SEM 1 ─────────
   { code: "ECEN 201", title: "Electronics 1: Electronic Devices and Circuits Theory", y: 2, s: 1, units: 4, pre: ["ECEN 102"], kind: "board",
-    reviewer: { path: "reviewers/edct/index.html", key: "edct-v1", label: "EDCT progress tracker", fmt: "a", data: "reviewers/edct/data/questions.json" }, modules: [
+    content: "edct", modules: [
     ["Semiconductor diode", ["ELEX-4.3"]],
     ["Diode equivalent circuits", ["ELEX-4.3"]],
     ["Wave-shaping circuits: clippers, clampers", ["ELEX-4.1"]],
@@ -129,7 +125,7 @@
     ["Field-effect transistor: JFET / MOSFET biasing", ["ELEX-4.5"]],
     ["Small-signal analysis of FET", ["ELEX-4.2"]]]},
   { code: "ECEN 202", title: "Communications 1: Principles of Communication Systems", y: 2, s: 1, units: 4, pre: ["ECEN 102"], kind: "board",
-    reviewer: { path: "reviewers/comm1/index.html", key: "comm1-tracker-v1", label: "Communications 1 Finals Tracker", fmt: "mark" }, modules: [
+    content: "comm1", modules: [
     ["Introduction to communication", ["EST-2.1"]],
     ["Gain and decibels", ["EST-2.1"]],
     ["Noise sources", ["EST-2.2"]],
@@ -166,7 +162,7 @@
 
   // ───────── YEAR 2 · SEM 2 ─────────
   { code: "ECEN 203", title: "Advanced Engineering Mathematics for ECE", y: 2, s: 2, units: 4, pre: ["MATH 209"], kind: "board",
-    reviewer: { path: "reviewers/aem/index.html", key: "aem-ecen30024-progress-v1", label: "AEM Reviewer", fmt: "pick", data: "reviewers/aem/data.json" }, modules: [
+    content: "aem", modules: [
     ["Complex numbers, complex functions and power series", ["MATH-4.1", "MATH-4.2"]],
     ["Matrices and systems of linear equations", ["MATH-4.4"]],
     ["Laplace and inverse Laplace transforms", ["MATH-3.3", "MATH-4.2"]],
@@ -176,7 +172,7 @@
     ["Numerical methods for PDEs", ["MATH-4.3"]],
     ["Roots, interpolation, numerical differentiation and integration", ["MATH-4.4", "MATH-4.5"]]]},
   { code: "ECEN 204", title: "Electronics 2: Electronic Circuit Analysis and Design", y: 2, s: 2, units: 4, pre: ["ECEN 201"], kind: "board",
-    reviewer: { path: "reviewers/elec2/index.html", key: "ecen204-progress-v1", label: "Electronics 2 Reviewer", fmt: "mark" }, modules: [
+    content: "elec2", modules: [
     ["Frequency response of BJT and FET amplifiers", ["ELEX-5.1"]],
     ["Two-port systems, cascade / cascode, compound configurations", ["ELEX-5.2"]],
     ["Power amplifiers: class A, B, AB, C, D", []],
@@ -187,7 +183,7 @@
     ["Active filters", ["ELEX-5.5"]],
     ["Linear-digital ICs: comparators, converters, timers, VCO, PLL", ["ELEX-5.4"]]]},
   { code: "ECEN 205", title: "Digital Electronics 1: Logic Circuits and Switching Theory", y: 2, s: 2, units: 4, pre: ["ECEN 201"], kind: "board",
-    reviewer: { path: "reviewers/de1/index.html", key: "de1-v1", label: "Digital Electronics 1 tracker", fmt: "a", data: "reviewers/de1/data/questions.json" }, modules: [
+    content: "de1", modules: [
     ["Number systems, operations and codes", ["ELEX-7.1"]],
     ["Logic gates and logic families", ["ELEX-7.1"]],
     ["Boolean algebra and simplification", ["ELEX-7.1"]],
@@ -201,7 +197,7 @@
     ["Algorithmic state machine (ASM) charts", ["ELEX-7.4"], { gap: true }],
     ["Asynchronous sequential logic", ["ELEX-7.5"], { gap: true }]]},
   { code: "ECEN 206", title: "Communications 2: Modulation & Coding Techniques", y: 2, s: 2, units: 4, pre: ["ECEN 202"], kind: "board",
-    reviewer: { path: "reviewers/comm2/index.html", key: "comm2-tracker-v1", label: "Communication 2 Tracker", fmt: "mark" }, modules: [
+    content: "comm2", modules: [
     ["Information theory and source coding", ["EST-3.4"]],
     ["Sampling and pulse modulation (PAM, PWM, PPM)", ["EST-3.2", "EST-2.5"]],
     ["Pulse code modulation", ["EST-3.2"]],
@@ -355,9 +351,9 @@
     ["Financial analysis, accounting basics, raising capital", ["GEAS-5.4"]]]},
   { code: "ELEC E4", title: "ECE Elective 4", y: 4, s: 2, units: 4, pre: [], kind: "milestone", modules: [] }
 ],
-  // Crash reviewers that span many courses (board-style). Shown in the Board view.
-  boardReviewers: [
-  { path: "reviewers/math-11-days/index.html", key: "math7-progress-v1", label: "MATH in 11 Days", subject: "MATH", fmt: "mark" },
-  { path: "reviewers/geas-10-days/index.html", key: "geas7-progress-v1", label: "GEAS in 10 Days", subject: "GEAS", fmt: "mark" }
-]
+  // Board crash drills (span many courses). Shown on the Board page.
+  drills: [
+    { content: "math-11-days", subject: "MATH" },
+    { content: "geas-10-days", subject: "GEAS" }
+  ]
 };

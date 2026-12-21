@@ -5,7 +5,7 @@ const fs = require("fs"), path = require("path");
 const root = path.join(__dirname, "..");
 global.window = {};
 require(path.join(root, "data/tos.js"));
-const { validateTOS, validatePreset } = require(path.join(root, "assets/validate.js"));
+const { validateTOS, validatePreset, validateContent } = require(path.join(root, "assets/validate.js"));
 
 let bad = 0;
 const t = validateTOS(window.TOS);
@@ -22,6 +22,17 @@ for (const [key, p] of Object.entries(window.PRESETS || {})) {
   const r = validatePreset(p, window.TOS);
   r.errs.forEach(e => { console.error(`✗ [${key}] ${e}`); bad++; });
   r.warns.forEach(w => console.warn(`! [${key}] ${w}`));
+  const slugs = [...p.courses.filter(c => c.content).map(c => c.content), ...(p.drills || []).map(d => d.content)];
+  for (const slug of slugs) {
+    const f = path.join(root, "content", slug, "course.js");
+    if (!fs.existsSync(f)) { console.error(`✗ [${key}] content/${slug}/course.js missing`); bad++; continue; }
+    window.CONTENT = window.CONTENT || {};
+    require(f);
+    const e = validateContent(window.CONTENT[slug]);
+    e.slice(0, 20).forEach(x => { console.error(`✗ [${slug}] ${x}`); bad++; });
+    const C = window.CONTENT[slug], n = C.modules.reduce((a, m) => a + m.items.length, 0) + C.finals.reduce((a, f) => a + f.items.length, 0);
+    console.log(`  · ${slug}: ${C.modules.length} modules, ${n} items`);
+  }
   const mods = p.courses.reduce((a, c) => a + c.modules.length, 0);
   console.log(`✓ [${key}] ${p.courses.length} courses, ${mods} modules`);
 }
