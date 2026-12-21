@@ -20,7 +20,7 @@ No build step, no server, no account. Plain HTML + JS on GitHub Pages. Installab
 - **Pass check**: 70% weighted average, no subject below 60% (RA 9292 Sec. 18).
 - **Pace**: weeks left, readiness needed per week, your actual rate from daily history, plus "on track" or "behind" per subject.
 - **Customizable**: serif (LaTeX-like) or sans lesson font, math size, page width, solutions open or closed, 7 themes plus auto, a full color editor (live preview, contrast warning, export and share themes), compact or comfy layout, font size, card, list or table curriculum views, home sections you can show, hide and reorder, and renameable status levels.
-- **Sync (optional)**: a secret GitHub Gist in *your* account holds your progress, every reviewer's answers and your theme. The token stays in your browser.
+- **Sync (optional)**: a secret GitHub Gist in *your* account holds your progress, quiz and exam answers, and your theme. The token stays in your browser.
 
 ## Use it
 
