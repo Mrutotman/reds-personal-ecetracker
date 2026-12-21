@@ -148,7 +148,7 @@
     ["Higher-order applications: RLC, spring-mass", ["MATH-3.2"]],
     ["Laplace transforms", ["MATH-3.3"]],
     ["Inverse Laplace and solving IVPs", ["MATH-3.3"]]]},
-  { code: "ELEN 013", title: "Circuits 1", y: 2, s: 1, units: 4, pre: ["PHYS 107"], kind: "board", modules: [
+  { code: "ELEN 013", title: "Circuits 1", y: 2, s: 1, units: 4, pre: ["PHYS 107"], kind: "board", content: "circuits1", modules: [
     ["Circuit elements, Ohm's law, power and energy", ["ELEX-1.1"]],
     ["Kirchhoff's laws, series-parallel, dividers, delta-wye", ["ELEX-1.1"]],
     ["Mesh analysis", ["ELEX-1.2"]],
