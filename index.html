@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Red's Personal ECE Tracker</title>
+<meta name="description" content="BSECE course and ECE board exam (ECELE) progress tracker, mapped to the PRC Table of Specifications.">
+<meta name="theme-color" content="#171a21">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><b>Red's Personal ECE Tracker</b><span>BSECE courses → PRC ECELE TOS 2022</span></div>
+  <nav>
+    <a href="#/" data-nav="home">Home</a>
+    <a href="#/board" data-nav="board">Board</a>
+    <a href="#/settings" data-nav="settings">Settings <span id="syncdot"></span></a>
+  </nav>
+</header>
+<main id="app"></main>
+<footer>Progress saves in this browser. Back it up in Settings → Data, or turn on Gist sync. · Board basis: PRC Res. 2022-10 TOS</footer>
+
+<script src="data/tos.js"></script>
+<!-- School presets: add one <script> per file in data/presets/ -->
+<script src="data/presets/pup-2022.js"></script>
+<script src="assets/themes.js"></script>
+<script src="assets/validate.js"></script>
+<script src="assets/reviewers.js"></script>
+<script src="assets/sync.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
