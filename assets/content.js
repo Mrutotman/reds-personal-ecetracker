@@ -26,18 +26,24 @@
     return (idx[C.slug] = { byId });
   }
 
-  // Import answers from the old standalone reviewers (same site, old localStorage keys). Runs once per course.
+  // Pull answers from the course's standalone reviewer (reviewers/<slug>/, its own localStorage key).
+  // Runs on every load: newer reviewer answers win; answers cleared in the reviewer (retry) are cleared here too.
   function migrate(C, S) {
-    if (!C.legacy || (S.mig && S.mig[C.slug])) return false;
+    if (!C.legacy) return false;
     let o; try { o = JSON.parse(localStorage.getItem(C.legacy.key) || "null"); } catch (e) { o = null; }
-    S.mig = S.mig || {}; S.mig[C.slug] = 1;
-    if (!o) return true;
-    const { byId } = index(C), Q = (S.q[C.slug] ||= {}), t = o.upd || o.savedAt || Date.now();
-    const put = (id, p, ok) => { if (byId[id] && !Q[id]) Q[id] = { p, ok: ok ? 1 : 0, t }; };
-    if (C.legacy.fmt === "mark") for (const [k, v] of Object.entries(o.mark || {})) put(k, o.mcq ? o.mcq[k] : undefined, v === 1 || v === true);
+    if (!o) return false;
+    const { byId } = index(C), Q = (S.q[C.slug] ||= {}), t = o.upd || o.savedAt || 0, seen = new Set();
+    let changed = false;
+    const put = (id, p, ok) => {
+      if (!byId[id]) return; seen.add(id);
+      const cur = Q[id], v = ok ? 1 : 0;
+      if (!cur || (cur.t <= t && (cur.ok !== v || cur.p !== p))) { Q[id] = { p, ok: v, t, src: 1 }; changed = true; }
+    };
+    if (C.legacy.fmt === "mark") for (const [k, v] of Object.entries(o.mark || {})) { if (v === 0 || v === 1 || v === true || v === false) put(k, o.mcq ? o.mcq[k] : undefined, v === 1 || v === true); }
     if (C.legacy.fmt === "a") for (const [k, v] of Object.entries(o.a || {})) if (v && v.p != null && byId[k]) put(k, v.p, v.p === byId[k].cor);
     if (C.legacy.fmt === "pick") for (const [k, v] of Object.entries(o.pick || {})) if (byId[k]) put(k, v, v === byId[k].cor);
-    return true;
+    for (const [id, a] of Object.entries(Q)) if (a.src && !seen.has(id) && a.t <= t) { delete Q[id]; changed = true; }
+    return changed;
   }
 
   // Score answers: per module number and total. Only items you've answered count.

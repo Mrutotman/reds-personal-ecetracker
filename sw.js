@@ -1,6 +1,6 @@
 // Offline support. App shell is cached up front; course content and figures are cached the first time you open them.
 // Bump VERSION when you change any shell file so phones pick up the update.
-const VERSION = "ecet-v3.0.0";
+const VERSION = "ecet-v3.1.0";
 const SHELL = [
   "./", "index.html", "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png",
   "assets/style.css", "assets/app.js", "assets/themes.js", "assets/validate.js", "assets/content.js", "assets/study.js", "assets/sync.js",

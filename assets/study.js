@@ -49,7 +49,7 @@ window.Study = function (api) {
   async function studyBlock(c) {
     const C = await course(c.content); if (!C) return `<div class="banner bad">Content file missing: content/${esc(c.content)}/course.js</div>`;
     const sc = Content.score(C, S());
-    let h = `<div class="toolbar"><a class="btnlike" href="#/c/${encodeURIComponent(c.code)}/sheet">Formula sheet</a>`;
+    let h = `<div class="toolbar">${c.reviewer ? `<a class="btnlike pri" href="#/r/${encodeURIComponent(c.code)}">Open reviewer</a>` : ""}<a class="btnlike" href="#/c/${encodeURIComponent(c.code)}/sheet">Formula sheet</a>`;
     C.finals.forEach(f => { const best = (S().fin[C.slug] || {})[f.id]; const b = best && best.length ? Math.max(...best.map(x => x.score)) : null;
       h += `<a class="btnlike" href="#/c/${encodeURIComponent(c.code)}/final/${f.id}">Final ${f.id} <span class="small mute">${f.items.length} items${b !== null ? ` · best ${b}%` : ""}</span></a>`; });
     h += `<a class="btnlike" href="#/exam?c=${encodeURIComponent(c.code)}">Custom exam…</a><a class="btnlike" href="#/misses?c=${encodeURIComponent(c.code)}">Missed items</a></div>

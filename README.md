@@ -8,7 +8,7 @@ No build step, no server, no account. Plain HTML + JS on GitHub Pages. Installab
 
 ## Features
 
-- **Study app**: every course with content has lessons (with figures and LaTeX math), a quiz per module with worked solutions, a formula sheet, and 3 finals sets.
+- **Reviewers**: each course has its own reviewer (lessons, 20-item quizzes, 3 final sets, formula sheet, misses) that opens inside the site. Answers you give there feed the hub's scores, exams and misses.
 - **Exams**: take finals in exam mode (timer, submit, per-module breakdown, review), or build your own exam from any courses and modules — set item count, time limit, pool (quizzes / finals), only new or missed items, shuffled order and choices.
 - **Missed items**: every wrong answer in one place, retry until it clears.
 
@@ -81,6 +81,12 @@ tools/validate.js          `node tools/validate.js`
 4. Open a pull request. CI runs the same check.
 
 To try a preset without a PR, use Settings → Data → **Export current preset**, edit the JSON, then **Import preset**.
+
+## Build a new course reviewer
+
+1. Write the content builder `tools/courses/<course>.py` (see `circuits1.py`): lessons, concept items, computed problems. Run it to make `content/<slug>/course.js`.
+2. `cd tools && npm i` once, then `node tools/courses/make_reviewer.js <slug>` makes `reviewers/<slug>/index.html` from the Comm 2 reviewer template (math pre-rendered, figures inlined).
+3. In the preset, add `content: "<slug>", reviewer: { path: "reviewers/<slug>/index.html", key: "<slug>-tracker-v1" }` to the course.
 
 ## Content format
 

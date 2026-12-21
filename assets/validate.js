@@ -32,6 +32,7 @@
         if (!Array.isArray(m) || !m[0]) errs.push(`${at} M${i + 1}: module must be [title, [ids], flags?]`);
         for (const id of (m && m[1]) || []) { if (!ids.has(id)) errs.push(`${at} M${i + 1}: unknown TOS id ${id}`); used.add(id); }
       });
+      if (c.reviewer && (!c.reviewer.path || !c.reviewer.key)) errs.push(`${at}: reviewer needs path and key`);
       if (c.content && !/^[a-z0-9-]+$/.test(c.content)) errs.push(`${at}: content slug must be lowercase letters, digits, dashes`);
     }
     for (const c of p.courses || []) for (const pre of c.pre || [])

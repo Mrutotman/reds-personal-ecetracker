@@ -22,6 +22,8 @@ for (const [key, p] of Object.entries(window.PRESETS || {})) {
   const r = validatePreset(p, window.TOS);
   r.errs.forEach(e => { console.error(`✗ [${key}] ${e}`); bad++; });
   r.warns.forEach(w => console.warn(`! [${key}] ${w}`));
+  for (const r of [...p.courses.map(c => c.reviewer), ...(p.drills || []).map(d => d.reviewer)].filter(Boolean))
+    if (!fs.existsSync(path.join(root, r.path))) { console.error(`✗ [${key}] ${r.path} missing`); bad++; }
   const slugs = [...p.courses.filter(c => c.content).map(c => c.content), ...(p.drills || []).map(d => d.content)];
   for (const slug of slugs) {
     const f = path.join(root, "content", slug, "course.js");

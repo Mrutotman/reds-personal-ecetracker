@@ -2,6 +2,7 @@
 // Copy this file to add another school. Run `node tools/validate.js` before a PR.
 // Module lists follow CHED CMO No. 101 s. 2017 course specs, cut to match the PRC TOS lines (data/tos.js).
 // Module = [title, [TOS line ids], flags]. flags.gap = topic is in the TOS but not in the course content yet.
+// reviewer = your standalone reviewer file (opens embedded in the site); key = its localStorage key (read for scores, synced by Gist).
 // content = slug of content/<slug>/course.js (lessons, quizzes, finals). Course module N = content module N; gap modules go last.
 (window.PRESETS = window.PRESETS || {})["pup-2022"] = {
   id: "pup-2022",
@@ -114,7 +115,7 @@
 
   // ───────── YEAR 2 · SEM 1 ─────────
   { code: "ECEN 201", title: "Electronics 1: Electronic Devices and Circuits Theory", y: 2, s: 1, units: 4, pre: ["ECEN 102"], kind: "board",
-    content: "edct", modules: [
+    content: "edct", reviewer: { path: "reviewers/edct/index.html", key: "edct-v1" }, modules: [
     ["Semiconductor diode", ["ELEX-4.3"]],
     ["Diode equivalent circuits", ["ELEX-4.3"]],
     ["Wave-shaping circuits: clippers, clampers", ["ELEX-4.1"]],
@@ -125,7 +126,7 @@
     ["Field-effect transistor: JFET / MOSFET biasing", ["ELEX-4.5"]],
     ["Small-signal analysis of FET", ["ELEX-4.2"]]]},
   { code: "ECEN 202", title: "Communications 1: Principles of Communication Systems", y: 2, s: 1, units: 4, pre: ["ECEN 102"], kind: "board",
-    content: "comm1", modules: [
+    content: "comm1", reviewer: { path: "reviewers/comm1/index.html", key: "comm1-tracker-v1" }, modules: [
     ["Introduction to communication", ["EST-2.1"]],
     ["Gain and decibels", ["EST-2.1"]],
     ["Noise sources", ["EST-2.2"]],
@@ -148,7 +149,7 @@
     ["Higher-order applications: RLC, spring-mass", ["MATH-3.2"]],
     ["Laplace transforms", ["MATH-3.3"]],
     ["Inverse Laplace and solving IVPs", ["MATH-3.3"]]]},
-  { code: "ELEN 013", title: "Circuits 1", y: 2, s: 1, units: 4, pre: ["PHYS 107"], kind: "board", content: "circuits1", modules: [
+  { code: "ELEN 013", title: "Circuits 1", y: 2, s: 1, units: 4, pre: ["PHYS 107"], kind: "board", content: "circuits1", reviewer: { path: "reviewers/circuits1/index.html", key: "circuits1-tracker-v1" }, modules: [
     ["Circuit elements, Ohm's law, power and energy", ["ELEX-1.1"]],
     ["Kirchhoff's laws, series-parallel, dividers, delta-wye", ["ELEX-1.1"]],
     ["Mesh analysis", ["ELEX-1.2"]],
@@ -162,7 +163,7 @@
 
   // ───────── YEAR 2 · SEM 2 ─────────
   { code: "ECEN 203", title: "Advanced Engineering Mathematics for ECE", y: 2, s: 2, units: 4, pre: ["MATH 209"], kind: "board",
-    content: "aem", modules: [
+    content: "aem", reviewer: { path: "reviewers/aem/index.html", key: "aem-ecen30024-progress-v1" }, modules: [
     ["Complex numbers, complex functions and power series", ["MATH-4.1", "MATH-4.2"]],
     ["Matrices and systems of linear equations", ["MATH-4.4"]],
     ["Laplace and inverse Laplace transforms", ["MATH-3.3", "MATH-4.2"]],
@@ -172,7 +173,7 @@
     ["Numerical methods for PDEs", ["MATH-4.3"]],
     ["Roots, interpolation, numerical differentiation and integration", ["MATH-4.4", "MATH-4.5"]]]},
   { code: "ECEN 204", title: "Electronics 2: Electronic Circuit Analysis and Design", y: 2, s: 2, units: 4, pre: ["ECEN 201"], kind: "board",
-    content: "elec2", modules: [
+    content: "elec2", reviewer: { path: "reviewers/elec2/index.html", key: "ecen204-progress-v1" }, modules: [
     ["Frequency response of BJT and FET amplifiers", ["ELEX-5.1"]],
     ["Two-port systems, cascade / cascode, compound configurations", ["ELEX-5.2"]],
     ["Power amplifiers: class A, B, AB, C, D", []],
@@ -183,7 +184,7 @@
     ["Active filters", ["ELEX-5.5"]],
     ["Linear-digital ICs: comparators, converters, timers, VCO, PLL", ["ELEX-5.4"]]]},
   { code: "ECEN 205", title: "Digital Electronics 1: Logic Circuits and Switching Theory", y: 2, s: 2, units: 4, pre: ["ECEN 201"], kind: "board",
-    content: "de1", modules: [
+    content: "de1", reviewer: { path: "reviewers/de1/index.html", key: "de1-v1" }, modules: [
     ["Number systems, operations and codes", ["ELEX-7.1"]],
     ["Logic gates and logic families", ["ELEX-7.1"]],
     ["Boolean algebra and simplification", ["ELEX-7.1"]],
@@ -197,7 +198,7 @@
     ["Algorithmic state machine (ASM) charts", ["ELEX-7.4"], { gap: true }],
     ["Asynchronous sequential logic", ["ELEX-7.5"], { gap: true }]]},
   { code: "ECEN 206", title: "Communications 2: Modulation & Coding Techniques", y: 2, s: 2, units: 4, pre: ["ECEN 202"], kind: "board",
-    content: "comm2", modules: [
+    content: "comm2", reviewer: { path: "reviewers/comm2/index.html", key: "comm2-tracker-v1" }, modules: [
     ["Information theory and source coding", ["EST-3.4"]],
     ["Sampling and pulse modulation (PAM, PWM, PPM)", ["EST-3.2", "EST-2.5"]],
     ["Pulse code modulation", ["EST-3.2"]],
@@ -353,7 +354,7 @@
 ],
   // Board crash drills (span many courses). Shown on the Board page.
   drills: [
-    { content: "math-11-days", subject: "MATH" },
-    { content: "geas-10-days", subject: "GEAS" }
+    { content: "math-11-days", reviewer: { path: "reviewers/math-11-days/index.html", key: "math7-progress-v1" }, subject: "MATH" },
+    { content: "geas-10-days", reviewer: { path: "reviewers/geas-10-days/index.html", key: "geas7-progress-v1" }, subject: "GEAS" }
   ]
 };

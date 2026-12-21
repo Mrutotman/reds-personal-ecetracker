@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digital Electronics 1 progress tracker</title>
+<meta name="claude:search" content="A progress tracker, reviewer and study guide for Digital Electronics 1: Logic Circuits and Switching Theory. A sidebar lists ten modules and three final assessment sets; each module has a study guide with logic diagrams, K-maps and timing diagrams and a 20-item multiple-choice quiz, and each final set has 100 items. Progress grows with every correctly answered question. Styled like a LaTeX study pack on cream paper.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{
+  --blue:#19468c; --blue-l:#eef2fa; --red:#aa1e1e; --red-l:#fbefef; --green:#1e6e3c; --green-l:#eef7f1;
+  --orange:#c86e00; --orange-l:#fdf5ea; --ink:#1b1b1b; --muted:#666; --rule:#d9d6cf; --paper:#fffef9; --bg:#f3f1ea;
+  color-scheme: light;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font-family:KaTeX_Main,"Latin Modern Roman","Computer Modern Serif",Georgia,serif;font-size:17px;line-height:1.5;overflow-x:clip}
+a{color:var(--blue)}
+button{font-family:inherit;font-size:15px;cursor:pointer;color:inherit}
+#app{display:flex;min-height:100vh}
+nav{width:236px;flex:none;background:#fbfaf6;border-right:1px solid var(--rule);padding:18px 12px;position:sticky;top:0;height:100vh;overflow-y:auto}
+nav .brand{font-weight:bold;color:var(--blue);font-size:21px;line-height:1.2;margin:0 6px 2px}
+nav .sub{font-size:13px;color:var(--muted);margin:0 6px 14px}
+nav .grp{font-size:12.5px;color:var(--muted);margin:12px 8px 4px}
+nav a{display:flex;justify-content:space-between;align-items:center;gap:6px;text-decoration:none;color:var(--ink);padding:7px 8px;border-radius:6px;font-size:15px}
+nav a:hover{background:var(--blue-l)}
+nav a.on{background:var(--blue);color:#fff}
+nav a .pill{font-size:12px;padding:1px 7px;border-radius:10px;background:#e7e4da;color:#333;white-space:nowrap}
+nav a .pill.ok{background:#d5ead9;color:var(--green)}
+nav a.on .pill{background:rgba(255,255,255,.25);color:#fff}
+nav .sync{font-size:12px;color:var(--muted);margin:14px 8px 0}
+main{flex:1;min-width:0;padding:28px 20px 80px}
+.paper{max-width:880px;margin:0 auto;background:var(--paper);border:1px solid var(--rule);box-shadow:0 1px 3px rgba(0,0,0,.05);padding:36px 46px}
+h1{color:var(--blue);font-size:30px;margin:0 0 4px;line-height:1.2}
+h2{color:var(--blue);font-size:23px;border-bottom:1.5px solid var(--blue);padding-bottom:3px;margin:38px 0 12px}
+h3{color:#2a4f8f;font-size:19px;margin:26px 0 8px}
+h4,h5{color:#2a4f8f;font-size:17px;margin:20px 0 6px}
+.secno{font-size:14px;color:var(--muted);font-weight:normal}
+.lead{color:var(--muted);margin:0 0 14px}
+.box{border:1.4px solid var(--blue);border-radius:6px;margin:14px 0;background:var(--blue-l);overflow:hidden}
+.box-title{background:var(--blue);color:#fff;font-weight:bold;font-size:15px;padding:3px 10px}
+.box-body{padding:6px 14px}
+.box-trap{border-color:var(--red);background:var(--red-l)} .box-trap .box-title{background:var(--red)}
+.box-example{border-color:var(--green);background:var(--green-l)} .box-example .box-title{background:var(--green)}
+.box-tip,.box-tryit{border-color:var(--orange);background:var(--orange-l)} .box-tip .box-title,.box-tryit .box-title{background:var(--orange)}
+.box ul,.box ol{padding-left:22px;margin:6px 0}
+.box li{margin:3px 0}
+table{border-collapse:collapse;margin:8px 0;font-size:15.5px;max-width:100%}
+.tw{overflow-x:auto}
+th,td{padding:4px 9px;vertical-align:top;text-align:left}
+thead tr{border-top:1.5px solid #333;border-bottom:1px solid #333}
+tbody tr:last-child{border-bottom:1.5px solid #333}
+.fig{text-align:center;margin:10px 0}
+.fig img{max-width:100%;height:auto;background:#fff}
+.qfig svg,.sol svg{max-width:100%;height:auto;background:#fff;vertical-align:top;margin:2px 4px}
+.fig svg{max-width:100%;height:auto}
+.figcap{font-size:14.5px;color:#555;margin:4px auto 0;max-width:640px;text-align:center;line-height:1.4}
+.figcap b{color:var(--blue)}
+li>p{margin:0}
+.katex{font-size:1.05em}
+.katex-display{overflow-x:auto;overflow-y:hidden}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:2px 20px}
+.fi{border-bottom:1px solid #d6deec;padding:5px 0}
+.fi .eq{overflow-x:auto;overflow-y:hidden}
+.fn{font-size:14px;color:var(--muted)}
+.exb.withfig{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start}
+.ans{color:var(--blue);font-weight:bold}
+.c-okc{color:var(--green)}.c-badc{color:var(--red)}.c-chone{color:var(--orange)}.c-chtwo{color:#0b8796}.c-accent{color:var(--blue)}.c-muted{color:var(--muted)}
+.muted{color:var(--muted)}
+.figrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;align-items:start}
+.btn{border:1px solid var(--blue);background:#fff;color:var(--blue);padding:5px 12px;border-radius:5px;text-decoration:none;display:inline-block}
+.btn:hover{background:var(--blue-l)}
+.btn.solid{background:var(--blue);color:#fff}
+.btn.r{border-color:var(--red);color:var(--red)}
+.btn.small{font-size:13px;padding:3px 9px}
+.q{border:1px solid var(--rule);border-left:4px solid #b9c4d8;border-radius:5px;padding:12px 14px;margin:12px 0;background:#fff;scroll-margin-top:60px}
+.q.right{border-left-color:var(--green)} .q.wrong{border-left-color:var(--red)}
+.q.flash{animation:flash 1.6s}
+@keyframes flash{0%{background:#fff3c4}100%{background:#fff}}
+.qhead{display:flex;align-items:baseline;gap:8px;margin-bottom:4px;flex-wrap:wrap}
+.qlab{font-weight:bold;color:var(--blue)}
+.badge{font-size:11.5px;letter-spacing:.03em;text-transform:uppercase;color:#555;border:1px solid #ccc;border-radius:9px;padding:0 7px;font-family:system-ui,sans-serif}
+.badge.c{color:#1f4f9a;border-color:#9cb3dc} .badge.p{color:#1e6e3c;border-color:#94c7a6} .badge.m{color:#7a4b00;border-color:#e0bf86}
+.qstat{margin-left:auto;font-size:13px;font-family:system-ui,sans-serif}
+.qstat.right{color:var(--green)} .qstat.wrong{color:var(--red)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.opt{text-align:left;border:1px solid #c9cfdb;background:#fafbfd;border-radius:5px;padding:6px 10px;font-size:16px;color:var(--ink);min-height:40px}
+.opt:hover:not([disabled]){border-color:var(--blue);background:var(--blue-l)}
+.opt[disabled]{cursor:default}
+.opt.sel{border-color:var(--blue);background:var(--blue-l);box-shadow:inset 0 0 0 1px var(--blue)}
+.opt.cor{border-color:var(--green);background:var(--green-l)}
+.opt.bad{border-color:var(--red);background:var(--red-l)}
+.opt b{color:var(--blue);margin-right:4px}
+.reveal{margin-top:10px;border-top:1px dashed #ccc;padding-top:8px}
+.ansline{color:var(--green);font-weight:bold}
+.sol{margin-top:4px}
+.selfmark{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px;color:var(--muted);flex-wrap:wrap}
+.mini{font-size:13px;color:var(--muted)}
+.scorebar{height:8px;background:#e7e4da;border-radius:4px;overflow:hidden;margin:4px 0}
+.scorebar>div{height:100%;background:var(--green)}
+.scorebar.b>div{background:var(--blue)}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.stat{border:1px solid var(--rule);border-radius:6px;padding:8px;text-align:center;background:#fff}
+.stat .n{font-size:22px;font-weight:bold;color:var(--blue)}
+.stat .l{font-size:13px;color:var(--muted)}
+details.lesson>summary{cursor:pointer;color:var(--blue);font-size:15px;margin:4px 0 8px}
+.tracker td,.tracker th{text-align:center} .tracker td:first-child,.tracker th:first-child{text-align:left}
+.confirm{display:inline-flex;gap:8px;align-items:center;margin-left:8px;flex-wrap:wrap;font-size:15px}
+.navfoot{display:flex;justify-content:space-between;margin-top:34px}
+.timer{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:15px}
+.timer .clock{font-weight:bold;font-size:20px;min-width:92px;color:var(--blue)}
+.examsticky{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--rule);padding:8px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.readrow{display:flex;gap:8px;align-items:center;margin:12px 0;font-size:15px}
+.readrow input{width:18px;height:18px;accent-color:var(--green)}
+.backup{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.backup .note{font-size:13px;color:var(--muted)}
+.mods td:nth-child(2){width:45%;vertical-align:middle}
+@media (max-width:820px){
+  #app{flex-direction:column}
+  nav{width:auto;height:auto;position:static;display:flex;flex-wrap:nowrap;overflow-x:auto;gap:4px;padding:8px;border-right:none;border-bottom:1px solid var(--rule)}
+  nav .brand,nav .sub,nav .sync,nav .grp{display:none}
+  nav a{flex:none}
+  main{padding:10px 6px 60px}
+  .paper{padding:20px 16px}
+  .opts{grid-template-columns:1fr}
+  .grid4{grid-template-columns:repeat(2,1fr)}
+  .exb.withfig{grid-template-columns:1fr}
+  body{font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <nav id="nav"><div class="brand">DE1 Tracker</div><div class="sub">Digital Electronics 1 · Logic Circuits &amp; Switching Theory</div></nav>
+  <main><div class="paper" id="view"><h1>Digital Electronics 1</h1><p class="lead">Loading the question bank and study guide…</p></div></main>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+{
+"use strict";
+const ABCD = "ABCD";
+const MODS = [1,2,3,4,5,6,7,8,9,10];
+const SETN = ["A","B","C"];
+const PASS = 70, MASTER = 16;
+const SHORT = {1:"Number systems & codes",2:"Logic gates & families",3:"Boolean algebra",4:"K-maps",5:"Combinational design",6:"Arithmetic circuits",7:"MSI: decoders, MUX",8:"Latches & flip-flops",9:"Counters",10:"Shift registers & FSMs"};
+const KMAC = {"\\U":"\\,\\mathrm{#1}","\\pll":"\\mathbin{\\|}","\\ans":"{\\color{midnightblue}{#1}}","\\ok":"\\checkmark"};
+let D = null, LES = null, BYID = {};
+
+/* ---------------- state ---------------- */
+const LS_KEY = "de1-v1";
+function blank(){ return {v:1, a:{}, fin:{}, read:{}, savedAt:0}; }
+let S = blank();
+try { const x = JSON.parse(localStorage.getItem(LS_KEY) || "null"); if (x && x.v === 1) S = Object.assign(blank(), x); } catch(e) {}
+let dbRef = null, dbBusy = false, dbDirty = false, dbTimer = null, syncNote = "Saved in this browser";
+function save(){
+  S.savedAt = Date.now();
+  try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch(e) {}
+  if (dbRef){ dbDirty = true; clearTimeout(dbTimer); dbTimer = setTimeout(flushDb, 1200); }
+  renderNav();
+}
+async function flushDb(){
+  if (!dbRef || dbBusy || !dbDirty) return;
+  dbBusy = true; dbDirty = false;
+  try { await dbRef.set({state: JSON.stringify(S), at: S.savedAt}); syncNote = "Synced to your account"; }
+  catch(e){ syncNote = "Sync paused; saved in this browser"; }
+  dbBusy = false; renderSync();
+  if (dbDirty) flushDb();
+}
+async function initDb(){
+  try {
+    if (!window.claude || !window.claude.use) return;
+    const [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]);
+    if (!db || !user) return;
+    const id = await user.id();
+    if (!id) return;
+    const ref = db.doc("data/users/" + id + "/progress");
+    const snap = await Promise.race([ref.get(), new Promise(r => setTimeout(() => r(null), 10000))]);
+    if (!snap){ syncNote = "Account sync unreachable; saved in this browser"; renderSync(); return; }
+    dbRef = ref;
+    if (snap.exists){
+      let remote = null; try { remote = JSON.parse(snap.data().state || "null"); } catch(e) {}
+      if (remote && remote.v === 1 && (remote.savedAt||0) > (S.savedAt||0)){
+        S = Object.assign(blank(), remote);
+        try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch(e) {}
+        route(true);
+      } else if ((S.savedAt||0) > (remote && remote.savedAt || 0)){ dbDirty = true; flushDb(); }
+    } else if (S.savedAt){ dbDirty = true; flushDb(); }
+    syncNote = "Synced to your account"; renderSync();
+  } catch(e) { /* stay local */ }
+}
+
+/* ---------------- helpers ---------------- */
+const $ = (s, el=document) => el.querySelector(s);
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const pct = (a,b) => b ? Math.round(100*a/b) : 0;
+const figs = h => h.replace(/data-fig="([a-z0-9_]+)"/g, 'src="fig/$1.svg" loading="lazy"');
+function math(el){ if (window.renderMathInElement) renderMathInElement(el, {delimiters:[{left:"\\(",right:"\\)",display:false},{left:"\\[",right:"\\]",display:true}], macros:Object.assign({}, KMAC), throwOnError:false}); }
+const fmt = ms => { const s=Math.floor(ms/1000), h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60; return h+":"+String(m).padStart(2,"0")+":"+String(x).padStart(2,"0"); };
+const fin = s => S.fin[s] || (S.fin[s] = {open:false, start:0, tries:[]});
+const mark = q => { const a = S.a[q.id]; if (!a || a.p == null) return null; return a.p === q.k ? 1 : 0; };
+function modScore(k){ let r=0, done=0, ev=0; for (const q of D.quizzes[k]){ const m = mark(q); if (m !== null){ done++; if (m) r++; } if (S.a[q.id] && S.a[q.id].e) ev++; } return {r, done, ev}; }
+function finBest(s){ return fin(s).tries.length ? Math.max(...fin(s).tries.map(t => t.score)) : null; }
+function overall(){
+  let ev=0, all=0;
+  for (const k of MODS) for (const q of D.quizzes[k]){ all++; if (S.a[q.id] && S.a[q.id].e) ev++; }
+  for (const f of D.finals) for (const q of f){ all++; if (S.a[q.id] && S.a[q.id].e) ev++; }
+  return {ev, all};
+}
+function misses(){
+  const out = [];
+  for (const k of MODS) for (const q of D.quizzes[k]) if (mark(q) === 0) out.push(q);
+  D.finals.forEach((f,s) => { if (!fin(s).open) for (const q of f) if (mark(q) === 0) out.push(q); });
+  return out;
+}
+
+/* ---------------- nav ---------------- */
+function renderNav(){
+  if (!D) return;
+  const cur = location.hash.slice(1) || "home";
+  let h = `<div class="brand">DE1 Tracker</div><div class="sub">Digital Electronics 1 · Logic Circuits &amp; Switching Theory</div>`;
+  h += `<a href="#home" class="${cur==="home"?"on":""}"><span>Home &amp; tracker</span></a>`;
+  h += `<div class="grp">Modules</div>`;
+  for (const k of MODS){
+    const s = modScore(k);
+    h += `<a href="#m${k}" class="${cur==="m"+k?"on":""}"><span>Module ${k}</span><span class="pill${s.r>=MASTER?" ok":""}">${s.done ? s.r+"/20" : "—"}</span></a>`;
+  }
+  h += `<div class="grp">Final assessment</div>`;
+  SETN.forEach((n,s) => {
+    const b = finBest(s), F = fin(s);
+    h += `<a href="#set${n.toLowerCase()}" class="${cur==="set"+n.toLowerCase()?"on":""}"><span>Set ${n}</span><span class="pill${b!==null&&b>=PASS?" ok":""}">${F.open ? "taking" : b===null ? "—" : b+"%"}</span></a>`;
+  });
+  h += `<div class="grp">Review</div>`;
+  h += `<a href="#sheet" class="${cur==="sheet"?"on":""}"><span>Formula sheet</span></a>`;
+  h += `<a href="#misses" class="${cur==="misses"?"on":""}"><span>Review my misses</span><span class="pill">${misses().length}</span></a>`;
+  h += `<div class="sync" id="sync">${syncNote}</div>`;
+  $("#nav").innerHTML = h;
+}
+function renderSync(){ const el = $("#sync"); if (el) el.textContent = syncNote; }
+
+/* ---------------- question card ----------------
+   "learn": grades on click, Try again clears the pick (module quizzes, misses)
+   "exam":  final set in progress, pick shown but not graded
+   "done":  graded final set */
+function card(q, n, mode){
+  const a = S.a[q.id] || {}, pick = a.p;
+  const graded = mode === "learn" && pick != null;
+  const showSol = mode === "done" || graded;
+  const st = showSol ? (pick === q.k ? "right" : "wrong") : "";
+  let h = `<div class="q ${st}" id="q-${q.id}" data-id="${q.id}" data-mode="${mode}" data-n="${n}">`;
+  h += `<div class="qhead"><span class="qlab">${n}.</span><span class="badge ${q.t}">${q.t==="p"?"Problem":"Concept"}</span>`;
+  if (location.hash === "#misses") h += `<span class="badge m">${q.id[0]==="F" ? "Final Set " + SETN[+q.id[1]-1] : "Module quiz"}</span>`;
+  h += `<span class="qstat ${st}">${st==="right"?"✓ right":st==="wrong"?(pick==null?"✗ blank":"✗ missed"):""}</span></div>`;
+  h += `<div class="qtext">${q.q}</div>`;
+  if (q.fig) h += `<div class="fig qfig">${q.fig}</div>`;
+  h += `<div class="opts">`;
+  q.o.forEach((c,i) => {
+    let cls = "";
+    if (showSol){ if (i===q.k) cls = "cor"; else if (i===pick) cls = "bad"; }
+    else if (i===pick) cls = "sel";
+    const dis = (mode === "done" || graded) ? "disabled" : "";
+    h += `<button class="opt ${cls}" data-act="pick" data-i="${i}" ${dis}><b>(${ABCD[i]})</b>${c}</button>`;
+  });
+  h += `</div>`;
+  if (showSol){
+    h += `<div class="reveal"><div class="ansline">Answer: (${ABCD[q.k]}) ${q.o[q.k]}</div><div class="sol">${q.e}</div>
+      ${mode === "learn" ? `<div class="selfmark"><button class="btn small" data-act="retry">Try again</button></div>` : ""}</div>`;
+  }
+  return h + `</div>`;
+}
+function rerenderCard(id){
+  const el = document.getElementById("q-"+id); if (!el) return;
+  const t = document.createElement("div"); t.innerHTML = card(BYID[id], el.dataset.n, el.dataset.mode);
+  const nel = t.firstElementChild; el.replaceWith(nel); math(nel);
+  refreshScore();
+}
+
+/* ---------------- views ---------------- */
+function home(){
+  const o = overall();
+  const mastered = MODS.filter(k => modScore(k).r >= MASTER).length;
+  const bests = SETN.map((_,s) => finBest(s)).filter(b => b !== null);
+  let rows = "";
+  for (const k of MODS){
+    const s = modScore(k);
+    rows += `<tr><td><a href="#m${k}"><b>Module ${k}</b></a> — ${SHORT[k]}</td><td>${S.read[k]?"✓":""}</td><td>${s.done}/20</td><td>${s.done?s.r:"—"}</td><td>${s.ev}</td><td>${s.r>=MASTER?"✓":""}</td></tr>`;
+  }
+  let frows = "";
+  SETN.forEach((n,s) => {
+    const F = fin(s), b = finBest(s);
+    const ans = D.finals[s].filter(q => S.a[q.id] && S.a[q.id].p != null).length;
+    frows += `<tr><td><a href="#set${n.toLowerCase()}"><b>Set ${n}</b></a> — 100 items</td><td>${F.open?`in progress (${ans}/100)`:F.tries.length}</td><td>${b===null?"—":b+"%"}</td><td>${b!==null&&b>=PASS?"✓":""}</td></tr>`;
+  });
+  const next = MODS.find(k => modScore(k).r < MASTER);
+  return `<h1>Digital Electronics 1: Logic Circuits &amp; Switching Theory</h1>
+  <p class="lead">An interactive reviewer, study guide and progress tracker for Digital Electronics 1, following Floyd (<i>Digital Fundamentals</i>) and Mano &amp; Ciletti (<i>Digital Design</i>): number systems and Boolean foundations (Modules 1–4), combinational logic (Modules 5–7) and sequential logic (Modules 8–10).</p>
+  <div class="grid4">
+    <div class="stat"><div class="n">${o.ev}/${o.all}</div><div class="l">answered correctly</div></div>
+    <div class="stat"><div class="n">${mastered}/10</div><div class="l">modules mastered</div></div>
+    <div class="stat"><div class="n">${bests.length?Math.max(...bests)+"%":"—"}</div><div class="l">best final score</div></div>
+    <div class="stat"><div class="n">${misses().length}</div><div class="l">misses to review</div></div>
+  </div>
+  <div class="scorebar b"><div style="width:${pct(o.ev,o.all)}%"></div></div>
+  <p class="mini">Overall progress: ${pct(o.ev,o.all)}% of the 500-item bank (200 module items + 300 final-assessment items). An item counts once you have answered it correctly.</p>
+  <div class="box"><div class="box-title">How it works</div><div class="box-body"><ul>
+   <li><b>Each module</b> runs study guide → 20-item quiz → self-check. The study guide has the logic diagrams, truth tables, K-maps, timing diagrams and worked examples; every quiz item comes with its own figure.</li>
+   <li><b>Multiple choice</b> grades itself when you click an option and shows the worked solution. <i>Try again</i> clears an item so you can redo it.</li>
+   <li><b>The final assessment</b> has three 100-item sets covering all ten modules. Answers stay hidden until you submit; then every item shows its solution and you get a per-module breakdown.</li>
+   <li>Every missed item is collected in <a href="#misses">Review my misses</a> so you can redo it before the next session.</li>
+   <li>Your progress saves automatically (to your account when available, otherwise in this browser).</li>
+  </ul></div></div>
+  <h2>Progress tracker</h2>
+  <div class="tw"><table class="tracker"><thead><tr><th>Module</th><th>Guide read</th><th>Items done</th><th>Score /20</th><th>Ever correct</th><th>≥ ${MASTER}</th></tr></thead><tbody>${rows}</tbody></table></div>
+  <p class="mini">Move on when you score at least ${MASTER}/20. Otherwise reread the study-guide parts behind your misses and redo them.</p>
+  <div class="tw"><table class="tracker"><thead><tr><th>Final assessment</th><th>Attempts</th><th>Best score</th><th>≥ ${PASS}%</th></tr></thead><tbody>${frows}</tbody></table></div>
+  <div class="box box-tip"><div class="box-title">Study rules that make the hours count</div><div class="box-body"><ol>
+   <li><b>Retrieve before you reread.</b> Try the quiz items cold; struggling to recall is what makes it stick.</li>
+   <li><b>Rework, don't just read, the worked examples.</b> Cover the solution, solve, then compare.</li>
+   <li><b>Draw it out.</b> Sketch the truth table, K-map or timing diagram for every problem — most mistakes are skipped steps, not hard concepts.</li>
+   <li><b>Mind the Gray order.</b> K-map columns go 00, 01, 11, 10; misread minterm numbers cost the most points.</li>
+   <li><b>Errors are the syllabus.</b> Redo your misses each evening. Before a final set, clear the misses list.</li>
+   <li><b>Watch the edge and the bubble.</b> Rising vs falling edge, active-HIGH vs active-LOW: read the symbol before you trace a waveform.</li></ol></div></div>
+  <h2>Save a local copy</h2>
+  <div class="backup"><button class="btn" data-act="export">Save progress to a file</button>
+   <label class="btn" for="impfile" style="cursor:pointer">Load progress from a file</label><input type="file" id="impfile" accept=".json,application/json" style="display:none">
+   <span class="note" id="bnote">Your progress already saves automatically. A file is an extra backup you keep, move to another browser, or restore later.</span></div>
+  <p><a class="btn solid" href="#m${next || 1}">${next ? "Continue with Module " + next : "Start Module 1"} →</a>
+     <span style="float:right"><button class="btn r small" data-act="resetask">Reset all progress</button><span id="resetc"></span></span></p>`;
+}
+
+function modView(k){
+  const qs = D.quizzes[k];
+  const conc = qs.filter(q => q.t === "c"), prob = qs.filter(q => q.t === "p");
+  let n = 0;
+  const grp = list => list.map(q => card(q, ++n, "learn")).join("");
+  const outline = LES.outline[k] || [];
+  return `<div class="secno">Module ${k} of 10</div><h1>${D.titles[k]}</h1>
+  <div class="box"><div class="box-title">This module</div><div class="box-body">
+   <p style="margin:4px 0">Topics in the study guide:</p><ul>${outline.map(t => `<li>${t}</li>`).join("")}</ul>
+   <p style="margin:4px 0">Read the guide and rework its examples, answer the 20-item quiz (${conc.length} concept, ${prob.length} problem solving), then check your score. Mastery is ${MASTER}/20.</p>
+  </div></div>
+  <h2>Study guide</h2>
+  <details class="lesson" open><summary>Show / hide study guide</summary><div class="lesson">${figs(LES[k])}</div></details>
+  <label class="readrow"><input type="checkbox" data-act="read" ${S.read[k]?"checked":""}> I've read and reworked this study guide</label>
+  <h2>Quiz <span class="secno">20 items · about 1.5 min each</span></h2>
+  <h3>Part I — Concepts <span class="secno">${conc.length} items</span></h3>${grp(conc)}
+  <h3>Part II — Problem solving <span class="secno">${prob.length} items</span></h3>
+  <p class="lead">Work each problem on paper first, then pick the matching answer.</p>${grp(prob)}
+  <h2>Self-check</h2>
+  <div id="scorebox"></div>
+  <div class="navfoot">${k>1?`<a href="#m${k-1}">← Module ${k-1}</a>`:`<a href="#home">← Home</a>`}${k<10?`<a href="#m${k+1}">Module ${k+1} →</a>`:`<a href="#seta">Final assessment →</a>`}</div>`;
+}
+function scoreBox(k){
+  const qs = D.quizzes[k];
+  const part = t => { const l = qs.filter(q => q.t === t); let r=0, d=0; l.forEach(q => { const m = mark(q); if (m !== null){ d++; if (m) r++; } }); return {r, d, n:l.length}; };
+  const c = part("c"), p = part("p"), s = modScore(k);
+  const msg = s.done < 20 ? `${20-s.done} item(s) still unanswered.` :
+    (s.r >= MASTER ? `<b style="color:var(--green)">Mastery reached (${s.r}/20).</b> Move on to the next module.` :
+     `<b style="color:var(--red)">${s.r}/20 — below ${MASTER}.</b> Reread the study-guide parts behind your misses, then use <i>Try again</i> on them.`);
+  const dm = qs.filter(q => mark(q) === 0).map(q => { const el = document.getElementById("q-"+q.id); return [q.id, el ? el.dataset.n : "?"]; }).sort((x,y) => x[1]-y[1]);
+  return `<div class="grid4">
+    <div class="stat"><div class="n">${c.r}/${c.n}</div><div class="l">Concepts${c.d<c.n?` · ${c.n-c.d} left`:""}</div></div>
+    <div class="stat"><div class="n">${p.r}/${p.n}</div><div class="l">Problems${p.d<p.n?` · ${p.n-p.d} left`:""}</div></div>
+    <div class="stat"><div class="n">${s.r}/20</div><div class="l">Total</div></div>
+    <div class="stat"><div class="n">${s.ev}/20</div><div class="l">Ever correct</div></div></div>
+   <div class="scorebar"><div style="width:${100*s.r/20}%"></div></div>
+   <p>Total <b>${s.r}/20</b>. ${msg}</p>
+   ${dm.length ? `<p class="mini">This module's misses: ${dm.map(([id,n]) => `<a href="#" data-act="goto" data-k="${id}">${n}</a>`).join(", ")} · <button class="btn small" data-act="retryall">Try all misses again</button></p>` : ""}`;
+}
+function refreshScore(){
+  const k = curMod(); if (k){ const el = $("#scorebox"); if (el) el.innerHTML = scoreBox(k); }
+  const s = curSet(); if (s !== null){ const c = $("#cnt"); if (c) c.textContent = D.finals[s].filter(q => S.a[q.id] && S.a[q.id].p != null).length + "/100 answered"; }
+  renderNav();
+}
+
+function setBody(qs, mode){
+  let prev = -1, body = "";
+  qs.forEach((q,i) => { if (q.m !== prev){ body += `<h2>Module ${q.m} <span class="secno">${D.titles[q.m]}</span></h2>`; prev = q.m; } body += card(q, i+1, mode); });
+  return body;
+}
+function setView(s){
+  const F = fin(s), qs = D.finals[s], n = SETN[s];
+  const h = `<div class="secno">Final assessment · Set ${n} of 3</div><h1>Modules 1–10 · 100 items</h1>`;
+  const last = F.tries[F.tries.length-1];
+  if (!F.open && !last){
+    return h + `<div class="box"><div class="box-title">Before you start</div><div class="box-body"><ul>
+      <li>100 multiple-choice items in module order, 10 per module: 30 concept items and 70 problems, each with a figure.</li>
+      <li>Scratch paper and a calculator only, no notes. At about 1 min 10 s per item, the set takes roughly 2 hours.</li>
+      <li>Answers save as you go, so you can leave and come back. Nothing is graded until you submit.</li>
+      <li>Pass mark: ${PASS}%. Every correct answer counts toward your overall progress.</li></ul>
+      <p><button class="btn solid" data-act="begin">Start Set ${n}</button></p></div></div>`;
+  }
+  if (F.open){
+    const ans = qs.filter(q => S.a[q.id] && S.a[q.id].p != null).length;
+    return h + `<div class="examsticky"><div class="timer"><span>Time</span><span class="clock" id="clock">${fmt(Date.now()-F.start)}</span></div><span id="cnt" class="mini">${ans}/100 answered</span><span style="flex:1"></span><button class="btn solid" data-act="submitask">Submit for grading</button><span id="subc"></span></div>
+      ${setBody(qs, "exam")}<p style="margin-top:24px"><button class="btn solid" data-act="submitask">Submit for grading</button><span id="subc2"></span></p>`;
+  }
+  const mods = MODS.map(k => { const m = last.mods[k] || [0,0]; const p = pct(m[0],m[1]); return `<tr><td><a href="#m${k}">Module ${k}</a> — ${SHORT[k]}</td><td><div class="scorebar"><div style="width:${p}%;background:${p>=PASS?"var(--green)":"var(--red)"}"></div></div></td><td>${m[0]}/${m[1]}</td></tr>`; }).join("");
+  return h + `<div class="grid4">
+    <div class="stat"><div class="n">${last.score}%</div><div class="l">score · attempt ${F.tries.length}</div></div>
+    <div class="stat"><div class="n">${last.right}/100</div><div class="l">correct</div></div>
+    <div class="stat"><div class="n">${fmt(last.ms)}</div><div class="l">time taken</div></div>
+    <div class="stat"><div class="n">${finBest(s)}%</div><div class="l">best score</div></div></div>
+   <p>${last.score >= PASS ? `<b style="color:var(--green)">Passed (${last.score}%).</b> Review the misses below, then try another set.` : `<b style="color:var(--red)">${last.score}% — below ${PASS}%.</b> The breakdown shows which modules to revisit before retaking.`}</p>
+   <div class="tw"><table class="mods" style="width:100%"><thead><tr><th>Module</th><th>Score</th><th></th></tr></thead><tbody>${mods}</tbody></table></div>
+   ${F.tries.length > 1 ? `<p class="mini">Attempts: ${F.tries.map((t,i) => `#${i+1} ${t.score}% (${new Date(t.at).toLocaleDateString()})`).join(" · ")}</p>` : ""}
+   <p><label style="font-size:15px"><input type="checkbox" id="onlywrong"> Show only the items I missed</label>
+   <span style="float:right"><button class="btn solid" data-act="retakeask">Retake Set ${n}</button><span id="retc"></span></span></p>
+   <div id="setbody">${setBody(qs, "done")}</div>
+   <div class="navfoot">${s>0?`<a href="#set${SETN[s-1].toLowerCase()}">← Set ${SETN[s-1]}</a>`:`<a href="#m10">← Module 10</a>`}${s<2?`<a href="#set${SETN[s+1].toLowerCase()}">Set ${SETN[s+1]} →</a>`:`<a href="#misses">Review my misses →</a>`}</div>`;
+}
+
+function missView(){
+  const ms = misses();
+  let h = `<h1>Review my misses</h1><p class="lead">Every item whose latest answer was wrong, from module quizzes and graded final sets. Use <i>Try again</i> and redo each one cold; a correct answer clears it and counts toward your progress.</p>`;
+  if (!ms.length) return h + `<p>No misses recorded yet. Items you get wrong will appear here.</p>`;
+  for (const k of MODS){
+    const mine = ms.filter(q => q.m === k); if (!mine.length) continue;
+    h += `<h2>Module ${k} <span class="secno">${D.titles[k]}</span></h2>` + mine.map((q,i) => card(q, i+1, "learn")).join("");
+  }
+  return h;
+}
+function sheetView(){ return `<h1>Formula sheet &amp; exam traps</h1><p class="lead">One-page recap of Modules 1–10.</p><div class="lesson">${figs(LES.sheet)}</div>`; }
+
+/* ---------------- routing ---------------- */
+let pendingScroll = null;
+const curMod = () => { const m = /^m([0-9]+)$/.exec(location.hash.slice(1)); return m && MODS.includes(+m[1]) ? +m[1] : 0; };
+const curSet = () => { const m = /^set([abc])$/.exec(location.hash.slice(1)); return m ? "abc".indexOf(m[1]) : null; };
+function route(keep){
+  if (!D) return;
+  const h = location.hash.slice(1) || "home", v = $("#view"), y = window.scrollY;
+  if (curMod()) v.innerHTML = modView(curMod());
+  else if (curSet() !== null) v.innerHTML = setView(curSet());
+  else if (h === "misses") v.innerHTML = missView();
+  else if (h === "sheet") v.innerHTML = sheetView();
+  else v.innerHTML = home();
+  math(v); refreshScore();
+  if (pendingScroll){ const el = document.getElementById("q-"+pendingScroll); pendingScroll = null; if (el){ el.scrollIntoView({block:"center"}); el.classList.add("flash"); } }
+  else window.scrollTo(0, keep ? y : 0);
+}
+window.addEventListener("hashchange", () => route(false));
+setInterval(() => { const s = curSet(), c = $("#clock"); if (s !== null && c && fin(s).open) c.textContent = fmt(Date.now() - fin(s).start); }, 1000);
+
+/* ---------------- events ---------------- */
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const act = b.dataset.act, qel = b.closest(".q"), id = qel && qel.dataset.id;
+  if (act === "pick"){
+    const q = BYID[id], i = +b.dataset.i, a = S.a[id] || (S.a[id] = {p:null, e:0, n:0});
+    a.p = i;
+    if (qel.dataset.mode === "learn"){ a.n = (a.n||0) + 1; if (i === q.k) a.e = 1; }
+    save(); rerenderCard(id);
+  }
+  else if (act === "retry"){ if (S.a[id]) S.a[id].p = null; save(); rerenderCard(id); }
+  else if (act === "retryall"){ const k = curMod(); D.quizzes[k].forEach(q => { if (mark(q) === 0) S.a[q.id].p = null; }); save(); route(true); }
+  else if (act === "goto"){ e.preventDefault(); const el = document.getElementById("q-"+b.dataset.k); if (el){ el.scrollIntoView({block:"center"}); el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); } }
+  else if (act === "begin"){ const s = curSet(), F = fin(s); F.open = true; F.start = Date.now(); D.finals[s].forEach(q => { if (S.a[q.id]) S.a[q.id].p = null; }); save(); route(false); }
+  else if (act === "submitask"){
+    const s = curSet(), blanks = D.finals[s].filter(q => !S.a[q.id] || S.a[q.id].p == null).length;
+    const box = b.nextElementSibling;
+    if (box) box.innerHTML = ` <span class="confirm">${blanks ? blanks + " blank item(s) will count as wrong. " : ""}Submit now? <button class="btn solid small" data-act="submityes">Yes, submit</button><button class="btn small" data-act="cancel">Cancel</button></span>`;
+  }
+  else if (act === "cancel"){ const c = b.closest(".confirm"); if (c) c.remove(); }
+  else if (act === "submityes"){
+    const s = curSet(), F = fin(s), mods = {}; let right = 0;
+    D.finals[s].forEach(q => { const a = S.a[q.id] || (S.a[q.id] = {p:null, e:0, n:0}); mods[q.m] = mods[q.m] || [0,0]; mods[q.m][1]++; if (a.p != null) a.n = (a.n||0) + 1; if (a.p === q.k){ right++; mods[q.m][0]++; a.e = 1; } });
+    F.tries.push({score: Math.round(100*right/D.finals[s].length), right, at: Date.now(), ms: Date.now() - F.start, mods});
+    F.open = false; save(); route(false);
+  }
+  else if (act === "retakeask"){ $("#retc").innerHTML = ` <span class="confirm">Start a new attempt? Past scores stay. <button class="btn solid small" data-act="begin">Yes, retake</button><button class="btn small" data-act="cancel">Cancel</button></span>`; }
+  else if (act === "resetask"){ $("#resetc").innerHTML = ` <span class="confirm">Erase everything? <button class="btn r small" data-act="resetyes">Yes, reset</button><button class="btn small" data-act="cancel">Cancel</button></span>`; }
+  else if (act === "resetyes"){ S = blank(); save(); route(false); }
+  else if (act === "export"){ exportProgress(); }
+  else if (act === "impyes" && window.__imp){ S = Object.assign(blank(), window.__imp); window.__imp = null; save(); route(false); bnote("Progress loaded from file."); }
+  else if (act === "impno"){ window.__imp = null; bnote("Load cancelled."); }
+});
+document.addEventListener("change", e => {
+  const b = e.target;
+  if (b.id === "impfile" && b.files && b.files[0]){ importProgress(b.files[0]); b.value = ""; return; }
+  if (b.dataset.act === "read"){ S.read[curMod()] = b.checked; save(); }
+  if (b.id === "onlywrong"){ const s = curSet(); D.finals[s].forEach(q => { const el = document.getElementById("q-"+q.id); if (el) el.style.display = b.checked && mark(q) === 1 ? "none" : ""; }); }
+});
+function bnote(t){ const el = document.getElementById("bnote"); if (el) el.textContent = t; }
+async function exportProgress(){
+  const d = new Date(), stamp = d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  const body = JSON.stringify({app:"de1", v:1, exported:Date.now(), state:S});
+  const name = "de1-progress-" + stamp + ".json";
+  try {
+    const dl = window.claude && window.claude.use ? await window.claude.use("downloads") : null;
+    if (dl){ await dl.save({filename:name, data:body}); bnote("Saved " + name + "."); return; }
+    bnote("This view can't save files. Open the tracker in claude.ai and try again.");
+  } catch(e){ bnote(e && e.code === "declined" ? "Save cancelled." : "The file could not be saved."); }
+}
+function importProgress(file){
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const x = JSON.parse(r.result);
+      if (!x || x.app !== "de1" || !x.state || x.state.v !== 1) throw 0;
+      const when = new Date(x.exported).toLocaleString();
+      document.getElementById("bnote").innerHTML = `Replace your current progress with the file from ${esc(when)}? <button class="btn r small" data-act="impyes">Yes, load it</button> <button class="btn small" data-act="impno">Cancel</button>`;
+      window.__imp = x.state;
+    } catch(e){ bnote("That file isn't a Digital Electronics 1 progress file."); }
+  };
+  r.readAsText(file);
+}
+
+/* ---------------- boot ---------------- */
+(async () => {
+  try {
+    const [qr, lr] = await Promise.all([fetch("data/questions.json"), fetch("data/lessons.json")]);
+    D = await qr.json(); LES = await lr.json();
+    for (const k of MODS) D.quizzes[k].forEach(q => BYID[q.id] = q);
+    D.finals.forEach(f => f.forEach(q => BYID[q.id] = q));
+    route(false);
+    initDb();
+  } catch(e){ $("#view").innerHTML = `<h1>Digital Electronics 1</h1><p class="lead">The question bank could not be loaded. Reload the page to try again.</p>`; }
+})();
+}
+</script>
+</body>
+</html>

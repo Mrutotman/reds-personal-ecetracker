@@ -35,7 +35,7 @@
   function index() {
     P = presets()[S.setup && S.setup.preset] || window.PRESETS["pup-2022"];
     C = P.courses; byCode = Object.fromEntries(C.map(c => [c.code, c]));
-    for (const d of P.drills || []) byCode["drill:" + d.content] = { code: "drill:" + d.content, title: d.subject + " board drill", content: d.content, kind: "drill", modules: [], pre: [], y: 0, s: 1, units: 0 };
+    for (const d of P.drills || []) byCode["drill:" + d.content] = { code: "drill:" + d.content, title: d.subject + " board drill", content: d.content, reviewer: d.reviewer, kind: "drill", modules: [], pre: [], y: 0, s: 1, units: 0 };
     LINE = {}; COVER = {};
     for (const sub of T) for (const tc of sub.courses) for (const [id, topic, items] of tc.lines) LINE[id] = { id, topic, items, subj: sub, tc };
     C.filter(c => c.kind !== "lab").forEach(c => c.modules.forEach((m, i) => (m[1] || []).forEach(id => (COVER[id] ||= []).push({ c, i }))));
@@ -263,7 +263,7 @@
         <textarea data-act="note" rows="1" placeholder="notes, weak spots, page refs">${esc(st.n || "")}</textarea></td>
         <td class="hide-sm"><div class="pill-list">${(m[1] || []).map(id => `<a class="chip" href="#/board/${id.split("-")[0]}" title="${esc(LINE[id] ? LINE[id].topic : "")}">${id}</a>`).join("") || `<span class="small mute">—</span>`}</div></td>
         <td><select class="st" data-act="s" data-s="${st.s}">${[0, 1, 2, 3].map(k => `<option value="${k}" ${k === st.s ? "selected" : ""}>${stName(k)}</option>`).join("")}</select></td>
-        ${c.content ? `<td class="quiz small">…</td><td>${m[2] && m[2].gap ? "" : `<a class="btnlike sm" href="#/c/${encodeURIComponent(c.code)}/m/${i + 1}">Study</a>`}</td>` : ""}
+        ${c.content ? `<td class="quiz small">…</td><td>${m[2] && m[2].gap ? "" : `<a class="btnlike sm" href="${c.reviewer ? `#/r/${encodeURIComponent(c.code)}?m=${i + 1}` : `#/c/${encodeURIComponent(c.code)}/m/${i + 1}`}">Study</a>`}</td>` : ""}
         <td class="hide-sm"><span class="conf">${[1, 2, 3, 4, 5].map(k => `<b data-act="c" data-v="${k}" class="${k <= st.c ? "on" : ""}">★</b>`).join("")}</span></td>
         <td class="hide-sm small mute">${date(st.t)}${st.t ? `<br>${daysAgo(st.t)}d ago` : ""}</td></tr>`;
     });
@@ -303,7 +303,7 @@
     let h = `<h1>ECELE board map</h1><p class="mute">PRC Board of ECE enhanced TOS (Res. 2022-10). Each subject = 100 items.
       A line's readiness averages every module that covers it. Lines with no module are true gaps.</p>`;
     const rv = P.drills || [];
-    if (rv.length) h += `<div class="toolbar"><span class="small mute">Board drills:</span>` + rv.map((r, k) => `<a class="chip rev" href="#/d/${esc(r.content)}">${esc(r.subject)} · ${esc(r.content)}</a><span class="small mute" data-brev="${k}"></span>`).join("") + `</div>`;
+    if (rv.length) h += `<div class="toolbar"><span class="small mute">Board drills:</span>` + rv.map((r, k) => `<a class="chip rev" href="#/c/drill:${esc(r.content)}">${esc(r.subject)} · ${esc(r.content)}</a><span class="small mute" data-brev="${k}"></span>`).join("") + `</div>`;
     h += `<div class="toolbar">` + T.map(s => `<a class="chip ${s.id === focus ? "rev" : ""}" href="#/board/${s.id}">${s.id} · ${pct(subjReady(s))}%</a>`).join("") + `<a class="chip" href="#/board">all</a></div>`;
     for (const sub of T) {
       if (focus && sub.id !== focus) continue;
@@ -413,6 +413,7 @@
       else if (c && c.kind === "drill") html = await drillPage(c);
       else { html = viewCourse(code); after = () => fillCourseQuiz(c); }
     }
+    else if (parts[0] === "r") { html = viewReviewer(parts[1], q); nav = ""; }
     else if (parts[0] === "run") { html = await study.viewRun(); nav = "exam"; }
     else if (parts[0] === "exam") { html = await study.viewExam(q); nav = "exam"; }
     else if (parts[0] === "misses") { html = await study.viewMisses(q); nav = "misses"; }
@@ -421,6 +422,7 @@
     else { snapshot(); html = viewHome(); after = fillCardQuiz; }
     if (seq !== renderSeq) return;                 // a newer navigation won
     $("#app").innerHTML = html;
+    document.body.classList.toggle("rv", parts[0] === "r");
     document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.dataset.nav === nav));
     renderMath();
     if (after) after();
@@ -431,13 +433,22 @@
       macros: Object.assign({}, KMAC), throwOnError: false, ignoredClasses: ["katex"] });
   }
   const KMAC = { "\\U": "\\,\\mathrm{#1}", "\\pll": "\\mathbin{\\|}", "\\ans": "{\\color{#2f6fd0}{#1}}", "\\ok": "\\checkmark" };
+  // Your standalone reviewer, embedded. Answers you give there are read back by the hub.
+  function viewReviewer(code, q) {
+    const c = byCode[code]; if (!c || !c.reviewer) return `<p>No reviewer for this course.</p>`;
+    const m = q.get("m"), hash = m ? (c.kind === "drill" ? "#day" : "#m") + m : "";
+    const back = c.kind === "drill" ? "#/board" : link(c);
+    return `<div class="rv-bar"><a href="${back}">← ${esc(c.kind === "drill" ? "Board" : c.code)}</a><b>${esc(c.title)}</b>
+      <a class="small" href="${esc(c.reviewer.path)}${hash}" target="_blank" rel="noopener">Open in new tab ↗</a></div>
+      <iframe class="rv-frame" src="${esc(c.reviewer.path)}${hash}" title="${esc(c.title)} reviewer"></iframe>`;
+  }
   async function drillPage(c) {
     const C = await study.course(c.content); if (!C) return `<p>Content missing.</p>`;
     const sc = Content.score(C, S);
     return `<p class="small"><a href="#/board">← Board</a></p><h1>${esc(C.title)}</h1><p class="mute">${esc(C.subject)} board drill · ${sc.total.right}/${sc.total.done} correct of ${sc.total.all}</p>
       <div class="toolbar"><a class="btnlike" href="#/exam">Custom exam…</a><a class="btnlike" href="#/misses?c=${encodeURIComponent(c.code)}">Missed items</a></div>
       <div class="card"><table><tbody>${C.modules.map(m => { const b = sc.byMod[m.n] || { done: 0, right: 0 };
-        return `<tr><td>Day ${m.n}</td><td><a href="#/c/${encodeURIComponent(c.code)}/m/${m.n}">${esc(m.title)}</a></td><td class="small">${b.done ? Math.round(100 * b.right / b.done) + "%" : "—"} <span class="mute">(${b.done}/${m.items.length})</span></td></tr>`; }).join("")}</tbody></table></div>`;
+        return `<tr><td>Day ${m.n}</td><td><a href="${c.reviewer ? `#/r/${encodeURIComponent(c.code)}?m=${m.n}` : `#/c/${encodeURIComponent(c.code)}/m/${m.n}`}">${esc(m.title)}</a></td><td class="small">${b.done ? Math.round(100 * b.right / b.done) + "%" : "—"} <span class="mute">(${b.done}/${m.items.length})</span></td></tr>`; }).join("")}</tbody></table></div>`;
   }
   const curCourse = () => { const { parts } = route(); return parts[0] === "c" ? byCode[parts[1]] : null; };
   const setMod = (c, i, patch) => { const k = mkey(c, i); S.m[k] = Object.assign({ s: 0, c: 0, t: 0, n: "" }, S.m[k], patch); save(); };
@@ -504,7 +515,7 @@
   Sync.init({
     getHub: () => S,
     setHub: o => { S = norm(o); try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {} index(); render(); },
-    reviewerKeys: () => [],   // reviewer answers now live inside the hub state
+    reviewerKeys: () => [...new Set(Object.values(presets()).flatMap(p => [...p.courses, ...(p.drills || [])].filter(c => c.reviewer).map(c => c.reviewer.key)))],
     onStatus: s => { const el = $("#syncst"); if (el) el.textContent = s; const d = $("#syncdot"); if (d) { d.title = "Sync: " + s; d.className = s.startsWith("error") ? "bad" : s.startsWith("synced") ? "ok" : ""; } }
   });
   render();

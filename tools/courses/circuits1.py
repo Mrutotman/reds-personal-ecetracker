@@ -587,6 +587,7 @@ def build():
     write_course({"slug": "circuits1", "code": "ELEN 013", "title": "Circuits 1",
                   "ref": "Alexander & Sadiku, Fundamentals of Electric Circuits; Hayt, Kemmerly & Durbin",
                   "kind": "course", "sheet": sheet, "modules": modules,
+                  "legacy": {"key": "circuits1-tracker-v1", "fmt": "mark"},
                   "finals": [{"id": F, "items": finals[F]} for F in "ABC"]})
 
 

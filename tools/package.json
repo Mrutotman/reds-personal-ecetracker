@@ -1,0 +1,6 @@
+{
+  "name": "ecet-tools",
+  "private": true,
+  "description": "Build tools: node tools/validate.js, node tools/courses/make_reviewer.js <slug>",
+  "dependencies": { "katex": "0.19.1" }
+}
