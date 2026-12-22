@@ -583,6 +583,8 @@ def t_chain(r):
 
 
 if __name__ == "__main__":
+    from calc1_lessons import L as LESSONS
+    for n, h in LESSONS.items(): M[n]["lesson"] = h
     from common import add_figs
     add_figs("calc1", M, T)
     assemble("calc1", "MATH 101", "Calculus 1", "Stewart, Calculus; Love & Rainville", M, C, T, seed=101, prefix="CA1",
