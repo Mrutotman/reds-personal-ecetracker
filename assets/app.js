@@ -189,7 +189,7 @@
   function viewCourse(code) {
     const c = byCode[code]; if (!c) return `<p>Unknown course.</p>`;
     const lock = isLocked(c);
-    let h = `<p class="small"><a href="#/">← Home</a></p><h1>${esc(c.code)} · ${esc(c.title)}</h1>
+    let h = `<p class="small"><a href="#/">← Home</a>${c.reviewer ? ` · <a href="${link(c)}">← Back to reviewer</a>` : ""}</p><h1>${esc(c.code)} · ${esc(c.title)}</h1>
       <p class="mute">Year ${c.y}, ${esc(termName(c.s))} · ${c.units} units` +
       ((c.pre || []).length ? ` · Prereq: ${c.pre.map(p => byCode[p] ? `<a href="${link(byCode[p])}">${esc(p)}</a>` : esc(p)).join(", ")}` : "") + `</p><div class="toolbar">`;
     if (c.y > curYear()) h += `<button data-act="unlock">${lock ? "Unlock this course" : "Lock again"}</button>`;
@@ -312,14 +312,16 @@
   async function render() {
     applyLook();
     const { parts, q } = route(), seq = ++renderSeq;
-    let html, nav = "home", after = null;
+    let html, nav = "home", after = null, rv = parts[0] === "r";
     if (!S.setup && parts[0] !== "setup") { html = viewSetup(true); nav = ""; }
     else if (parts[0] === "setup") { html = viewSetup(!S.setup); nav = "settings"; }
     else if (parts[0] === "c") {
       nav = "";
       const code = parts[1], c = byCode[code];
       $("#app").innerHTML = `<p class="mute">Loading…</p>`;
-      if (parts[2] === "m") html = await study.viewModule(code, +parts[3]);
+      // A course with a reviewer opens straight into it; ?status shows the module status / notes / grade page.
+      if (!parts[2] && c && c.reviewer && !q.has("status")) { html = viewReviewer(code, q); rv = true; }
+      else if (parts[2] === "m") html = await study.viewModule(code, +parts[3]);
       else if (parts[2] === "sheet") html = await study.viewSheet(code);
       else if (parts[2] === "final") { await study.startFinal(code, parts[3]); return; }
       else if (c && c.kind === "drill") html = await drillPage(c);
@@ -334,7 +336,7 @@
     else { html = viewHome(); after = fillCardQuiz; }
     if (seq !== renderSeq) return;                 // a newer navigation won
     $("#app").innerHTML = html;
-    document.body.classList.toggle("rv", parts[0] === "r");
+    document.body.classList.toggle("rv", rv);
     renderSide(nav, parts);
     renderMath();
     if (after) after();
@@ -370,15 +372,15 @@
   function viewReviewer(code, q) {
     const c = byCode[code]; if (!c || !c.reviewer) return `<p>No reviewer for this course.</p>`;
     const m = q.get("m"), hash = m ? (c.kind === "drill" ? "#day" : "#m") + m : "";
-    const back = c.kind === "drill" ? link(c) : link(c);
-    return `<div class="rv-bar"><a href="${back}">← ${esc(c.kind === "drill" ? c.title : c.code)}</a><b>${esc(c.title)}</b>
+    return `<div class="rv-bar"><a href="#/">← Home</a><b>${c.kind === "drill" ? "" : esc(c.code) + " · "}${esc(c.title)}</b>
+      <a class="small" href="${link(c)}?status">${c.kind === "drill" ? "Day-by-day scores" : "Status, notes &amp; grade"}</a>
       <a class="small" href="${esc(c.reviewer.path)}${hash}" target="_blank" rel="noopener">Open in new tab ↗</a></div>
       <iframe class="rv-frame" src="${esc(c.reviewer.path)}${hash}" title="${esc(c.title)} reviewer"></iframe>`;
   }
   async function drillPage(c) {
     const C = await study.course(c.content); if (!C) return `<p>Content missing.</p>`;
     const sc = Content.score(C, S);
-    return `<p class="small"><a href="#/">← Home</a></p><h1>${esc(C.title)}</h1><p class="mute">${esc(C.subject)} drill · ${sc.total.right}/${sc.total.done} correct of ${sc.total.all}</p>
+    return `<p class="small"><a href="#/">← Home</a> · <a href="${link(c)}">← Back to reviewer</a></p><h1>${esc(C.title)}</h1><p class="mute">${esc(C.subject)} drill · ${sc.total.right}/${sc.total.done} correct of ${sc.total.all}</p>
       <div class="toolbar"><a class="btnlike" href="#/exam">Custom exam…</a><a class="btnlike" href="#/misses?c=${encodeURIComponent(c.code)}">Missed items</a></div>
       <div class="card"><table><tbody>${C.modules.map(m => { const b = sc.byMod[m.n] || { done: 0, right: 0 };
         return `<tr><td>Day ${m.n}</td><td><a href="${c.reviewer ? `#/r/${encodeURIComponent(c.code)}?m=${m.n}` : `#/c/${encodeURIComponent(c.code)}/m/${m.n}`}">${esc(m.title)}</a></td><td class="small">${b.done ? Math.round(100 * b.right / b.done) + "%" : "—"} <span class="mute">(${b.done}/${m.items.length})</span></td></tr>`; }).join("")}</tbody></table></div>`;
