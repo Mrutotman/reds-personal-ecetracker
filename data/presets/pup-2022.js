@@ -279,7 +279,7 @@
     ["Programmable logic controllers", ["ELEX-6.4", "EST-5.2"]],
     ["BMS, HVAC and SCADA", ["ELEX-6.5", "EST-5.3"]],
     ["Security / surveillance, AV, lighting, fire and life safety", ["ELEX-6.5", "EST-5.3"]]]},
-  // Electives (offered now): pick a track; the 4xx course follows its 3xx.
+  // Electives for our section: Power (352 → 452) and Broadcast (363 → 463).
   { code: "ECEN 352", title: "Advanced Power Supply System", y: 3, s: 2, units: 4, pre: [], kind: "board", elective: true, modules: [
     ["Power supply fundamentals and specifications", []],
     ["Linear regulators and LDOs", []],
@@ -289,24 +289,6 @@
     ["Control loops and compensation", []],
     ["Power factor correction and EMI", []],
     ["Batteries, UPS and protection", []]]},
-  { code: "ECEN 353", title: "Advanced Instrumentation & Control System", y: 3, s: 2, units: 4, pre: [], kind: "board", elective: true, modules: [
-    ["Measurement systems and errors", []],
-    ["Sensors and transducers", []],
-    ["Signal conditioning and data acquisition", []],
-    ["Industrial measurement: pressure, flow, level, temperature", []],
-    ["Actuators and final control elements", []],
-    ["Process control and PID tuning", []],
-    ["PLC programming", []],
-    ["SCADA, DCS and industrial networks", []]]},
-  { code: "ECEN 361", title: "Advanced Networking", y: 3, s: 2, units: 4, pre: [], kind: "board", elective: true, modules: [
-    ["Network models, IPv4 addressing and subnetting", []],
-    ["Switching: VLANs, STP, EtherChannel", []],
-    ["Routing: static, OSPF, EIGRP", []],
-    ["BGP and WAN technologies", []],
-    ["IPv6", []],
-    ["Network services: DHCP, DNS, NAT, ACLs", []],
-    ["Wireless LANs", []],
-    ["Network security, QoS and management", []]]},
   { code: "ECEN 363", title: "Broadcast Production Engineering", y: 3, s: 2, units: 4, pre: [], kind: "board", elective: true, modules: [
     ["Broadcast systems and standards", []],
     ["Audio production: microphones, consoles, acoustics", []],
@@ -333,24 +315,6 @@
     ["Energy storage", []],
     ["Power electronics and grid integration", []],
     ["Economics and the Renewable Energy Act (RA 9513)", []]]},
-  { code: "ECEN 453", title: "Robotics Technology", y: 4, s: 1, units: 4, pre: ["ECEN 353"], kind: "board", elective: true, modules: [
-    ["Robot anatomy and classification", []],
-    ["Kinematics: forward, inverse, DH parameters", []],
-    ["Actuators and drives", []],
-    ["Robot sensors and vision", []],
-    ["Trajectory planning and motion control", []],
-    ["Robot programming and ROS", []],
-    ["Mobile robots and navigation", []],
-    ["Industrial applications and safety", []]]},
-  { code: "ECEN 461", title: "Advanced Communication System & Design", y: 4, s: 1, units: 4, pre: ["ECEN 361"], kind: "board", elective: true, modules: [
-    ["Link budget and system design", []],
-    ["Microwave and satellite links", []],
-    ["Cellular systems: 2G to 5G", []],
-    ["Optical fiber system design", []],
-    ["OFDM and MIMO", []],
-    ["Software-defined radio", []],
-    ["Noise, interference and coverage planning", []],
-    ["Design project and standards", []]]},
   { code: "ECEN 463", title: "Broadcast Transmission and Distribution", y: 4, s: 1, units: 4, pre: ["ECEN 363"], kind: "board", elective: true, modules: [
     ["AM and FM transmitters", []],
     ["TV transmission: analog to ISDB-T", []],
