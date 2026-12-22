@@ -125,19 +125,45 @@
   const SHEET = { aem: "#formulas", comm1: "#formulas", elec2: "#formulas", edct: "#sheet", de1: "#sheet" }[slug];
   let F = null;
   if (SHEET) {
-    const f = document.createElement("script"); f.src = `../../content/${slug}/formulas.js`;
-    f.onload = () => { F = (window.FORMULAS || {})[slug] || null; sheet(); }; f.onerror = () => sheet();
-    document.head.appendChild(f);
+    if (slug !== "comm1") {                                          // Comm 1's sheet comes from its lessons (below)
+      const f = document.createElement("script"); f.src = `../../content/${slug}/formulas.js`;
+      f.onload = () => { F = (window.FORMULAS || {})[slug] || null; sheet(); }; f.onerror = () => sheet();
+      document.head.appendChild(f);
+    }
     if (!window.katex) {                                            // some reviewers pre-render math and don't ship KaTeX
       const k = document.createElement("script"); k.src = "../../vendor/katex/katex.min.js"; k.onload = () => sheet(); document.head.appendChild(k);
       const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "../../vendor/katex/katex.min.css"; document.head.appendChild(l);
     }
   }
   const tex = t => { try { return window.katex.renderToString(t, { displayMode: true, throwOnError: false }); } catch (e) { return esc(t); } };
+  // Comm 1's lessons carry their own "Formulas to know" boxes: its sheet is built from them, so the sheet
+  // holds exactly what each lesson teaches.
+  const FROM_LESSON = { comm1: true }[slug];
+  function lessonFormulas(n) {
+    let mods = null; try { mods = DATA.modules; } catch (e) { return ""; }           // eslint-disable-line no-undef
+    const mod = (mods || []).find(x => +x.m === +n); if (!mod || !mod.lesson) return "";
+    const doc = new DOMParser().parseFromString(`<div>${mod.lesson}</div>`, "text/html");
+    const items = [];
+    doc.querySelectorAll(".box").forEach(b => {
+      const t = b.querySelector(".box-title"); if (!t || !/formulas to know/i.test(t.textContent)) return;
+      b.querySelectorAll(".box-body > p, .box-body > ul > li, .box-body > .katex-display").forEach(e => {
+        if (!e.querySelector(".katex")) return;                                      // prose-only line
+        e.innerHTML.split(/<br\s*\/?>/i).map(x => x.trim()).filter(x => /class="katex/.test(x)).forEach(html => {   // one item per line
+          const at = html.search(/<span class="katex/);
+          let name = "", eq = html;
+          const before = html.slice(0, at).replace(/<[^>]+>/g, "").trim();
+          if (before && before.length < 70 && /:\s*$/.test(before)) { name = before.replace(/:\s*$/, ""); eq = html.slice(at); }
+          items.push(`<div class="fi">${name ? `<div class="fn">${name[0].toUpperCase() + name.slice(1)}</div>` : ""}<div class="eq">${eq}</div></div>`);
+        });
+      });
+    });
+    return items.length ? `<div class="fgrid">${items.join("")}</div>` : "";
+  }
   function sheetHtml() {
     const parts = C.modules.map(m => {
-      let body = "";
-      if (F && F[m.n]) body = `<div class="fgrid">` + F[m.n].map(([n, t]) => `<div class="fi"><div class="fn">${n}</div><div class="eq">${tex(t)}</div></div>`).join("") + `</div>`;
+      let body = FROM_LESSON ? lessonFormulas(m.n) : "";
+      if (body) {}
+      else if (F && F[m.n]) body = `<div class="fgrid">` + F[m.n].map(([n, t]) => `<div class="fi"><div class="fn">${n}</div><div class="eq">${tex(t)}</div></div>`).join("") + `</div>`;
       else if (m.formulas) body = m.formulas.replace(/\\\[|\\\]/g, "");   // pre-rendered; drop leftover \[ \] markers
       else body = `<p class="mini">No formulas listed for this module.</p>`;
       return `<h2>Module ${m.n} <span class="secno">${m.title}</span></h2>${body}<p class="mini"><a href="#m${m.n}">Open Module ${m.n} →</a></p>`;

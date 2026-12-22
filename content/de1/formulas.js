@@ -1,21 +1,21 @@
 // Formula sheet for Digital Electronics 1 (ECEN 205): module number → [name, LaTeX].
 (window.FORMULAS = window.FORMULAS || {})["de1"] = {
   1: [
-    ["Positional value", String.raw`N = \sum_i d_i\,r^{\,i}`],
-    ["Range of n bits", String.raw`\text{unsigned: } 0\ \text{to}\ 2^n - 1,\qquad \text{2's complement: } -2^{n-1}\ \text{to}\ 2^{n-1}-1`],
-    ["1's and 2's complement", String.raw`\overline{N} = (2^n - 1) - N,\qquad N_{2's} = 2^n - N = \overline N + 1`],
+    ["Positional value", String.raw`N = d_{n-1}r^{n-1} + \cdots + d_1r^1 + d_0r^0 + d_{-1}r^{-1} + \cdots`],
     ["Hex and octal grouping", String.raw`1\ \text{hex digit} = 4\ \text{bits},\qquad 1\ \text{octal digit} = 3\ \text{bits}`],
-    ["Gray code", String.raw`g_i = b_i\oplus b_{i+1},\qquad b_i = g_i\oplus b_{i+1}`],
+    ["Range of n bits", String.raw`\text{unsigned: } 0 \ldots 2^n - 1,\qquad \text{2's complement: } -2^{n-1} \ldots 2^{n-1} - 1`],
+    ["2's complement", String.raw`-N = \overline{N} + 1,\qquad \text{MSB weight} = -2^{n-1}`],
+    ["Gray ↔ binary", String.raw`g_i = b_{i+1}\oplus b_i,\qquad b_i = b_{i+1}\oplus g_i`],
     ["Hamming parity bits", String.raw`2^p \ge m + p + 1`]
   ],
   2: [
-    ["Basic gates", String.raw`\text{AND: } AB,\quad \text{OR: } A+B,\quad \text{NOT: } \overline A`],
-    ["Universal gates", String.raw`\text{NAND: } \overline{AB},\qquad \text{NOR: } \overline{A+B}`],
-    ["XOR and XNOR", String.raw`A\oplus B = A\overline B + \overline AB,\qquad A\odot B = AB + \overline A\,\overline B`],
-    ["Noise margins", String.raw`NM_H = V_{OH(min)} - V_{IH(min)},\qquad NM_L = V_{IL(max)} - V_{OL(max)}`],
-    ["Fan-out", String.raw`\text{fan-out} = \min\!\left(\frac{I_{OH}}{I_{IH}},\ \frac{I_{OL}}{I_{IL}}\right)`],
-    ["Speed–power product", String.raw`\text{SPP} = t_{pd}\times P_D`],
-    ["Average power", String.raw`P_D = V_{CC}\,\frac{I_{CCH} + I_{CCL}}{2}`]
+    ["Gate outputs", String.raw`\text{AND: } AB,\quad \text{OR: } A+B,\quad \text{NAND: } \overline{AB},\quad \text{NOR: } \overline{A+B}`],
+    ["XOR and XNOR", String.raw`A\oplus B = A\overline B + \overline AB,\qquad \overline{A\oplus B} = AB + \overline A\,\overline B`],
+    ["Noise margins", String.raw`NM_H = V_{OH} - V_{IH},\qquad NM_L = V_{IL} - V_{OL}`],
+    ["Average delay", String.raw`t_p = \frac{t_{PHL} + t_{PLH}}{2}`],
+    ["Power", String.raw`I_{CC(avg)} = \frac{I_{CCH} + I_{CCL}}{2},\quad P_D = V_{CC}I_{CC(avg)},\quad \text{CMOS } P_D \approx C_{pd}V_{DD}^2f`],
+    ["Speed–power product", String.raw`SPP = t_p\times P_D\ \ (\mathrm{pJ})`],
+    ["Fan-out", String.raw`\min\!\left(\frac{I_{OL}}{I_{IL}},\ \frac{I_{OH}}{I_{IH}}\right)\ \text{rounded down}`]
   ],
   3: [
     ["Identity and null", String.raw`A + 0 = A,\quad A\cdot1 = A,\quad A + 1 = 1,\quad A\cdot0 = 0`],
@@ -26,54 +26,58 @@
     ["Consensus", String.raw`AB + \overline AC + BC = AB + \overline AC`]
   ],
   4: [
-    ["Minterms and maxterms", String.raw`F = \sum m(\dots) = \prod M(\text{the other indices})`],
-    ["K-map grouping", String.raw`\text{groups of } 2^k \text{ cells eliminate } k \text{ variables}`],
-    ["Cells in an n-variable map", String.raw`2^n`],
-    ["POS from 0s", String.raw`\overline F = \text{SOP of the 0 cells} \;\Rightarrow\; F = \overline{\overline F}\ \text{(DeMorgan)}`]
+    ["Cells in an n-variable map", String.raw`2^n\ \text{cells; edges wrap around}`],
+    ["K-map grouping", String.raw`\text{group of } 2^k \text{ cells} \to \text{term with } n - k \text{ literals}`],
+    ["Minterm list", String.raw`F = \sum m(\dots)\ \text{— a 1 in each listed cell}`],
+    ["POS grouping", String.raw`\text{group the 0s; complement the literals in each sum term}`],
+    ["Essential prime implicant", String.raw`\text{a PI that covers a 1 no other PI covers}`]
   ],
   5: [
-    ["NAND-only implementation", String.raw`\text{SOP} \to \text{two-level NAND–NAND}`],
-    ["NOR-only implementation", String.raw`\text{POS} \to \text{two-level NOR–NOR}`],
-    ["NOT from NAND / NOR", String.raw`\overline A = \overline{AA} = \overline{A + A}`],
-    ["Gate count (two-level SOP)", String.raw`\text{gates} = \text{product terms} + 1`]
+    ["NAND-only implementation", String.raw`\text{NAND–NAND} = \text{AND–OR (SOP)}`],
+    ["NOR-only implementation", String.raw`\text{NOR–NOR} = \text{OR–AND (POS)}`],
+    ["Gates from NANDs", String.raw`\text{NOT } 1,\quad \text{AND } 2,\quad \text{OR } 3,\quad \text{XOR } 4`],
+    ["Bubble cancelling", String.raw`\overline{\overline{AB}\cdot\overline{CD}} = AB + CD`],
+    ["Majority function", String.raw`Y = AB + BC + AC`]
   ],
   6: [
     ["Half adder", String.raw`S = A\oplus B,\qquad C = AB`],
     ["Full adder", String.raw`S = A\oplus B\oplus C_{in},\qquad C_{out} = AB + C_{in}(A\oplus B)`],
-    ["Half subtractor", String.raw`D = A\oplus B,\qquad B_{out} = \overline AB`],
+    ["Ripple-carry delay", String.raw`t \approx (n - 1)\,t_{carry} + t_{sum}`],
     ["Carry look-ahead", String.raw`G_i = A_iB_i,\quad P_i = A_i\oplus B_i,\quad C_{i+1} = G_i + P_iC_i`],
-    ["Ripple-carry delay", String.raw`t_{total}\approx n\,t_{carry}`],
-    ["Overflow (2's complement)", String.raw`V = C_{n}\oplus C_{n-1}`],
-    ["1-bit comparator", String.raw`(A = B) = \overline{A\oplus B},\quad (A>B) = A\overline B,\quad (A<B) = \overline AB`]
+    ["Adder/subtractor (M = 1)", String.raw`A + \overline B + 1 = A - B`],
+    ["Overflow (2's complement)", String.raw`V = C_4\oplus C_3`],
+    ["BCD correction", String.raw`\text{add } 0110 \text{ if the sum} > 9 \text{ or a carry occurs}`],
+    ["Comparator equality", String.raw`A = B \iff \overline{A_i\oplus B_i} = 1 \text{ for every bit}`]
   ],
   7: [
-    ["n-to-2ⁿ decoder", String.raw`\text{outputs} = 2^n,\ \text{each a minterm}`],
-    ["Encoder", String.raw`2^n\ \text{inputs} \to n\ \text{outputs}`],
-    ["Multiplexer select lines", String.raw`2^n\ \text{data inputs need } n\ \text{select lines}`],
-    ["4-to-1 MUX", String.raw`Y = \overline{S_1}\,\overline{S_0}D_0 + \overline{S_1}S_0D_1 + S_1\overline{S_0}D_2 + S_1S_0D_3`],
-    ["Function with a MUX", String.raw`n\text{-variable function} \to 2^{n-1}\text{-to-1 MUX}`]
+    ["Decoder", String.raw`n \text{ inputs} \to 2^n \text{ outputs, each a minterm}`],
+    ["Priority encoder", String.raw`\text{the highest-numbered active input wins}`],
+    ["4-to-1 MUX", String.raw`Y = \overline{S_1}\,\overline{S_0}I_0 + \overline{S_1}S_0I_1 + S_1\overline{S_0}I_2 + S_1S_0I_3`],
+    ["Function with a 4:1 MUX", String.raw`\text{any 3-variable } F:\ A, B \text{ on selects; } 0,\ 1,\ C,\ \overline C \text{ on data inputs}`]
   ],
   8: [
-    ["SR latch (NOR)", String.raw`Q_{next} = S + \overline RQ,\qquad SR = 0`],
-    ["D flip-flop", String.raw`Q_{next} = D`],
-    ["JK flip-flop", String.raw`Q_{next} = J\overline Q + \overline KQ`],
-    ["T flip-flop", String.raw`Q_{next} = T\oplus Q`],
-    ["Maximum clock frequency", String.raw`f_{max} = \frac{1}{t_{pd} + t_{su}}`],
-    ["Duty cycle", String.raw`D = \frac{t_H}{T}\times100\%`],
-    ["555 astable", String.raw`f = \frac{1.44}{(R_1 + 2R_2)C},\qquad D = \frac{R_1 + R_2}{R_1 + 2R_2}`]
+    ["S-R latch (NOR)", String.raw`Q^+ = S + \overline RQ,\qquad S = R = 1 \text{ not allowed}`],
+    ["D flip-flop", String.raw`Q^+ = D`],
+    ["J-K flip-flop", String.raw`Q^+ = J\overline Q + \overline KQ`],
+    ["T flip-flop", String.raw`Q^+ = T\oplus Q`],
+    ["Maximum clock frequency", String.raw`f_{max} = \frac{1}{t_{pd(FF)} + t_{pd(comb)} + t_{su}}`],
+    ["One-shot (74121)", String.raw`t_W \approx 0.7R_{EXT}C_{EXT}`],
+    ["555 astable", String.raw`f = \frac{1.44}{(R_1 + 2R_2)C},\qquad D = \frac{R_1 + R_2}{R_1 + 2R_2}\times100\%`],
+    ["555 monostable", String.raw`t_W = 1.1R_1C_1`]
   ],
   9: [
-    ["Modulus and flip-flops", String.raw`\text{MOD-}N\ \text{needs } n = \lceil\log_2N\rceil\ \text{flip-flops}`],
-    ["Ripple counter output", String.raw`f_{out} = \frac{f_{clk}}{N}`],
+    ["Minimum flip-flops", String.raw`\text{smallest } n \text{ with } 2^n \ge N\ \ (N = \text{MOD})`],
     ["Ripple counter maximum clock", String.raw`f_{max} = \frac{1}{n\,t_{pd}}`],
-    ["Synchronous counter maximum clock", String.raw`f_{max} = \frac{1}{t_{pd,FF} + t_{pd,gates} + t_{su}}`],
-    ["Cascaded counters", String.raw`N_{total} = N_1N_2\cdots`]
+    ["Synchronous counter maximum clock", String.raw`f_{max} = \frac{1}{t_{pd(FF)} + t_{pd(AND)} + t_{su}}\ \ \text{(independent of } n)`],
+    ["Toggle stage", String.raw`\text{each T flip-flop divides the clock by } 2`],
+    ["Down counter (falling-edge FFs)", String.raw`\text{clock each stage from } \overline Q \text{ of the previous one}`]
   ],
   10: [
-    ["Shift-register delay", String.raw`t_d = \frac{n}{f_{clk}}`],
-    ["Ring counter", String.raw`\text{MOD-}n\ \text{with } n\ \text{flip-flops}`],
-    ["Johnson counter", String.raw`\text{MOD-}2n\ \text{with } n\ \text{flip-flops}`],
-    ["Mealy vs Moore outputs", String.raw`\text{Mealy: } Z = f(\text{state},\text{input}),\qquad \text{Moore: } Z = f(\text{state})`],
-    ["State assignment", String.raw`n\ \text{flip-flops for up to } 2^n\ \text{states}`]
+    ["Shift-register delay", String.raw`t_d = \frac{n}{f_{CLK}}`],
+    ["Shifting", String.raw`\text{left} = \times2,\qquad \text{right} = \div2\ \ \text{(unsigned)}`],
+    ["Ring counter", String.raw`Q_3 \to D_0:\ \text{MOD-}n`],
+    ["Johnson counter", String.raw`\overline{Q_3} \to D_0:\ \text{MOD-}2n`],
+    ["Mealy vs Moore", String.raw`\text{Mealy: output on the arrows (state, input)},\qquad \text{Moore: output in the state}`],
+    ["States to flip-flops", String.raw`\text{binary: } \lceil\log_2 k\rceil,\qquad \text{one-hot: } k`]
   ]
 };
