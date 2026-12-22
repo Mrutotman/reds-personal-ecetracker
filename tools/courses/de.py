@@ -628,6 +628,8 @@ def t_il_step(r):
 
 
 if __name__ == "__main__":
+    from de_lessons import L as LESSONS
+    for n, h in LESSONS.items(): M[n]["lesson"] = h
     from common import add_figs
     add_figs("de", M, T)
     assemble("de", "MATH 209", "Differential Equations", "Zill; Rainville & Bedient", M, C, T, seed=209, prefix="DE",
