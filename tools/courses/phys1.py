@@ -1,4 +1,4 @@
-r"""Build content/phys1/course.js — Physics for Engineers (PHYS 106). Board scope: PRC TOS GEAS-2.x.
+r"""Build content/phys1/course.js — Physics for Engineers (PHYS 106).
   python3 tools/courses/phys1.py
 References: Young & Freedman, University Physics; Serway & Jewett, Physics for Scientists and Engineers. g = 9.81 m/s².
 """

@@ -1,4 +1,4 @@
-r"""Circuits 1 (ELEN 013) lesson text. Board scope: PRC TOS ELEX-1.x (DC circuits).
+r"""Circuits 1 (ELEN 013) lesson text.
 References: Alexander & Sadiku, Fundamentals of Electric Circuits; Hayt, Kemmerly & Durbin, Engineering Circuit Analysis.
 """
 from common import box, fgrid

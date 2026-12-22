@@ -1,8 +1,8 @@
 # Red's Personal ECE Tracker
 
-A course-by-course, module-by-module progress tracker for **BS Electronics Engineering** students in the Philippines,
-built around the **PRC Electronics Engineers Licensure Exam (ECELE)**. Every module is tagged to a line of the board's
-Table of Specifications, so the app can tell you how ready you are for each board subject, not just each class.
+A course-by-course reviewer and progress tracker for **BS Electronics Engineering** students in the Philippines:
+lessons, quizzes, finals, formula sheets and missed-item review for each course, plus module-by-module progress
+across the whole curriculum. It looks and reads like a LaTeX document.
 
 No build step, no server, no account. Plain HTML + JS on GitHub Pages. Installable on your phone and usable offline.
 
@@ -12,20 +12,17 @@ No build step, no server, no account. Plain HTML + JS on GitHub Pages. Installab
 - **Exams**: take finals in exam mode (timer, submit, per-module breakdown, review), or build your own exam from any courses and modules — set item count, time limit, pool (quizzes / finals), only new or missed items, shuffled order and choices.
 - **Missed items**: every wrong answer in one place, retry until it clears.
 
-- **First-run setup**: pick your school preset, year, term and target exam month.
-- **Home**: board readiness per subject, pace to your exam, this semester's courses, modules due for review, gaps, and the whole curriculum.
+- **First-run setup**: pick your school preset, year and term.
+- **Home**: overall progress, this semester's courses, modules due for review, and the whole curriculum. The sidebar lists this semester's courses and every reviewer with its progress.
 - **Course pages**: status per module (4 levels, names are yours), 1–5 confidence, notes, last studied, review reminders (14 days after Reviewed, 30 after Mastered).
 - **Quiz scores**: your quiz score shows next to each module, with a flag when your rating and your score disagree.
-- **Board map**: all 4 subjects (Math 20%, GEAS 20%, Electronics 30%, EST 30%), every TOS line with its item count and the modules covering it.
-- **Pass check**: 70% weighted average, no subject below 60% (RA 9292 Sec. 18).
-- **Pace**: weeks left, readiness needed per week, your actual rate from daily history, plus "on track" or "behind" per subject.
-- **Customizable**: serif (LaTeX-like) or sans lesson font, math size, page width, solutions open or closed, 7 themes plus auto, a full color editor (live preview, contrast warning, export and share themes), compact or comfy layout, font size, card, list or table curriculum views, home sections you can show, hide and reorder, and renameable status levels.
+- **Customizable**: LaTeX (Computer Modern), serif or sans font, math size, page width, solutions open or closed, 7 themes plus auto, a full color editor (live preview, contrast warning, export and share themes), compact or comfy layout, font size, card, list or table curriculum views, home sections you can show, hide and reorder, and renameable status levels.
 - **Sync (optional)**: a secret GitHub Gist in *your* account holds your progress, quiz and exam answers, and your theme. The token stays in your browser.
 
 ## Use it
 
 1. Open the site (GitHub Pages link).
-2. Answer the 4 setup questions.
+2. Answer the 3 setup questions.
 3. Open a course and start marking modules.
 4. On a phone, use your browser's menu → *Add to Home Screen* (or *Install app*).
 
@@ -39,32 +36,18 @@ Your progress lives in your browser. **Back it up**: go to Settings → Data →
 Sync pulls when you open the app and pushes a few seconds after a change. When both sides changed, the newer one wins and the older one is kept as `backup-*.json` in the gist.
 Font size and density stay per device.
 
-## Board basis
-
-PRC Board of Electronics Engineering, *Enhanced Tables of Specifications*, Res. 2022-10:
-<https://www.prc.gov.ph/sites/default/files/EE2022-10%20TOS.pdf>
-
-| Subject | Weight | TOS courses |
-|---|---|---|
-| Mathematics | 20% | Diff Calc, Integral Calc, DE, AEM, EDA, plus the math parts of EM, SSP and FCS |
-| GEAS | 20% | Chem, Physics 1–2, Eng Econ, Eng Mgmt, Technopreneurship, MatSci, Comp Prog, Env Sci, ECE Laws, CAD |
-| Electronics Engineering | 30% | DC and AC circuits, EM, Elec 1–3, Logic Circuits, Micro, FCS |
-| Electronic Systems & Technologies | 30% | SSP, Comm 1–4, Elec 3 |
-
-**Readiness** = for each TOS line, the average status of every module that covers it (Learning ⅓, Reviewed ⅔, Mastered 1), times the line's item count. Lab courses don't count.
-
 ## Layout
 
 ```
 index.html                 app shell (add a <script> per preset here)
 manifest.webmanifest, sw.js  installable app + offline cache
-assets/app.js              views, state, pace
+assets/app.js              views, state, sidebar
 assets/themes.js           theme presets + contrast check
 assets/content.js          loads course content, imports old reviewer answers
 assets/study.js            lessons, quizzes, finals, exam builder, misses
 assets/sync.js             Gist sync
 assets/validate.js         preset checker (app + CI)
-data/tos.js                PRC TOS: subject → course → line [id, topic, items]
+data/tos.js                topic ids that preset modules are tagged with (used by the validator)
 data/presets/*.js          school curricula
 content/<slug>/course.js   course content (lessons, items, finals)
 vendor/katex/              KaTeX (MIT) for offline math
@@ -74,8 +57,8 @@ tools/validate.js          `node tools/validate.js`
 ## Add your school
 
 1. Copy `data/presets/pup-2022.js` to `data/presets/<school>-<year>.js`, change `id`, `name`, `school`, `terms`, and the courses.
-   - Module = `[title, [TOS line ids], { gap: true }?]`. Every id must exist in `data/tos.js`.
-   - `y` = year level, `s` = term (1, 2, 3 = summer). `kind`: `board`, `lab` or `milestone`.
+   - Module = `[title, [topic ids], { gap: true }?]`. Every id must exist in `data/tos.js`; `gap` marks a syllabus topic your reviewer doesn't cover yet.
+   - `y` = year level, `s` = term (1, 2, 3 = summer). `kind`: `board` (a regular course; internal name), `lab` or `milestone`.
 2. Add `<script src="data/presets/<file>.js"></script>` to `index.html` and the file to `SHELL` in `sw.js`.
 3. Run `node tools/validate.js`. It must print "All good."
 4. Open a pull request. CI runs the same check.
@@ -95,7 +78,7 @@ Each course's study material is one file: `content/<slug>/course.js`, linked fro
 
 ```js
 (window.CONTENT = window.CONTENT || {})["<slug>"] = {
-  slug, code, title, ref, kind: "course",          // or "drill" (board drills, + subject)
+  slug, code, title, ref, kind: "course",          // or "drill" (drills, + subject)
   sheet: "<html formula sheet>",
   modules: [{ n: 1, title, short, ref, goals: [], lesson: "<html>", formulas: "<html>", items: [Item] }],
   finals:  [{ id: "A", items: [Item] }, { id: "B", ... }, { id: "C", ... }]
@@ -118,7 +101,6 @@ If you own quoted content and want it removed, open an issue.
 
 - Code: [MIT](LICENSE)
 - Presets and module mappings: [CC BY-NC-SA 4.0](LICENSE-DATA.md)
-- PRC TOS: PRC's public document, cited only.
 
 ## Run locally
 

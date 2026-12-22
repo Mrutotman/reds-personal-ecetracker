@@ -1,4 +1,4 @@
-r"""Build content/calc2/course.js — Calculus 2 (MATH 103), integral calculus. Board scope: PRC TOS MATH-2.x.
+r"""Build content/calc2/course.js — Calculus 2 (MATH 103), integral calculus.
   python3 tools/courses/calc2.py
 Every computed answer comes from SymPy. References: Stewart, Calculus; Love & Rainville.
 """

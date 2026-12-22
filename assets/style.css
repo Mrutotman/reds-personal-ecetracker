@@ -6,15 +6,35 @@ body.compact{--pad:10px;--gap:8px;--r:8px}
 body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
 code{font-family:ui-monospace,monospace}
-.top{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
-  padding:10px 24px;background:var(--card);border-bottom:1px solid var(--line)}
-.brand{display:flex;flex-direction:column}.brand span{color:var(--mute);font-size:.8rem}
-nav{display:flex;gap:4px}
-nav a{padding:6px 12px;border-radius:8px;color:var(--mute)}
-nav a.on{background:var(--bg);color:var(--ink)}
-#syncdot{display:inline-block;width:7px;height:7px;border-radius:50%;vertical-align:middle}
-#syncdot.ok{background:var(--ok)}#syncdot.bad{background:var(--bad)}
-main{max-width:1180px;margin:0 auto;padding:24px}
+/* ── shell: left sidebar + paper page, same layout as the standalone reviewers ── */
+#shell{display:flex;min-height:100vh}
+.side{width:262px;flex:none;background:var(--card);border-right:1px solid var(--line);padding:18px 12px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.side-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.side .brand{display:block;font-weight:700;color:var(--acc);font-size:1.3rem;line-height:1.2;margin:0 6px 2px;text-decoration:none}
+.side .sub{font-size:.8rem;color:var(--mute);margin:2px 6px 10px}
+.side .sbar{height:6px;background:var(--s0);border-radius:3px;overflow:hidden;margin:0 6px 4px}.side .sbar>div{height:100%;background:var(--ok)}
+.side .xp{margin:0 6px 12px;font-size:.8rem;color:var(--mute)}
+.side .grp{font-size:.78rem;color:var(--mute);margin:14px 8px 4px;font-variant:small-caps;letter-spacing:.03em}
+.side a:not(.brand){display:flex;justify-content:space-between;align-items:center;gap:6px;text-decoration:none;color:var(--ink);padding:6px 8px;border-radius:6px;font-size:.93rem;min-height:36px;line-height:1.25}
+.side a:not(.brand):hover{background:var(--bg)}
+.side a.on{background:var(--acc);color:var(--card)}
+.side .pill{font-size:.72rem;padding:1px 7px;border-radius:10px;background:var(--s0);color:var(--ink);white-space:nowrap;font-family:system-ui,sans-serif;flex:none}
+.side .pill.ok{background:var(--ok);color:var(--card)}
+.side a.on .pill{background:rgba(255,255,255,.25);color:var(--card)}
+.side .sync{font-size:.75rem;color:var(--mute);margin:16px 8px 0}
+.side .menu{display:none;font-size:.85rem}
+main{flex:1;min-width:0;padding:28px 20px 40px}
+.paper{max-width:1040px;margin:0 auto;background:var(--card);border:1px solid var(--line);box-shadow:0 1px 3px rgba(0,0,0,.05);padding:34px 44px}
+.paper>:first-child,.paper>section:first-child>h2:first-child{margin-top:0}
+@media (max-width:860px){
+  #shell{display:block}
+  .side{width:auto;height:auto;position:sticky;top:0;z-index:5;border-right:0;border-bottom:1px solid var(--line);padding:10px 12px}
+  .side .menu{display:inline-block}
+  .side .sub,.side #side-links,.side .sync,.side .xp{display:none}
+  .side.open #side-links,.side.open .sync{display:block}.side.open{max-height:85vh;overflow-y:auto}
+  .side .sbar{margin-top:6px}
+  main{padding:12px 8px 30px}.paper{padding:18px 16px}
+}
 footer{text-align:center;color:var(--mute);font-size:.8rem;padding:24px}
 h1{font-size:1.45rem;margin:0 0 4px}h2{font-size:1.1rem;margin:28px 0 10px}h3{font-size:.95rem;margin:0}
 .yh{margin:22px 0 4px;font-size:1rem}
@@ -89,13 +109,28 @@ textarea:focus{height:64px}
 .hrow{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
 .hrow:last-child{border-bottom:0}.hrow button{padding:2px 8px;margin-left:4px}
 .pace td,.pace th{font-size:.85rem}
-@media (max-width:700px){main{padding:12px}.hide-sm{display:none}.top{padding:8px 12px}
+@media (max-width:700px){.hide-sm{display:none}
   .lrow{grid-template-columns:70px 1fr 40px}.lrow .lbar{display:none}.st{width:110px}}
 
 /* ───── study: lessons, quizzes, exams ───── */
-body.wide main{max-width:1500px}
+body.wide .paper{max-width:1500px}
 .katex{font-size:calc(1em * var(--math,1.1))}
-body.serif .lesson,body.serif .qq,body.serif .opt,body.serif .sol{font-family:"Latin Modern Roman","CMU Serif","Cambria","Georgia",serif;font-size:1.05em}
+/* ── fonts (Settings → Reading & exams → Font) ── */
+body.font-serif{font-family:"Latin Modern Roman","CMU Serif",Cambria,Georgia,serif}
+body.font-latex{font-family:KaTeX_Main,"Latin Modern Roman","CMU Serif","Computer Modern Serif",Georgia,serif;font-size:1.07rem;line-height:1.55}
+body.font-latex select,body.font-latex input,body.font-latex textarea,body.font-latex button,body.font-latex .btnlike{font-family:inherit}
+/* LaTeX look: article-style headings with a rule, small caps labels, square corners */
+body.font-latex h1{color:var(--acc);font-size:1.75rem;font-weight:700;letter-spacing:.005em}
+body.font-latex h2{color:var(--acc);font-size:1.3rem;font-weight:700;border-bottom:1.5px solid var(--acc);padding-bottom:3px}
+body.font-latex h3,body.font-latex .course h3{font-weight:700}
+body.font-latex .yh{color:var(--acc);font-weight:700;font-size:1.12rem}
+body.font-latex .sem,body.font-latex th{font-variant:small-caps;text-transform:none;letter-spacing:.04em;font-size:.95rem}
+body.font-latex .brand b,body.font-latex .brand strong{font-weight:700;font-size:1.12rem}
+body.font-latex{--r:3px}
+body.font-latex .card,body.font-latex .course,body.font-latex .panel,body.font-latex .box,body.font-latex .thinbox,body.font-latex .banner,body.font-latex .opt,body.font-latex .seg,body.font-latex .var,body.font-latex .tabs a{border-radius:3px}
+body.font-latex .bar,body.font-latex .bar>i{border-radius:1px}
+body.font-latex select,body.font-latex input,body.font-latex textarea,body.font-latex button,body.font-latex .btnlike{border-radius:3px}
+body.font-latex code,body.font-latex .line td:first-child{font-family:KaTeX_Typewriter,ui-monospace,monospace}
 .tabs{display:flex;gap:6px;margin:10px 0}.tabs a{padding:4px 12px;border:1px solid var(--line);border-radius:99px;font-size:.85rem}
 .goals ul{margin:6px 0 0;padding-left:20px}
 .lesson{line-height:1.65;overflow-x:auto;margin-top:12px}
@@ -138,10 +173,14 @@ button.link{background:none;border:0;color:var(--acc);padding:0 4px;font-size:.8
 .pick{border-bottom:1px solid var(--line);padding:6px 0}.pick summary{cursor:pointer}
 .pick .mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:2px 12px;padding:6px 0 4px 24px}
 .pick label{display:inline}
-@media print{.top,footer,nav,.toolbar,button{display:none!important}body{background:#fff;color:#000}.card{border:0}}
+@media print{.side,footer,.toolbar,button{display:none!important}.paper{border:0;box-shadow:none;padding:0}body{background:#fff;color:#000}.card{border:0}}
 
 /* embedded reviewer */
 .rv-bar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:-8px 0 8px}
-.rv-frame{display:block;width:100%;height:calc(100vh - 120px);border:1px solid var(--line);border-radius:var(--r);background:#fff}
-body.rv main{max-width:none;padding:12px 16px}body.rv footer{display:none}
+.rv-frame{display:block;width:100%;height:calc(100vh - 92px);border:1px solid var(--line);border-radius:var(--r);background:#fff}
+body.rv .side{display:none}body.rv main{padding:10px 14px}body.rv .paper{max-width:none;padding:10px 14px}body.rv footer{display:none}
 .btnlike.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+
+.stat{text-align:center}.stat .n{font-size:1.6rem;font-weight:700;color:var(--acc);line-height:1.2}.stat .l{font-size:.82rem;color:var(--mute);margin-bottom:4px}
+body.font-latex .chip{border-radius:9px;font-family:system-ui,sans-serif;font-size:.7rem}
+body.font-latex .side .brand{font-size:1.35rem}

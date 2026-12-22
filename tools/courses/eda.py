@@ -1,4 +1,4 @@
-r"""Build content/eda/course.js — Engineering Data Analysis (STAT 012). Board scope: PRC TOS MATH-5.x.
+r"""Build content/eda/course.js — Engineering Data Analysis (STAT 012).
   python3 tools/courses/eda.py
 References: Montgomery & Runger, Applied Statistics and Probability for Engineers; Walpole et al., Probability & Statistics for Engineers & Scientists.
 Answers use scipy.stats (exact quantiles), so values may differ from table lookups in the 3rd–4th digit.

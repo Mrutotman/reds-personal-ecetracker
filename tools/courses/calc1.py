@@ -1,4 +1,4 @@
-r"""Build content/calc1/course.js — Calculus 1 (MATH 101), differential calculus. Board scope: PRC TOS MATH-1.x.
+r"""Build content/calc1/course.js — Calculus 1 (MATH 101), differential calculus.
   python3 tools/courses/calc1.py
 Every computed answer comes from SymPy. References: Stewart, Calculus; Love & Rainville, Differential and Integral Calculus.
 """

@@ -1,4 +1,4 @@
-r"""Build content/de/course.js — Differential Equations (MATH 209). Board scope: PRC TOS MATH-3.x.
+r"""Build content/de/course.js — Differential Equations (MATH 209).
   python3 tools/courses/de.py
 Answers come from closed-form solutions computed with SymPy (each verified by substituting back where cheap).
 References: Zill, A First Course in Differential Equations; Rainville & Bedient, Elementary Differential Equations.

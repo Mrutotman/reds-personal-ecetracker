@@ -1,4 +1,4 @@
-r"""Build content/chem/course.js — Chemistry for Engineers (CHEM 015). Board scope: PRC TOS GEAS-1.x.
+r"""Build content/chem/course.js — Chemistry for Engineers (CHEM 015).
   python3 tools/courses/chem.py
 References: Brown, LeMay & Bursten, Chemistry: The Central Science; Brady & Senese, Chemistry; Callister, Materials Science and Engineering.
 """

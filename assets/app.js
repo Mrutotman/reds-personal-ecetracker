@@ -4,22 +4,22 @@
   const LS = "ecet-v2", LS_LOCAL = "ecet-local", LS_OLD = "bsece-tracker-v1";
   const DEF_STATUS = ["Not started", "Learning", "Reviewed", "Mastered"];
   const REVIEW_DAYS = { 2: 14, 3: 30 };
-  const PASS_AVG = 70, PASS_MIN = 60;                       // RA 9292 Sec. 18
-  const SECTIONS = { summary: "Board readiness", pace: "Pace to exam", thissem: "This semester",
-    due: "Due for review", gaps: "Gaps and missing reviewers", curriculum: "Curriculum" };
-  const T = window.TOS;
+  const SECTIONS = { summary: "Overall progress", thissem: "This semester", due: "Due for review", curriculum: "Curriculum" };
 
   // ───────── state ─────────
-  const blankUI = () => ({ theme: "auto", vars: {}, status: DEF_STATUS.slice(), cview: "cards",
+  const blankUI = () => ({ theme: "latex", font: "latex", look: 2, vars: {}, status: DEF_STATUS.slice(), cview: "cards",
     home: Object.keys(SECTIONS).map(k => [k, 1]),
     lessonFont: "sans", mathScale: 1.1, width: "normal", solOpen: false,
     examShuffle: { items: false, choices: false }, finalMinutes: 0, examCfg: {} });
   const blank = () => ({ v: 2, upd: 0, setup: null, m: {}, unlock: {}, done: {}, grade: {}, ui: blankUI(), hist: {}, customPresets: {},
     q: {}, fin: {}, exams: [], run: null, mig: {} });
   const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || "null") || d; } catch (e) { return d; } };
-  const norm = o => { const s = Object.assign(blank(), o || {}); s.ui = Object.assign(blankUI(), s.ui || {});
+  const norm = o => { const s = Object.assign(blank(), o || {}), oldUI = s.ui || {}; s.ui = Object.assign(blankUI(), oldUI);
     s.ui.examShuffle = Object.assign({ items: false, choices: false }, s.ui.examShuffle);
-    for (const k of Object.keys(SECTIONS)) if (!s.ui.home.some(h => h[0] === k)) s.ui.home.push([k, 1]); return s; };
+    s.ui.home = s.ui.home.filter(h => h[0] in SECTIONS);
+    for (const k of Object.keys(SECTIONS)) if (!s.ui.home.some(h => h[0] === k)) s.ui.home.push([k, 1]);
+    if (!(oldUI.look >= 2) && o && o.ui) { if (s.ui.theme === "auto") s.ui.theme = "latex"; s.ui.font = "latex"; s.ui.look = 2; }   // v3.2: LaTeX look becomes the default
+    return s; };
   let S = norm(load(LS, null));
   if (!localStorage.getItem(LS)) {                          // migrate v1
     const o = load(LS_OLD, null);
@@ -31,14 +31,11 @@
 
   // ───────── preset + indexes ─────────
   const presets = () => Object.assign({}, window.PRESETS, S.customPresets);
-  let P, C, byCode, LINE, COVER;
+  let P, C, byCode;
   function index() {
     P = presets()[S.setup && S.setup.preset] || window.PRESETS["pup-2022"];
     C = P.courses; byCode = Object.fromEntries(C.map(c => [c.code, c]));
-    for (const d of P.drills || []) byCode["drill:" + d.content] = { code: "drill:" + d.content, title: d.subject + " board drill", content: d.content, reviewer: d.reviewer, kind: "drill", modules: [], pre: [], y: 0, s: 1, units: 0 };
-    LINE = {}; COVER = {};
-    for (const sub of T) for (const tc of sub.courses) for (const [id, topic, items] of tc.lines) LINE[id] = { id, topic, items, subj: sub, tc };
-    C.filter(c => c.kind !== "lab").forEach(c => c.modules.forEach((m, i) => (m[1] || []).forEach(id => (COVER[id] ||= []).push({ c, i }))));
+    for (const d of P.drills || []) byCode["drill:" + d.content] = { code: "drill:" + d.content, title: d.subject + " drill", content: d.content, reviewer: d.reviewer, kind: "drill", modules: [], pre: [], y: 0, s: 1, units: 0 };
   }
   index();
 
@@ -49,9 +46,10 @@
   const isLocked = c => c.y > curYear() && !S.unlock[c.code];
   const isThisSem = c => S.setup && c.y === S.setup.year && c.s === S.setup.sem;
   const coursePct = c => !c.modules.length ? (S.done[c.code] ? 1 : 0) : c.modules.reduce((a, _, i) => a + score(c, i), 0) / c.modules.length;
-  const lineReady = id => { const cv = COVER[id]; return cv ? cv.reduce((a, x) => a + score(x.c, x.i), 0) / cv.length : 0; };
-  const subjReady = sub => { let g = 0, a = 0; for (const tc of sub.courses) for (const [id, , n] of tc.lines) { g += n * lineReady(id); a += n; } return a ? g / a : 0; };
-  const readiness = () => { const by = {}; let gen = 0; for (const s of T) { by[s.id] = subjReady(s) * 100; gen += by[s.id] * s.weight / 100; } return { by, gen }; };
+  // Overall progress: every module of every non-lab course you have unlocked, weighted equally.
+  const progress = () => { let n = 0, sum = 0; const cnt = [0, 0, 0, 0];
+    for (const c of C) { if (c.kind === "lab" || isLocked(c)) continue; c.modules.forEach((_, i) => { const st = mod(c, i).s; cnt[st]++; sum += st / 3; n++; }); }
+    return { pct: n ? sum / n : 0, cnt, n }; };
   const daysAgo = t => t ? Math.floor((Date.now() - t) / 864e5) : null;
   const isDue = m => m.s >= 2 && m.t && daysAgo(m.t) >= REVIEW_DAYS[m.s];
   const stName = k => esc(S.ui.status[k] || DEF_STATUS[k]);
@@ -60,7 +58,7 @@
   const $ = s => document.querySelector(s);
   const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
   const pct = x => Math.round(x * 100);
-  const tone = p => p >= PASS_AVG ? "ok" : p >= PASS_MIN ? "warn" : "bad";
+  const tone = p => p >= 75 ? "ok" : p >= 60 ? "warn" : "bad";        // score colour: green from 75%, amber from 60%
   const bar = (x, cls = "", marks = []) => `<div class="bar ${cls}"><i style="width:${Math.min(100, pct(x))}%"></i>${marks.map(m => `<span class="mk" style="left:${m}%"></span>`).join("")}</div>`;
   const link = c => "#/c/" + encodeURIComponent(c.code);
   const date = t => t ? new Date(t).toLocaleDateString() : "—";
@@ -79,40 +77,13 @@
     for (const [k] of THEME_VARS) st.setProperty("--" + k, v[k]);
     st.fontSize = L.font + "px";
     document.body.classList.toggle("compact", L.density === "compact");
-    document.body.classList.toggle("serif", S.ui.lessonFont === "serif");
+    for (const f of ["latex", "serif", "sans"]) document.body.classList.toggle("font-" + f, (S.ui.font || "latex") === f);
     document.body.classList.toggle("wide", S.ui.width === "wide");
     st.setProperty("--math", S.ui.mathScale || 1.1);
     const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = v.card;
   }
   mq.addEventListener("change", () => { applyLook(); });
 
-  // ───────── history + pace ─────────
-  function snapshot() {
-    const r = readiness(), d = new Date().toISOString().slice(0, 10);
-    const v = { g: +r.gen.toFixed(2) }; for (const s of T) v[s.id] = +r.by[s.id].toFixed(2);
-    const old = S.hist[d];
-    if (!old || JSON.stringify(old) !== JSON.stringify(v)) {
-      S.hist[d] = v;
-      const keys = Object.keys(S.hist).sort(); while (keys.length > 400) delete S.hist[keys.shift()];
-      save(true);
-    }
-  }
-  function pace() {
-    if (!S.setup || !S.setup.target) return null;
-    const [Y, M] = S.setup.target.split("-").map(Number);
-    const exam = new Date(Y, M - 1, 15), weeks = Math.max(0.1, (exam - Date.now()) / 6048e5);
-    const r = readiness(), keys = Object.keys(S.hist).sort();
-    const now = new Date(), ago = k => (now - new Date(k)) / 864e5;
-    let ref = null; for (const k of keys) if (ago(k) >= 7) ref = k;          // newest entry at least a week old
-    for (const k of keys) if (ago(k) >= 28 && ago(k) <= 35) { ref = k; break; } // prefer ~4 weeks back
-    const span = ref ? ago(ref) / 7 : 0;
-    const rate = id => ref ? ((id === "g" ? r.gen : r.by[id]) - S.hist[ref][id]) / span : null;
-    const row = (id, now) => { const need = Math.max(0, PASS_AVG - now) / weeks, rt = rate(id);
-      return { now, need, rate: rt, label: now >= PASS_AVG ? "at target" : rt === null ? "no data yet" : rt >= need ? "on track" : "behind" }; };
-    const subs = T.map(s => Object.assign({ s }, row(s.id, r.by[s.id])));
-    let left = 0; C.forEach(c => { if (c.kind === "board") c.modules.forEach((m, i) => { if ((m[1] || []).length && mod(c, i).s < 3) left++; }); });
-    return { exam, weeks, gen: row("g", r.gen), subs, modsPerWeek: left / weeks, left };
-  }
 
   // ───────── reviewer scores (async fill-in) ─────────
   async function contentScore(slug) {
@@ -124,14 +95,13 @@
 
   // ───────── views ─────────
   function viewSetup(first) {
-    const ps = presets(), st = S.setup || { preset: "pup-2022", year: 2, sem: 2, target: "" };
+    const ps = presets(), st = S.setup || { preset: "pup-2022", year: 2, sem: 2 };
     return `<h1>${first ? "Welcome" : "Setup"}</h1>
-      <p class="mute">${first ? "Four quick answers. You can change these any time in Settings." : ""}</p>
+      <p class="mute">${first ? "Three quick answers. You can change these any time in Settings." : ""}</p>
       <div class="card form">
         <label>School / curriculum<select id="su-p">${Object.values(ps).map(p => `<option value="${esc(p.id)}" ${p.id === st.preset ? "selected" : ""}>${esc(p.name)} — ${esc(p.school)}</option>`).join("")}</select></label>
         <label>Current year level<select id="su-y">${[1, 2, 3, 4, 5].map(y => `<option ${y === st.year ? "selected" : ""}>${y}</option>`).join("")}</select></label>
         <label>Current term<select id="su-s">${[1, 2, 3].map(s => `<option value="${s}" ${s === st.sem ? "selected" : ""}>${["", "1st semester", "2nd semester", "Summer"][s]}</option>`).join("")}</select></label>
-        <label>Target board exam (month)<input id="su-t" type="month" value="${esc(st.target)}"><span class="small mute">PRC usually holds the ECELE in April and October/November. Check prc.gov.ph for the actual schedule.</span></label>
         <div><button class="pri" data-act="setup-save">Save</button></div>
       </div>`;
   }
@@ -143,26 +113,13 @@
   }
   const sec = {
     summary() {
-      const r = readiness(), pass = r.gen >= PASS_AVG && T.every(s => r.by[s.id] >= PASS_MIN);
-      let h = `<section><h2>Board readiness</h2><div class="grid g4">
-        <div class="card"><div class="mute small">Weighted readiness</div><div class="big">${r.gen.toFixed(1)}%</div>
-        ${bar(r.gen / 100, tone(r.gen), [PASS_AVG])}<div class="small" style="margin-top:6px">If the exam were today: <span class="pass ${pass ? "y" : "n"}">${pass ? "pass" : "not yet"}</span></div></div>`;
-      for (const s of T) { const v = Math.round(r.by[s.id]);
-        h += `<a class="card course" href="#/board/${s.id}"><div class="row"><span class="mute small">${s.weight}% of exam</span><span class="chip">${s.id}</span></div>
-          <h3>${esc(s.name)}</h3><div class="row"><b>${v}%</b><span class="small mute">min ${PASS_MIN}</span></div>${bar(v / 100, tone(v), [PASS_MIN, PASS_AVG])}</a>`; }
-      return h + `</div></section>`;
-    },
-    pace() {
-      const p = pace();
-      if (!p) return `<section><h2>Pace to exam</h2><div class="card mute">Set a target exam month in <a href="#/setup">Setup</a> to see pace.</div></section>`;
-      const f = x => x === null ? "—" : (x >= 0 ? "+" : "") + x.toFixed(2);
-      let h = `<section><h2>Pace to exam</h2><div class="card"><div class="row"><span><b>${p.exam.toLocaleDateString(undefined, { month: "long", year: "numeric" })}</b> · ${Math.max(0, Math.round(p.weeks))} weeks left</span>
-        <span class="small">Master about <b>${p.modsPerWeek.toFixed(1)}</b> modules / week (${p.left} board modules left)</span></div>
-        <table class="pace"><thead><tr><th>Subject</th><th>Now</th><th>Need / week</th><th>Your rate / week</th><th></th></tr></thead><tbody>`;
-      const row = (name, x) => `<tr><td>${name}</td><td>${x.now.toFixed(1)}%</td><td>${x.need.toFixed(2)}</td><td>${f(x.rate)}</td>
-        <td><span class="chip ${x.label === "behind" ? "need" : x.label === "no data yet" ? "" : "rev"}">${x.label}</span></td></tr>`;
-      h += row("<b>Overall</b>", p.gen) + p.subs.map(x => row(esc(x.s.name), x)).join("");
-      return h + `</tbody></table><p class="small mute">Rate uses your readiness history (saved once a day). It needs at least a week of history.</p></div></section>`;
+      const p = progress(), rv = C.filter(c => c.reviewer && !isLocked(c)).length;
+      const box = (lab, val, sub) => `<div class="card stat"><div class="n">${val}</div><div class="l">${lab}</div>${sub || ""}</div>`;
+      return `<section><h2>Overall progress</h2><div class="grid g4">
+        ${box("modules rated", pct(p.pct) + "%", bar(p.pct))}
+        ${box(stName(3).toLowerCase(), p.cnt[3], `<div class="small mute">of ${p.n} modules</div>`)}
+        ${box(stName(2).toLowerCase() + " or " + stName(1).toLowerCase(), p.cnt[2] + p.cnt[1], `<div class="small mute">in progress</div>`)}
+        ${box("reviewers", rv, `<div class="small mute">courses with lessons + quizzes</div>`)}</div></section>`;
     },
     thissem() {
       const list = C.filter(isThisSem);
@@ -174,14 +131,6 @@
       if (!due.length) return "";
       return `<section><div class="banner"><b>Due for review (${due.length})</b> · ` +
         due.map(x => `<a href="${link(x.c)}">${esc(x.c.code)} M${x.i + 1}: ${esc(x.m[0])}</a>`).join(" · ") + `</div></section>`;
-    },
-    gaps() {
-      const gaps = []; C.forEach(c => c.modules.forEach((m, i) => { if (m[2] && m[2].gap && !isLocked(c) && mod(c, i).s === 0) gaps.push({ c, m }); }));
-      const need = C.filter(c => c.kind === "board" && !c.content && !isLocked(c));
-      let h = "";
-      if (gaps.length) h += `<div class="banner"><b>TOS topics missing from your reviewers (${gaps.length})</b> · ` + gaps.map(x => `<a href="${link(x.c)}">${esc(x.c.code)}: ${esc(x.m[0])}</a>`).join(" · ") + `</div>`;
-      if (need.length) h += `<div class="banner"><b>Board courses with no reviewer yet (${need.length})</b> · ` + need.map(c => `<a href="${link(c)}">${esc(c.code)} ${esc(c.title)}</a>`).join(" · ") + `</div>`;
-      return h ? `<section>${h}</section>` : "";
     },
     curriculum() {
       let h = `<section><div class="row"><h2>Curriculum <span class="chip">${esc(P.name)}</span></h2>
@@ -211,8 +160,6 @@
     if (c.kind === "lab") out.push(`<span class="chip">lab</span>`);
     if (c.content) out.push(`<span class="chip rev" data-rev="${esc(c.code)}">reviewer</span>`);
     else if (c.kind === "board" && !lock) out.push(`<span class="chip need">no reviewer</span>`);
-    [...new Set(c.modules.flatMap(m => m[1] || []).map(id => id.split("-")[0]))].forEach(s => out.push(`<span class="chip">${s}</span>`));
-    if (c.modules.some(m => m[2] && m[2].gap)) out.push(`<span class="chip gap">gap</span>`);
     if (S.grade[c.code]) out.push(`<span class="chip">grade ${esc(S.grade[c.code])}</span>`);
     return out.join("");
   }
@@ -247,21 +194,20 @@
       ((c.pre || []).length ? ` · Prereq: ${c.pre.map(p => byCode[p] ? `<a href="${link(byCode[p])}">${esc(p)}</a>` : esc(p)).join(", ")}` : "") + `</p><div class="toolbar">`;
     if (c.y > curYear()) h += `<button data-act="unlock">${lock ? "Unlock this course" : "Lock again"}</button>`;
     h += `<label class="small mute">Final grade <input data-act="grade" size="5" value="${esc(S.grade[c.code] || "")}" placeholder="e.g. 1.25"></label>`;
-    if (!c.content && c.kind === "board") h += `<span class="chip need">No reviewer content yet — modules follow CHED + TOS</span>`;
+    if (!c.content && c.kind === "board") h += `<span class="chip need">No reviewer yet — modules follow the CHED syllabus</span>`;
     h += `</div>`;
     if (c.content) h += `<div id="studyblock" class="mute small">Loading reviewer…</div>`;
     if (lock) h += `<div class="banner">Locked: later-year course. You can still plan, but it's not current work.</div>`;
     if (!c.modules.length) return h + `<div class="card"><label><input type="checkbox" data-act="done" ${S.done[c.code] ? "checked" : ""}> Completed</label>
-      <p class="mute small">No board items map to this course. Track it as a milestone.</p></div>`;
+      <p class="mute small">No modules for this course. Track it as done / not done.</p></div>`;
 
-    h += `<div class="card"><table class="mods"><thead><tr><th>#</th><th>Module</th><th class="hide-sm">TOS</th><th>Status</th>
+    h += `<div class="card"><table class="mods"><thead><tr><th>#</th><th>Module</th><th>Status</th>
       ${c.content ? `<th>Quiz</th><th></th>` : ""}<th class="hide-sm">Confidence</th><th class="hide-sm">Last</th></tr></thead><tbody>`;
     c.modules.forEach((m, i) => {
       const st = mod(c, i);
-      h += `<tr data-i="${i}"><td>${i + 1}</td><td>${esc(m[0])}${m[2] && m[2].gap ? ` <span class="chip gap" title="In TOS, not in your reviewer">gap</span>` : ""}
+      h += `<tr data-i="${i}"><td>${i + 1}</td><td>${esc(m[0])}${m[2] && m[2].gap ? ` <span class="chip gap" title="Topic in the syllabus that your reviewer does not cover yet">not in reviewer</span>` : ""}
         ${isDue(st) ? ` <span class="chip need">review due</span>` : ""}<span class="warn-slot"></span>
         <textarea data-act="note" rows="1" placeholder="notes, weak spots, page refs">${esc(st.n || "")}</textarea></td>
-        <td class="hide-sm"><div class="pill-list">${(m[1] || []).map(id => `<a class="chip" href="#/board/${id.split("-")[0]}" title="${esc(LINE[id] ? LINE[id].topic : "")}">${id}</a>`).join("") || `<span class="small mute">—</span>`}</div></td>
         <td><select class="st" data-act="s" data-s="${st.s}">${[0, 1, 2, 3].map(k => `<option value="${k}" ${k === st.s ? "selected" : ""}>${stName(k)}</option>`).join("")}</select></td>
         ${c.content ? `<td class="quiz small">…</td><td>${m[2] && m[2].gap ? "" : `<a class="btnlike sm" href="${c.reviewer ? `#/r/${encodeURIComponent(c.code)}?m=${i + 1}` : `#/c/${encodeURIComponent(c.code)}/m/${i + 1}`}">Study</a>`}</td>` : ""}
         <td class="hide-sm"><span class="conf">${[1, 2, 3, 4, 5].map(k => `<b data-act="c" data-v="${k}" class="${k <= st.c ? "on" : ""}">★</b>`).join("")}</span></td>
@@ -269,14 +215,6 @@
     });
     h += `</tbody></table></div>`;
 
-    const ids = [...new Set(c.modules.flatMap(m => m[1] || []))];
-    if (ids.length) {
-      h += `<h2>Board coverage</h2><div class="card"><table><tbody>`;
-      for (const id of ids) { const Ln = LINE[id]; if (!Ln) continue; const r = lineReady(id);
-        h += `<tr class="line"><td>${id}</td><td>${esc(Ln.topic)}<div class="small mute">${esc(Ln.subj.name)} · ${esc(Ln.tc.name)}</div></td>
-          <td style="width:80px">${Ln.items} items</td><td style="width:150px">${bar(r, tone(pct(r)))}<span class="small">${pct(r)}%</span></td></tr>`; }
-      h += `</tbody></table></div>`;
-    }
     return h;
   }
   async function fillCourseQuiz(c) {
@@ -299,33 +237,6 @@
     }
   }
 
-  function viewBoard(focus) {
-    let h = `<h1>ECELE board map</h1><p class="mute">PRC Board of ECE enhanced TOS (Res. 2022-10). Each subject = 100 items.
-      A line's readiness averages every module that covers it. Lines with no module are true gaps.</p>`;
-    const rv = P.drills || [];
-    if (rv.length) h += `<div class="toolbar"><span class="small mute">Board drills:</span>` + rv.map((r, k) => `<a class="chip rev" href="#/c/drill:${esc(r.content)}">${esc(r.subject)} · ${esc(r.content)}</a><span class="small mute" data-brev="${k}"></span>`).join("") + `</div>`;
-    h += `<div class="toolbar">` + T.map(s => `<a class="chip ${s.id === focus ? "rev" : ""}" href="#/board/${s.id}">${s.id} · ${pct(subjReady(s))}%</a>`).join("") + `<a class="chip" href="#/board">all</a></div>`;
-    for (const sub of T) {
-      if (focus && sub.id !== focus) continue;
-      h += `<h2>${esc(sub.name)} <span class="chip">${sub.weight}%</span> <span class="chip">${pct(subjReady(sub))}% ready</span></h2>`;
-      for (const tc of sub.courses) {
-        const items = tc.lines.reduce((a, l) => a + l[2], 0), got = tc.lines.reduce((a, l) => a + l[2] * lineReady(l[0]), 0);
-        h += `<div class="card mb"><div class="row"><h3>${tc.no}.0 ${esc(tc.name)}</h3><span class="small mute">${items} items · ${pct(got / items)}%</span></div><table><tbody>`;
-        for (const [id, topic, n] of tc.lines) { const cv = COVER[id] || [], lr = lineReady(id);
-          h += `<tr class="line"><td>${id}</td><td>${esc(topic)}<div class="pill-list mt">` +
-            (cv.length ? cv.map(x => `<a class="chip" href="${link(x.c)}" title="${esc(x.c.modules[x.i][0])}"><span class="dot s${mod(x.c, x.i).s}"></span>${esc(x.c.code)} M${x.i + 1}</a>`).join("")
-              : `<span class="chip gap">no module covers this</span>`) +
-            `</div></td><td style="width:70px">${n} items</td><td style="width:140px">${bar(lr, tone(pct(lr)))}<span class="small">${pct(lr)}%</span></td></tr>`; }
-        h += `</tbody></table></div>`;
-      }
-    }
-    return h;
-  }
-  async function fillBoardReviewers() {
-    const rv = P.drills || [];
-    for (let k = 0; k < rv.length; k++) { const sc = await contentScore(rv[k].content), el = document.querySelector(`[data-brev="${k}"]`);
-      if (el && sc) el.innerHTML = fmtScore(sc.total); }
-  }
 
   function viewSettings() {
     const v = themeVars(), sy = Sync.cfg();
@@ -334,7 +245,7 @@
       .map(([a, b, min]) => ({ a, b, min, r: cr(a, b) })).filter(x => x.r < x.min);
     const st = S.setup;
     return `<h1>Settings</h1>
-    <h2>Setup</h2><div class="card row"><span>${esc(P.name)} · Year ${st ? st.year : "?"}, ${esc(termName(st ? st.sem : 1))} · Target exam: ${st && st.target ? esc(st.target) : "not set"}</span>
+    <h2>Setup</h2><div class="card row"><span>${esc(P.name)} · Year ${st ? st.year : "?"}, ${esc(termName(st ? st.sem : 1))}</span>
       <a class="chip rev" href="#/setup">Change</a></div>
 
     <h2>Appearance</h2><div class="card form">
@@ -358,7 +269,7 @@
     </div>
 
     <h2>Reading & exams</h2><div class="card form"><div class="two">
-      <label>Lesson font<select data-act="ui" data-k="lessonFont">${[["sans", "Sans-serif"], ["serif", "Serif (LaTeX-like)"]].map(([v, l]) => `<option value="${v}" ${S.ui.lessonFont === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+      <label>Font<select data-act="ui" data-k="font">${[["latex", "LaTeX (Computer Modern)"], ["serif", "Serif"], ["sans", "Sans-serif"]].map(([v, l]) => `<option value="${v}" ${(S.ui.font || "latex") === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
       <label>Page width<select data-act="ui" data-k="width">${[["normal", "Normal"], ["wide", "Wide"]].map(([v, l]) => `<option value="${v}" ${S.ui.width === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
       <label>Math size <input type="range" min="0.9" max="1.6" step="0.05" value="${S.ui.mathScale}" data-act="ui" data-k="mathScale"></label>
       <label><span><input type="checkbox" data-act="ui" data-k="solOpen" ${S.ui.solOpen ? "checked" : ""}> Open solutions automatically after answering</span></label>
@@ -405,6 +316,7 @@
     if (!S.setup && parts[0] !== "setup") { html = viewSetup(true); nav = ""; }
     else if (parts[0] === "setup") { html = viewSetup(!S.setup); nav = "settings"; }
     else if (parts[0] === "c") {
+      nav = "";
       const code = parts[1], c = byCode[code];
       $("#app").innerHTML = `<p class="mute">Loading…</p>`;
       if (parts[2] === "m") html = await study.viewModule(code, +parts[3]);
@@ -417,16 +329,37 @@
     else if (parts[0] === "run") { html = await study.viewRun(); nav = "exam"; }
     else if (parts[0] === "exam") { html = await study.viewExam(q); nav = "exam"; }
     else if (parts[0] === "misses") { html = await study.viewMisses(q); nav = "misses"; }
-    else if (parts[0] === "board") { html = viewBoard(parts[1]); nav = "board"; after = fillBoardReviewers; }
+    else if (parts[0] === "board") { location.replace("#/"); return; }
     else if (parts[0] === "settings") { html = viewSettings(); nav = "settings"; }
-    else { snapshot(); html = viewHome(); after = fillCardQuiz; }
+    else { html = viewHome(); after = fillCardQuiz; }
     if (seq !== renderSeq) return;                 // a newer navigation won
     $("#app").innerHTML = html;
     document.body.classList.toggle("rv", parts[0] === "r");
-    document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.dataset.nav === nav));
+    renderSide(nav, parts);
     renderMath();
     if (after) after();
   }
+  // Sidebar, laid out like the standalone reviewers: title, progress bar, links with % pills.
+  function renderSide(nav, parts) {
+    const box = $("#side-links"); if (!box) return;
+    const cur = parts[0] === "c" ? decodeURIComponent(parts[1] || "") : "";
+    const pill = (v, txt) => `<span class="pill ${v >= 0.8 ? "ok" : ""}">${txt ?? pct(v) + "%"}</span>`;
+    const a = (href, label, on, right = "") => `<a href="${href}" class="${on ? "on" : ""}"><span>${label}</span>${right}</a>`;
+    const p = progress();
+    $("#side-prog").innerHTML = S.setup ? `<div class="sbar"><div style="width:${pct(p.pct)}%"></div></div>
+      <div class="xp">${pct(p.pct)}% · ${p.cnt[2] + p.cnt[3]} / ${p.n} modules ${stName(2).toLowerCase()} or better</div>` : "";
+    if (!S.setup) { box.innerHTML = a("#/setup", "Setup", true); return; }
+    let h = a("#/", "Home &amp; tracker", nav === "home") + a("#/exam", "Exam builder", nav === "exam") + a("#/misses", "Review my misses", nav === "misses") + a("#/settings", "Settings", nav === "settings");
+    const sem = C.filter(isThisSem);
+    if (sem.length) h += `<div class="grp">This semester · Y${S.setup.year} S${S.setup.sem}</div>` + sem.map(c => a(link(c), esc(c.title), cur === c.code, pill(coursePct(c)))).join("");
+    const rv = C.filter(c => c.reviewer && !isThisSem(c));
+    if (rv.length) h += `<div class="grp">Reviewers</div>` + rv.map(c => a(link(c), esc(c.title), cur === c.code, isLocked(c) ? pill(0, "locked") : pill(coursePct(c)))).join("");
+    const dr = (P.drills || []).map(d => byCode["drill:" + d.content]).filter(Boolean);
+    if (dr.length) h += `<div class="grp">Drills</div>` + dr.map(c => a(link(c), esc(c.title), cur === c.code)).join("");
+    box.innerHTML = h;
+    $("#side").classList.remove("open"); $("#menu").setAttribute("aria-expanded", "false");
+  }
+  document.addEventListener("click", e => { if (e.target.id === "menu") { const o = $("#side").classList.toggle("open"); e.target.setAttribute("aria-expanded", o); } });
   function renderMath(el) {
     if (!window.renderMathInElement) return;
     renderMathInElement(el || $("#app"), { delimiters: [{ left: "\\[", right: "\\]", display: true }, { left: "\\(", right: "\\)", display: false }, { left: "$$", right: "$$", display: true }],
@@ -437,15 +370,15 @@
   function viewReviewer(code, q) {
     const c = byCode[code]; if (!c || !c.reviewer) return `<p>No reviewer for this course.</p>`;
     const m = q.get("m"), hash = m ? (c.kind === "drill" ? "#day" : "#m") + m : "";
-    const back = c.kind === "drill" ? "#/board" : link(c);
-    return `<div class="rv-bar"><a href="${back}">← ${esc(c.kind === "drill" ? "Board" : c.code)}</a><b>${esc(c.title)}</b>
+    const back = c.kind === "drill" ? link(c) : link(c);
+    return `<div class="rv-bar"><a href="${back}">← ${esc(c.kind === "drill" ? c.title : c.code)}</a><b>${esc(c.title)}</b>
       <a class="small" href="${esc(c.reviewer.path)}${hash}" target="_blank" rel="noopener">Open in new tab ↗</a></div>
       <iframe class="rv-frame" src="${esc(c.reviewer.path)}${hash}" title="${esc(c.title)} reviewer"></iframe>`;
   }
   async function drillPage(c) {
     const C = await study.course(c.content); if (!C) return `<p>Content missing.</p>`;
     const sc = Content.score(C, S);
-    return `<p class="small"><a href="#/board">← Board</a></p><h1>${esc(C.title)}</h1><p class="mute">${esc(C.subject)} board drill · ${sc.total.right}/${sc.total.done} correct of ${sc.total.all}</p>
+    return `<p class="small"><a href="#/">← Home</a></p><h1>${esc(C.title)}</h1><p class="mute">${esc(C.subject)} drill · ${sc.total.right}/${sc.total.done} correct of ${sc.total.all}</p>
       <div class="toolbar"><a class="btnlike" href="#/exam">Custom exam…</a><a class="btnlike" href="#/misses?c=${encodeURIComponent(c.code)}">Missed items</a></div>
       <div class="card"><table><tbody>${C.modules.map(m => { const b = sc.byMod[m.n] || { done: 0, right: 0 };
         return `<tr><td>Day ${m.n}</td><td><a href="${c.reviewer ? `#/r/${encodeURIComponent(c.code)}?m=${m.n}` : `#/c/${encodeURIComponent(c.code)}/m/${m.n}`}">${esc(m.title)}</a></td><td class="small">${b.done ? Math.round(100 * b.right / b.done) + "%" : "—"} <span class="mute">(${b.done}/${m.items.length})</span></td></tr>`; }).join("")}</tbody></table></div>`;
@@ -474,7 +407,7 @@
     else if (act === "import") readFile(el, o => { if (!o.m) return alert("Not a tracker export."); S = norm(o); save(); index(); render(); alert("Imported."); });
     else if (act === "theme-import") readFile(el, o => { if (!o.vars) return alert("Not a theme file."); if (o.base && THEMES[o.base]) S.ui.theme = o.base; S.ui.vars = o.vars; save(); render(); });
     else if (act === "preset-import") readFile(el, o => {
-      const r = Validate.validatePreset(o, T), msg = $("#preset-msg");
+      const r = Validate.validatePreset(o, window.TOS), msg = $("#preset-msg");
       if (r.errs.length) { msg.innerHTML = `<div class="banner bad"><b>Preset rejected</b><br>${r.errs.map(esc).join("<br>")}</div>`; return; }
       S.customPresets[o.id] = o; save();
       msg.innerHTML = `<div class="banner"><b>Imported ${esc(o.name)}.</b> Pick it in Setup.${r.warns.length ? "<br>" + r.warns.map(esc).join("<br>") : ""}</div>`;
@@ -491,8 +424,7 @@
     else if (act === "unlock" && c) { S.unlock[c.code] = !S.unlock[c.code]; save(); render(); }
     else if (act === "cview") { S.ui.cview = el.dataset.v; save(); render(); }
     else if (act === "setup-save") {
-      const t = $("#su-t").value;
-      S.setup = { preset: $("#su-p").value, year: +$("#su-y").value, sem: +$("#su-s").value, target: t };
+      S.setup = { preset: $("#su-p").value, year: +$("#su-y").value, sem: +$("#su-s").value };
       save(); index(); location.hash = "#/"; render();
     }
     else if (act === "varclear") { delete S.ui.vars[k]; save(); render(); }
@@ -516,7 +448,7 @@
     getHub: () => S,
     setHub: o => { S = norm(o); try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {} index(); render(); },
     reviewerKeys: () => [...new Set(Object.values(presets()).flatMap(p => [...p.courses, ...(p.drills || [])].filter(c => c.reviewer).map(c => c.reviewer.key)))],
-    onStatus: s => { const el = $("#syncst"); if (el) el.textContent = s; const d = $("#syncdot"); if (d) { d.title = "Sync: " + s; d.className = s.startsWith("error") ? "bad" : s.startsWith("synced") ? "ok" : ""; } }
+    onStatus: s => { const el = $("#syncst"); if (el) el.textContent = s; const ss = $("#side-sync"); if (ss) ss.textContent = s.startsWith("off") ? "Saved in this browser" : "Gist sync: " + s; const d = $("#syncdot"); if (d) { d.title = "Sync: " + s; d.className = s.startsWith("error") ? "bad" : s.startsWith("synced") ? "ok" : ""; } }
   });
   render();
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});

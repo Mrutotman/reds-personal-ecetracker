@@ -1,4 +1,4 @@
-r"""Build content/phys2/course.js — Physics 2 (PHYS 107). Board scope: PRC TOS GEAS-6.x.
+r"""Build content/phys2/course.js — Physics 2 (PHYS 107).
   python3 tools/courses/phys2.py
 References: Young & Freedman, University Physics; Serway & Jewett.
 """

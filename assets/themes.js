@@ -6,6 +6,7 @@ window.THEME_VARS = [
   ["s0", "Status 0 (not started)"], ["s1", "Status 1"], ["s2", "Status 2"], ["s3", "Status 3"]
 ];
 window.THEMES = {
+  latex:   { name: "LaTeX paper", bg: "#f3f1ea", card: "#fffef9", line: "#d9d6cf", ink: "#1b1b1b", mute: "#666666", acc: "#19468c", ok: "#1e6e3c", warn: "#c86e00", bad: "#aa1e1e", lock: "#a09c94", s0: "#e3dfd6", s1: "#c86e00", s2: "#19468c", s3: "#1e6e3c" },
   light:   { name: "Light",   bg: "#f6f7f9", card: "#ffffff", line: "#e3e6ec", ink: "#1b1f29", mute: "#5d6577", acc: "#3d6fe0", ok: "#1f9d63", warn: "#b7860f", bad: "#d14b3c", lock: "#98a0b0", s0: "#dfe3ea", s1: "#e5b54a", s2: "#5b8cff", s3: "#2fb57a" },
   dark:    { name: "Dark",    bg: "#0f1115", card: "#171a21", line: "#262b36", ink: "#e7e9ee", mute: "#949cb0", acc: "#7aa2ff", ok: "#4cc38a", warn: "#e5b54a", bad: "#e5675a", lock: "#596074", s0: "#2a2f3b", s1: "#e5b54a", s2: "#7aa2ff", s3: "#4cc38a" },
   maroon:  { name: "Maroon & gold", bg: "#faf6f3", card: "#ffffff", line: "#ecdcd5", ink: "#2a1414", mute: "#6e5450", acc: "#800000", ok: "#2d8a55", warn: "#b88a00", bad: "#c0392b", lock: "#a99a96", s0: "#eadfdb", s1: "#e0b236", s2: "#a83a3a", s3: "#2d8a55" },

@@ -38,7 +38,7 @@
     for (const c of p.courses || []) for (const pre of c.pre || [])
       if (!codes.has(pre)) warns.push(`${c.code}: prereq ${pre} is not in this preset`);
     const miss = [...ids].filter(i => !used.has(i));
-    if (miss.length) warns.push(`TOS lines no module covers: ${miss.join(", ")}`);
+
     return { errs, warns };
   }
 

@@ -1,7 +1,7 @@
 {
   "name": "Red's Personal ECE Tracker",
   "short_name": "ECE Tracker",
-  "description": "BSECE course and ECE board exam progress tracker mapped to the PRC TOS.",
+  "description": "BSECE course tracker and reviewer.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
