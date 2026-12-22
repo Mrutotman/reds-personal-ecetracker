@@ -352,9 +352,5 @@
     ["Business plan and execution", ["GEAS-5.4"]],
     ["Financial analysis, accounting basics, raising capital", ["GEAS-5.4"]]]}
 ],
-  // Crash-course drills (span many courses).
-  drills: [
-    { content: "math-11-days", reviewer: { path: "reviewers/math-11-days/index.html", key: "math7-progress-v1" }, subject: "MATH" },
-    { content: "geas-10-days", reviewer: { path: "reviewers/geas-10-days/index.html", key: "geas7-progress-v1" }, subject: "GEAS" }
-  ]
+  drills: []
 };
