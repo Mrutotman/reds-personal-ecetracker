@@ -46,7 +46,7 @@ nav .grp,nav .sub,nav .xp,nav .sync,.figcap,.badge,.badge.x,.mini,.lead,.secno{c
 .box-title,.btn.solid,.btn.g.on,.btn.g.solid,.btn.r.on{color:${P}!important}
 h3,h4,h5{color:var(--blue)!important}
 thead tr,tbody tr:last-child{border-color:var(--ink)!important}
-.btn{background:${P}!important}
+.btn:not(.solid):not(.on){background:${P}!important}
 .stat,.q{background:${P}!important}
 .q{border-left-color:${mix(v.acc, 35, v.card)}}
 .q.right{border-left-color:var(--green)!important}.q.wrong{border-left-color:var(--red)!important}.q.picked{border-left-color:var(--orange)!important}
