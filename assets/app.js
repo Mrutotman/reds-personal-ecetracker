@@ -118,7 +118,7 @@
     if (!p.electivePairs) return "";
     const max = p.maxElectivePairs || 2, on = chosenPairs(p), name = c => (p.courses.find(x => x.code === c) || {}).title || c;
     return `<fieldset class="elx" id="su-e" data-max="${max}"><legend>ECE electives <span class="small mute">· pick up to ${max} pairs</span></legend>
-      <p class="small mute">Each pair is fixed: the 3rd-year course leads to its 4th-year course.</p>
+      <p class="small mute">Each pair is fixed and split across 4th year: the first course in the 1st semester, its partner in the 2nd.</p>
       ${p.electivePairs.map(x => `<label class="elx-row"><input type="checkbox" value="${esc(x.id)}" ${on.includes(x.id) ? "checked" : ""} ${!on.includes(x.id) && on.length >= max ? "disabled" : ""}>
         <span><b>${esc(x.name)}</b><span class="small mute">${x.codes.map(c => esc(c) + " " + esc(name(c))).join(" → ")}</span></span></label>`).join("")}
       <p class="small mute elx-n">${on.length} of ${max} chosen</p></fieldset>`;
@@ -402,7 +402,7 @@
     return `<div class="rv-bar"><a href="#/">← Home</a><b>${c.kind === "drill" ? "" : esc(c.code) + " · "}${esc(c.title)}</b>
       <a class="small" href="${link(c)}?status">${c.kind === "drill" ? "Day-by-day scores" : "Status, notes &amp; grade"}</a>
       <a class="small" href="${esc(c.reviewer.path)}${hash}" target="_blank" rel="noopener">Open in new tab ↗</a></div>
-      <iframe class="rv-frame" src="${esc(c.reviewer.path)}?v=3.4.9${hash}" title="${esc(c.title)} reviewer"></iframe>`;
+      <iframe class="rv-frame" src="${esc(c.reviewer.path)}?v=3.4.10${hash}" title="${esc(c.title)} reviewer"></iframe>`;
   }
   async function drillPage(c) {
     const C = await study.course(c.content); if (!C) return `<p>Content missing.</p>`;

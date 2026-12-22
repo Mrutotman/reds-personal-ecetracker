@@ -288,8 +288,8 @@
     ["Programmable logic controllers", ["ELEX-6.4", "EST-5.2"]],
     ["BMS, HVAC and SCADA", ["ELEX-6.5", "EST-5.3"]],
     ["Security / surveillance, AV, lighting, fire and life safety", ["ELEX-6.5", "EST-5.3"]]]},
-  // Electives: six strict pairs (3xx in Y3 S2 → 4xx in Y4 S1). Pick up to two pairs in Setup.
-  { code: "ECEN 351", title: "Analog IC Design", y: 3, s: 2, units: 4, pre: [], kind: "board", elective: true, pair: "ic", modules: [
+  // Electives: six strict pairs, split across 4th year (3xx in Y4 S1 → 4xx in Y4 S2). Pick up to two pairs in Setup.
+  { code: "ECEN 351", title: "Analog IC Design", y: 4, s: 1, units: 4, pre: [], kind: "board", elective: true, pair: "ic", modules: [
     ["IC fabrication and CMOS process", []],
     ["MOSFET models for IC design", []],
     ["Current mirrors and active loads", []],
@@ -298,7 +298,7 @@
     ["Operational amplifier design", []],
     ["Bandgap references and regulators", []],
     ["Layout, matching and simulation", []]]},
-  { code: "ECEN 352", title: "Advanced Power Supply System", y: 3, s: 2, units: 4, pre: [], kind: "board", elective: true, pair: "power", modules: [
+  { code: "ECEN 352", title: "Advanced Power Supply System", y: 4, s: 1, units: 4, pre: [], kind: "board", elective: true, pair: "power", modules: [
     ["Power supply fundamentals and specifications", []],
     ["Linear regulators and LDOs", []],
     ["Non-isolated switching converters: buck, boost, buck-boost", []],
@@ -307,7 +307,7 @@
     ["Control loops and compensation", []],
     ["Power factor correction and EMI", []],
     ["Batteries, UPS and protection", []]]},
-  { code: "ECEN 353", title: "Advanced Instrumentation and Control System", y: 3, s: 2, units: 4, pre: [], kind: "board", elective: true, pair: "instr", modules: [
+  { code: "ECEN 353", title: "Advanced Instrumentation and Control System", y: 4, s: 1, units: 4, pre: [], kind: "board", elective: true, pair: "instr", modules: [
     ["Measurement systems and sensors", []],
     ["Signal conditioning and data acquisition", []],
     ["Transducers for process variables", []],
@@ -316,7 +316,7 @@
     ["PLCs and ladder logic", []],
     ["SCADA and DCS", []],
     ["Industrial networks and safety", []]]},
-  { code: "ECEN 361", title: "Advanced Networking", y: 3, s: 2, units: 4, pre: [], kind: "board", elective: true, pair: "net", modules: [
+  { code: "ECEN 361", title: "Advanced Networking", y: 4, s: 1, units: 4, pre: [], kind: "board", elective: true, pair: "net", modules: [
     ["Network architecture review: OSI and TCP/IP", []],
     ["IP addressing, subnetting and IPv6", []],
     ["Switching and VLANs", []],
@@ -325,7 +325,7 @@
     ["Wireless LANs", []],
     ["Network security and firewalls", []],
     ["QoS, management and troubleshooting", []]]},
-  { code: "ECEN 362", title: "Computer Systems Architecture", y: 3, s: 2, units: 4, pre: [], kind: "board", elective: true, pair: "arch", modules: [
+  { code: "ECEN 362", title: "Computer Systems Architecture", y: 4, s: 1, units: 4, pre: [], kind: "board", elective: true, pair: "arch", modules: [
     ["Computer organization and performance", []],
     ["Instruction set architecture", []],
     ["Arithmetic and the datapath", []],
@@ -334,7 +334,7 @@
     ["Virtual memory", []],
     ["I/O, buses and interrupts", []],
     ["Parallel processors and multicore", []]]},
-  { code: "ECEN 363", title: "Broadcast Production Engineering", y: 3, s: 2, units: 4, pre: [], kind: "board", elective: true, pair: "broadcast", modules: [
+  { code: "ECEN 363", title: "Broadcast Production Engineering", y: 4, s: 1, units: 4, pre: [], kind: "board", elective: true, pair: "broadcast", modules: [
     ["Broadcast systems and standards", []],
     ["Audio production: microphones, consoles, acoustics", []],
     ["Video fundamentals: cameras, lighting, signals", []],
@@ -351,7 +351,7 @@
     ["Environmental concerns and crises", ["GEAS-9.2"]],
     ["Environmental laws and impact assessment", ["GEAS-9.3"]],
     ["Sustainable development", ["GEAS-9.4"]]]},
-  { code: "ECEN 451", title: "Digital IC Design", y: 4, s: 1, units: 4, pre: ["ECEN 351"], kind: "board", elective: true, pair: "ic", modules: [
+  { code: "ECEN 451", title: "Digital IC Design", y: 4, s: 2, units: 4, pre: ["ECEN 351"], kind: "board", elective: true, pair: "ic", modules: [
     ["CMOS inverter and static characteristics", []],
     ["Combinational logic gates and sizing", []],
     ["Sequential circuits and timing", []],
@@ -360,7 +360,7 @@
     ["HDL design flow (Verilog/VHDL)", []],
     ["Synthesis, place and route", []],
     ["Testing and design for testability", []]]},
-  { code: "ECEN 452", title: "Renewable Energy Systems", y: 4, s: 1, units: 4, pre: ["ECEN 352"], kind: "board", elective: true, pair: "power", modules: [
+  { code: "ECEN 452", title: "Renewable Energy Systems", y: 4, s: 2, units: 4, pre: ["ECEN 352"], kind: "board", elective: true, pair: "power", modules: [
     ["Energy resources and sustainability", []],
     ["Solar PV cells and modules", []],
     ["PV system design: off-grid and grid-tied", []],
@@ -369,7 +369,7 @@
     ["Energy storage", []],
     ["Power electronics and grid integration", []],
     ["Economics and the Renewable Energy Act (RA 9513)", []]]},
-  { code: "ECEN 453", title: "Robotics Technology", y: 4, s: 1, units: 4, pre: ["ECEN 353"], kind: "board", elective: true, pair: "instr", modules: [
+  { code: "ECEN 453", title: "Robotics Technology", y: 4, s: 2, units: 4, pre: ["ECEN 353"], kind: "board", elective: true, pair: "instr", modules: [
     ["Robot types, anatomy and specifications", []],
     ["Coordinate frames and transformations", []],
     ["Forward and inverse kinematics", []],
@@ -378,7 +378,7 @@
     ["Trajectory planning", []],
     ["Robot control and programming", []],
     ["Industrial applications and safety", []]]},
-  { code: "ECEN 461", title: "Advanced Communication System and Design", y: 4, s: 1, units: 4, pre: ["ECEN 361"], kind: "board", elective: true, pair: "net", modules: [
+  { code: "ECEN 461", title: "Advanced Communication System and Design", y: 4, s: 2, units: 4, pre: ["ECEN 361"], kind: "board", elective: true, pair: "net", modules: [
     ["Communication system design overview", []],
     ["Link budget and propagation", []],
     ["Digital modulation and coding design", []],
@@ -387,7 +387,7 @@
     ["Optical fiber system design", []],
     ["Network planning and traffic", []],
     ["Standards, regulation and project design", []]]},
-  { code: "ECEN 462", title: "Electronic Ancillary System", y: 4, s: 1, units: 4, pre: ["ECEN 362"], kind: "board", elective: true, pair: "arch", modules: [
+  { code: "ECEN 462", title: "Electronic Ancillary System", y: 4, s: 2, units: 4, pre: ["ECEN 362"], kind: "board", elective: true, pair: "arch", modules: [
     ["Ancillary systems and building codes", []],
     ["Fire detection and alarm systems", []],
     ["CCTV and security systems", []],
@@ -396,7 +396,7 @@
     ["Structured cabling", []],
     ["Building automation and BMS", []],
     ["Design, estimate and documentation", []]]},
-  { code: "ECEN 463", title: "Broadcast Transmission and Distribution", y: 4, s: 1, units: 4, pre: ["ECEN 363"], kind: "board", elective: true, pair: "broadcast", modules: [
+  { code: "ECEN 463", title: "Broadcast Transmission and Distribution", y: 4, s: 2, units: 4, pre: ["ECEN 363"], kind: "board", elective: true, pair: "broadcast", modules: [
     ["AM and FM transmitters", []],
     ["TV transmission: analog to ISDB-T", []],
     ["Broadcast antennas and towers", []],
