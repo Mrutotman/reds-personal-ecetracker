@@ -41,7 +41,12 @@
   function index() {
     P = presets()[S.setup && S.setup.preset] || window.PRESETS["pup-2022"];
     const pick = chosenPairs();
-    C = P.courses.filter(c => !c.elective || !c.pair || pick.includes(c.pair)); byCode = Object.fromEntries(C.map(c => [c.code, c]));
+    // ECE Electives 1 & 2 = the two 3xx courses (Y3 S2); Elective 3 (Y4 S1) continues your 1st pair, Elective 4 (Y4 S2) your 2nd.
+    C = P.courses.filter(c => !c.elective || !c.pair || pick.includes(c.pair)).map(c => {
+      if (!c.elective || !c.pair || !P.electivePairs) return c;
+      const n = pick.indexOf(c.pair), second = c.code === (P.electivePairs.find(x => x.id === c.pair) || { codes: [] }).codes[1];
+      return Object.assign({}, c, second ? { y: 4, s: n === 0 ? 1 : 2, slot: n + 3 } : { slot: n + 1 });
+    }); byCode = Object.fromEntries(C.map(c => [c.code, c]));
     for (const d of P.drills || []) byCode["drill:" + d.content] = { code: "drill:" + d.content, title: d.subject + " drill", content: d.content, reviewer: d.reviewer, kind: "drill", modules: [], pre: [], y: 0, s: 1, units: 0 };
   }
   index();
@@ -117,11 +122,11 @@
   function electivePicker(p) {
     if (!p.electivePairs) return "";
     const max = p.maxElectivePairs || 2, on = chosenPairs(p), name = c => (p.courses.find(x => x.code === c) || {}).title || c;
-    return `<fieldset class="elx" id="su-e" data-max="${max}"><legend>ECE electives <span class="small mute">· pick up to ${max} pairs</span></legend>
-      <p class="small mute">Each pair is fixed and split across 4th year: the first course in the 1st semester, its partner in the 2nd.</p>
+    return `<fieldset class="elx" id="su-e" data-max="${max}" data-order="${esc(on.join(","))}"><legend>ECE electives <span class="small mute">· pick up to ${max} pairs</span></legend>
+      <p class="small mute">Pairs are fixed. Electives 1 and 2 (3rd year, 2nd sem) are your two first courses; Elective 3 (4th year, 1st sem) continues your 1st pick and Elective 4 (4th year, 2nd sem) your 2nd.</p>
       ${p.electivePairs.map(x => `<label class="elx-row"><input type="checkbox" value="${esc(x.id)}" ${on.includes(x.id) ? "checked" : ""} ${!on.includes(x.id) && on.length >= max ? "disabled" : ""}>
-        <span><b>${esc(x.name)}</b><span class="small mute">${x.codes.map(c => esc(c) + " " + esc(name(c))).join(" → ")}</span></span></label>`).join("")}
-      <p class="small mute elx-n">${on.length} of ${max} chosen</p></fieldset>`;
+        <span><b>${esc(x.name)} <span class="chip elx-slot" data-id="${esc(x.id)}"></span></b><span class="small mute">${x.codes.map(c => esc(c) + " " + esc(name(c))).join(" → ")}</span></span></label>`).join("")}
+      <div class="row"><p class="small mute elx-n"></p><button type="button" class="elx-swap" data-act="elx-swap">Swap 1st and 2nd</button></div></fieldset>`;
   }
 
   function viewHome() {
@@ -176,7 +181,7 @@
     if (isThisSem(c)) out.push(`<span class="chip rev">now</span>`);
     if (c.kind === "milestone") out.push(`<span class="chip">${S.done[c.code] ? "done" : "milestone"}</span>`);
     if (c.kind === "lab") out.push(`<span class="chip">lab</span>`);
-    if (c.elective) out.push(`<span class="chip">elective</span>`);
+    if (c.elective) out.push(`<span class="chip">${c.slot ? "ECE Elective " + c.slot : "elective"}</span>`);
     if (c.content) out.push(`<span class="chip rev" data-rev="${esc(c.code)}">reviewer</span>`);
     else if (c.kind === "board" && !lock) out.push(`<span class="chip need">no reviewer</span>`);
     if (S.grade[c.code]) out.push(`<span class="chip">grade ${esc(S.grade[c.code])}</span>`);
@@ -209,7 +214,7 @@
     const c = byCode[code]; if (!c) return `<p>Unknown course.</p>`;
     const lock = isLocked(c);
     let h = `<p class="small"><a href="#/">← Home</a>${c.reviewer ? ` · <a href="${link(c)}">← Back to reviewer</a>` : ""}</p><h1>${esc(c.code)} · ${esc(c.title)}</h1>
-      <p class="mute">${c.elective ? "Elective · " : ""}Year ${c.y}, ${esc(termName(c.s))} · ${c.units} units` +
+      <p class="mute">${c.elective ? (c.slot ? "ECE Elective " + c.slot : "Elective") + " · " : ""}Year ${c.y}, ${esc(termName(c.s))} · ${c.units} units` +
       ((c.pre || []).length ? ` · Prereq: ${c.pre.map(p => byCode[p] ? `<a href="${link(byCode[p])}">${esc(p)}</a>` : esc(p)).join(", ")}` : "") + `</p><div class="toolbar">`;
     if (c.y > curYear()) h += `<button data-act="unlock">${lock ? "Unlock this course" : "Lock again"}</button>`;
     h += `<label class="small mute">Final grade <input data-act="grade" size="5" value="${esc(S.grade[c.code] || "")}" placeholder="e.g. 1.25"></label>`;
@@ -407,7 +412,7 @@
     return `<div class="rv-bar"><a href="#/">← Home</a><b>${c.kind === "drill" ? "" : esc(c.code) + " · "}${esc(c.title)}</b>
       <a class="small" href="${link(c)}?status">${c.kind === "drill" ? "Day-by-day scores" : "Status, notes &amp; grade"}</a>
       <a class="small" href="${esc(c.reviewer.path)}${hash}" target="_blank" rel="noopener">Open in new tab ↗</a></div>
-      <iframe class="rv-frame" src="${esc(c.reviewer.path)}?v=3.4.11${hash}" title="${esc(c.title)} reviewer"></iframe>`;
+      <iframe class="rv-frame" src="${esc(c.reviewer.path)}?v=3.4.12${hash}" title="${esc(c.title)} reviewer"></iframe>`;
   }
   async function drillPage(c) {
     const C = await study.course(c.content); if (!C) return `<p>Content missing.</p>`;
@@ -450,10 +455,19 @@
   });
   document.addEventListener("change", e => {
     const box = e.target.closest && e.target.closest("#su-e"); if (!box) return;
-    const max = +box.dataset.max, all = [...box.querySelectorAll("input")], n = all.filter(i => i.checked).length;
-    all.forEach(i => { i.disabled = !i.checked && n >= max; });
-    box.querySelector(".elx-n").textContent = `${n} of ${max} chosen`;
+    let ord = box.dataset.order ? box.dataset.order.split(",") : [];
+    ord = e.target.checked ? ord.filter(x => x !== e.target.value).concat(e.target.value) : ord.filter(x => x !== e.target.value);
+    box.dataset.order = ord.join(","); elxPaint(box);
   });
+  function elxPaint(box) {
+    if (!box) return;
+    const max = +box.dataset.max, all = [...box.querySelectorAll("input")], ord = box.dataset.order ? box.dataset.order.split(",").filter(Boolean) : [];
+    all.forEach(i => { i.disabled = !i.checked && ord.length >= max; });
+    box.querySelectorAll(".elx-slot").forEach(c => { const n = ord.indexOf(c.dataset.id); c.textContent = n < 0 ? "" : `Electives ${n + 1} → ${n + 3}`; c.hidden = n < 0; });
+    box.querySelector(".elx-n").textContent = `${ord.length} of ${max} chosen`;
+    box.querySelector(".elx-swap").hidden = ord.length < 2;
+  }
+  new MutationObserver(() => { const b = $("#su-e"); if (b && !b.dataset.painted) { b.dataset.painted = 1; elxPaint(b); } }).observe(document.getElementById("app"), { childList: true });
   document.addEventListener("input", e => { if (e.target.dataset.act === "font") { L.font = +e.target.value; applyLook(); } });
 
   document.addEventListener("click", async e => {
@@ -465,9 +479,10 @@
     if (act === "c" && c) { const i = +el.closest("tr").dataset.i, v = +el.dataset.v; setMod(c, i, { c: mod(c, i).c === v ? 0 : v }); render(); }
     else if (act === "unlock" && c) { S.unlock[c.code] = !S.unlock[c.code]; save(); render(); }
     else if (act === "cview") { S.ui.cview = el.dataset.v; save(); render(); }
+    else if (act === "elx-swap") { const b = $("#su-e"), o = b.dataset.order.split(","); b.dataset.order = [o[1], o[0]].join(","); elxPaint(b); }
     else if (act === "setup-save") {
       S.setup = { preset: $("#su-p").value, year: +$("#su-y").value, sem: +$("#su-s").value };
-      const ex = $("#su-e"); if (ex) S.setup.electives = [...ex.querySelectorAll("input:checked")].map(i => i.value);
+      const ex = $("#su-e"); if (ex) S.setup.electives = (ex.dataset.order || "").split(",").filter(Boolean);
       save(); index(); location.hash = "#/"; render();
     }
     else if (act === "varclear") { delete S.ui.vars[k]; save(); render(); }

@@ -195,3 +195,5 @@ ul.where{margin:2px 0 12px;padding-left:24px;color:var(--ink)}ul.where li{margin
 .elx-row:hover{background:color-mix(in srgb,var(--acc) 8%,transparent)}
 .elx-row input{margin-top:4px}.elx-row>span{display:grid;gap:2px}
 .elx-row:has(input:disabled){opacity:.5;cursor:not-allowed}
+.elx .row{display:flex;justify-content:space-between;align-items:center;gap:10px}.elx-slot{margin-left:6px;font-weight:500}
+.elx-slot[hidden],.elx-swap[hidden]{display:none!important}
