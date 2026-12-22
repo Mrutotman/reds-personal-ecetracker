@@ -35,7 +35,7 @@
   const T = { tool: "pen", color: 0, size: 1, penSeen: false, penOnly: false, shapes: (() => { try { return localStorage.getItem("ecet-shapes") !== "0"; } catch (e) { return true; } })() };
 
   // ───────────────────────── hold-to-shape ─────────────────────────
-  // Draw a shape and keep the pen still for a moment: the stroke turns into a clean line, polyline, circle, ellipse, triangle, rectangle or polygon.
+  // Draw an enclosed shape and keep the pen still for a moment: it turns into a clean circle, ellipse, triangle, rectangle or polygon.
   // Points are [x, y] in pixels; returns new points (pixels) or null if nothing fits well.
   function recognize(P) {
     if (P.length < 6) return null;
@@ -46,15 +46,11 @@
     const A = P[0], B = P[P.length - 1], gap = Math.hypot(B[0] - A[0], B[1] - A[1]);
     const segDist = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2)); return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); };
     const rdp = (pts, eps) => { if (pts.length < 3) return pts; let m = 0, k = 0; for (let i = 1; i < pts.length - 1; i++) { const d = segDist(pts[i], pts[0], pts[pts.length - 1]); if (d > m) { m = d; k = i; } } return m > eps ? rdp(pts.slice(0, k + 1), eps).slice(0, -1).concat(rdp(pts.slice(k), eps)) : [pts[0], pts[pts.length - 1]]; };
-    const snapAng = (a, b) => {                                    // nearly flat / upright / 45° → exact
-      const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy), ang = Math.atan2(dy, dx), st = Math.PI / 4, r = Math.round(ang / st) * st;
-      return Math.abs(ang - r) < 0.09 ? [a[0] + Math.cos(r) * len, a[1] + Math.sin(r) * len] : b;
-    };
     const dense = (vs, closed) => { const out = []; const n = closed ? vs.length : vs.length - 1;
       for (let i = 0; i < n; i++) { const a = vs[i], b = vs[(i + 1) % vs.length], k = Math.max(2, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 3)); for (let j = 0; j < k; j++) out.push([a[0] + (b[0] - a[0]) * j / k, a[1] + (b[1] - a[1]) * j / k]); out.push([b[0], b[1]]); }
       if (!closed) out.push(vs[vs.length - 1]); else out.push([vs[0][0], vs[0][1]]); return out; };
-    // straight line
-    if (gap > 0.9 * L || P.every(p => segDist(p, A, B) < Math.max(4, gap * 0.06))) { if (gap < 18) return null; return dense([A, snapAng(A, B)], false); }
+    // enclosed shapes only: straight lines and open strokes stay as drawn
+    if (gap > 0.9 * L || P.every(p => segDist(p, A, B) < Math.max(4, gap * 0.06))) return null;
     const closed = gap < Math.max(22, 0.25 * big);
     if (closed) {
       // ellipse / circle: every point sits about the same normalised distance from the centre
@@ -63,7 +59,17 @@
       const sd = Math.sqrt(rs.reduce((a, r) => a + (r - mu) ** 2, 0) / rs.length) / mu;
       const loop = P.concat([P[0]]); let v = rdp(loop, big * 0.09); v = v.slice(0, -1);
       while (v.length > 3 && Math.hypot(v[0][0] - v[v.length - 1][0], v[0][1] - v[v.length - 1][1]) < big * 0.12) v.pop();
-      if (sd < 0.09 || v.length > 6) {
+      for (let k = 0; k < 2; k++) for (let i = 0; v.length > 3 && i < v.length; i++) {   // merge corners that sit close together or barely turn
+        const a = v[(i - 1 + v.length) % v.length], c = v[i], d = v[(i + 1) % v.length];
+        const t1 = Math.atan2(c[1] - a[1], c[0] - a[0]), t2 = Math.atan2(d[1] - c[1], d[0] - c[0]); let turn = Math.abs(t2 - t1); if (turn > Math.PI) turn = 2 * Math.PI - turn;
+        if (Math.hypot(d[0] - c[0], d[1] - c[1]) < big * 0.12) { v.splice((i + 1) % v.length, 1, [(c[0] + d[0]) / 2, (c[1] + d[1]) / 2]); v.splice(i, 1); i--; }
+        else if (turn < 0.3) { v.splice(i, 1); i--; }
+      }
+      // corners or curve? compare how well a polygon and an ellipse each fit the stroke
+      const ellErr = rs.reduce((a, r) => a + Math.abs(r - mu), 0) / rs.length * big / 2;
+      const polyErr = v.length >= 3 ? P.reduce((a, p) => { let m = 1e9; for (let i = 0; i < v.length; i++) m = Math.min(m, segDist(p, v[i], v[(i + 1) % v.length])); return a + m; }, 0) / P.length : 1e9;
+      const isPoly = v.length >= 3 && v.length <= 8 && polyErr < ellErr * 0.8;
+      if (!isPoly) {                                                // round loop → circle or ellipse
         if (sd > 0.16) return null;
         const round = Math.abs(bw - bh) < 0.15 * big, RX = round ? (bw + bh) / 4 : rx, RY = round ? RX : ry, out = [];
         for (let i = 0; i <= 96; i++) { const t = i / 96 * Math.PI * 2; out.push([cx + RX * Math.cos(t), cy + RY * Math.sin(t)]); }
@@ -72,7 +78,6 @@
       if (v.length === 4) {                                         // box: straight-sided if it fills its bounding box
         let ar = 0; for (let i = 0; i < 4; i++) { const a = v[i], b = v[(i + 1) % 4]; ar += a[0] * b[1] - b[0] * a[1]; }
         if (Math.abs(ar) / 2 > 0.82 * bw * bh) return dense([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], true);
-        return dense(v, true);
       }
       if (v.length >= 3) {                                         // level out nearly flat / upright edges
         const tol = big * 0.05;
@@ -81,12 +86,6 @@
         return dense(v, true);
       }
       return null;
-    }
-    // open polyline (an L, a zig-zag, an arrow-free bracket): only if it really is a few straight pieces
-    const v = rdp(P, big * 0.07);
-    if (v.length <= 5 && P.every(p => { let m = 1e9; for (let i = 0; i < v.length - 1; i++) m = Math.min(m, segDist(p, v[i], v[i + 1])); return m < big * 0.07; })) {
-      for (let i = 1; i < v.length; i++) v[i] = snapAng(v[i - 1], v[i]);
-      return dense(v, false);
     }
     return null;
   }
@@ -197,7 +196,7 @@
       <span class="al-sep"></span><button class="al-tb" data-size="-1" title="Thinner ([)">−</button><span class="al-sz">M</span><button class="al-tb" data-size="1" title="Thicker (])">+</button>
       <span class="al-sep"></span><button class="al-tb" data-do="undo" title="Undo (Ctrl+Z)">↶</button><button class="al-tb" data-do="redo" title="Redo (Ctrl+Y)">↷</button>
       ${extra}<button class="al-tb" data-do="clear" title="Clear (Shift+Delete)">Clear</button>
-      <label class="al-po" title="Draw a line, box, circle or triangle and keep the pen still for a moment to make it neat"><input type="checkbox" data-do="shapes"> Hold to shape</label>
+      <label class="al-po" title="Draw a box, circle, triangle or any enclosed shape and keep the pen still for a moment to make it neat"><input type="checkbox" data-do="shapes"> Hold to shape</label>
       <label class="al-po"><input type="checkbox" data-do="penonly"> Pen only</label></div>`;
   }
   function syncBars() {
@@ -253,7 +252,7 @@
         <button class="al-tb" data-do="pgadd" title="New page (N)">+ Page</button><button class="al-tb" data-do="pgdel" title="Delete this page">Delete page</button></span></div>
       ${toolbarHtml(`<button class="al-tb" data-do="bg" title="Background (G)">Plain</button>`)}<button class="al-tb al-close" data-do="close" title="Close (S or Esc)">✕</button></div>
       <div class="al-sheet" data-bg="plain"><canvas></canvas></div>
-      <div class="al-shint"><kbd>S</kbd> open/close · <kbd>N</kbd> new page · <kbd>PgUp</kbd>/<kbd>PgDn</kbd> pages · <kbd>P</kbd> <kbd>H</kbd> <kbd>E</kbd> tools · <kbd>1</kbd>–<kbd>6</kbd> colours · <kbd>[</kbd> <kbd>]</kbd> size · <kbd>Ctrl</kbd>+<kbd>Z</kbd>/<kbd>Y</kbd> · <kbd>G</kbd> background · <kbd>Shift</kbd>+<kbd>Del</kbd> clear · hold still at the end of a stroke to snap it to a shape · <span class="al-penst">mouse and touch draw until a pen is used</span></div>`;
+      <div class="al-shint"><kbd>S</kbd> open/close · <kbd>N</kbd> new page · <kbd>PgUp</kbd>/<kbd>PgDn</kbd> pages · <kbd>P</kbd> <kbd>H</kbd> <kbd>E</kbd> tools · <kbd>1</kbd>–<kbd>6</kbd> colours · <kbd>[</kbd> <kbd>]</kbd> size · <kbd>Ctrl</kbd>+<kbd>Z</kbd>/<kbd>Y</kbd> · <kbd>G</kbd> background · <kbd>Shift</kbd>+<kbd>Del</kbd> clear · hold still after closing a shape to make it neat · <span class="al-penst">mouse and touch draw until a pen is used</span></div>`;
     document.body.appendChild(panel);
     sheet = $(".al-sheet", panel);
     // drag the left edge to resize (saved per device); arrow keys on the handle; double-click resets
