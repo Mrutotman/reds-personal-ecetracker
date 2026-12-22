@@ -146,11 +146,11 @@
   // ───────── YEAR 2 · SEM 2 ─────────
   { code: "ECEN 203", title: "Advanced Engineering Mathematics for ECE", y: 2, s: 2, units: 4, pre: ["MATH 209"], kind: "board",
     content: "aem", reviewer: { path: "reviewers/aem/index.html", key: "aem-ecen30024-progress-v1" }, modules: [
-    ["Complex numbers, complex functions and power series", ["MATH-4.1", "MATH-4.2"]],
+    ["Complex numbers, complex functions, infinite series and power series", ["MATH-4.1", "MATH-4.2"]],
     ["Matrices and systems of linear equations", ["MATH-4.4"]],
     ["Laplace and inverse Laplace transforms", ["MATH-3.3", "MATH-4.2"]],
     ["Fourier series and Fourier transform", ["MATH-4.2"]],
-    ["z-transform and DTFT", ["MATH-4.2", "MATH-7.1"]],
+    ["z-transform, difference equations and DTFT", ["MATH-4.2", "MATH-7.1"]],
     ["Numerical methods for ODEs", ["MATH-4.3", "MATH-4.5"]],
     ["Numerical methods for PDEs", ["MATH-4.3"]],
     ["Roots, interpolation, numerical differentiation and integration", ["MATH-4.4", "MATH-4.5"]]]},
