@@ -301,6 +301,7 @@
 
     <h2>Data</h2><div class="card">
       <div class="toolbar"><button data-act="export">Export progress</button><label class="btnlike">Import progress…<input type="file" accept=".json" data-act="import" hidden></label>
+        <button data-act="ink-export">Export drawings</button><label class="btnlike">Import drawings…<input type="file" accept=".json" data-act="ink-import" hidden></label>
         <button data-act="reset">Reset all</button></div>
       <p class="small mute">School presets: import a preset JSON to try a curriculum without a PR. Export the current one to use as a starting point.</p>
       <div class="toolbar"><button data-act="preset-export">Export current preset</button><label class="btnlike">Import preset…<input type="file" accept=".json" data-act="preset-import" hidden></label>
@@ -383,7 +384,7 @@
     return `<div class="rv-bar"><a href="#/">← Home</a><b>${c.kind === "drill" ? "" : esc(c.code) + " · "}${esc(c.title)}</b>
       <a class="small" href="${link(c)}?status">${c.kind === "drill" ? "Day-by-day scores" : "Status, notes &amp; grade"}</a>
       <a class="small" href="${esc(c.reviewer.path)}${hash}" target="_blank" rel="noopener">Open in new tab ↗</a></div>
-      <iframe class="rv-frame" src="${esc(c.reviewer.path)}?v=3.4.0${hash}" title="${esc(c.title)} reviewer"></iframe>`;
+      <iframe class="rv-frame" src="${esc(c.reviewer.path)}?v=3.4.1${hash}" title="${esc(c.title)} reviewer"></iframe>`;
   }
   async function drillPage(c) {
     const C = await study.course(c.content); if (!C) return `<p>Content missing.</p>`;
@@ -414,7 +415,8 @@
     else if (act === "stname") { S.ui.status[+el.dataset.k] = el.value.trim() || DEF_STATUS[+el.dataset.k]; save(); }
     else if (act === "var") { S.ui.vars[el.dataset.k] = el.value; save(); render(); }
     else if (act === "home-on") { S.ui.home[+el.dataset.k][1] = el.checked ? 1 : 0; save(); }
-    else if (act === "import") readFile(el, o => { if (!o.m) return alert("Not a tracker export."); S = norm(o); save(); index(); render(); alert("Imported."); });
+    else if (act === "import") readFile(el, o => { if (!o.m) return alert("Not a tracker export."); if (o.annot) { try { localStorage.setItem("ecet-annot", JSON.stringify(o.annot)); } catch (e) {} delete o.annot; } S = norm(o); save(); index(); render(); alert("Imported."); });
+    else if (act === "ink-import") readFile(el, o => { if (o.kind !== "ecet-drawings") return alert("Not a drawings export."); window.aliveInk && window.aliveInk.import(o.ink).then(() => alert("Drawings imported.")); });
     else if (act === "theme-import") readFile(el, o => { if (!o.vars) return alert("Not a theme file."); if (o.base && THEMES[o.base]) S.ui.theme = o.base; S.ui.vars = o.vars; save(); render(); });
     else if (act === "preset-import") readFile(el, o => {
       const r = Validate.validatePreset(o, window.TOS), msg = $("#preset-msg");
@@ -442,7 +444,8 @@
     else if (act === "vars-reset") { S.ui.vars = {}; save(); render(); }
     else if (act === "theme-export") download("ecet-theme.json", { base: S.ui.theme, vars: Object.assign({}, themeVars()) });
     else if (act === "home-up" || act === "home-dn") { const i = +k, j = act === "home-up" ? i - 1 : i + 1; [S.ui.home[i], S.ui.home[j]] = [S.ui.home[j], S.ui.home[i]]; save(); render(); }
-    else if (act === "export") download("ecet-progress-" + new Date().toISOString().slice(0, 10) + ".json", S);
+    else if (act === "export") { let annot = null; try { annot = JSON.parse(localStorage.getItem("ecet-annot") || "null"); } catch (e) {} download("ecet-progress-" + new Date().toISOString().slice(0, 10) + ".json", Object.assign({}, S, annot ? { annot } : {})); }
+    else if (act === "ink-export") { if (window.aliveInk) window.aliveInk.export().then(o => download("ecet-drawings-" + new Date().toISOString().slice(0, 10) + ".json", { kind: "ecet-drawings", v: 1, ink: o })); }
     else if (act === "reset" && confirm("Erase all tracker progress in this browser? Reviewer answers are not touched.")) { S = blank(); save(); index(); render(); }
     else if (act === "preset-export") download(P.id + ".json", P);
     else if (act === "preset-del") { delete S.customPresets[k]; if (S.setup && S.setup.preset === k) S.setup.preset = "pup-2022"; save(); index(); render(); }
@@ -458,7 +461,7 @@
   Sync.init({
     getHub: () => S,
     setHub: o => { S = norm(o); try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {} index(); render(); },
-    reviewerKeys: () => [...new Set(Object.values(presets()).flatMap(p => [...p.courses, ...(p.drills || [])].filter(c => c.reviewer).map(c => c.reviewer.key)))],
+    reviewerKeys: () => [...new Set(Object.values(presets()).flatMap(p => [...p.courses, ...(p.drills || [])].filter(c => c.reviewer).map(c => c.reviewer.key)).concat(["ecet-annot"]))],
     onStatus: s => { const el = $("#syncst"); if (el) el.textContent = s; const ss = $("#side-sync"); if (ss) ss.textContent = s.startsWith("off") ? "Saved in this browser" : "Gist sync: " + s; const d = $("#syncdot"); if (d) { d.title = "Sync: " + s; d.className = s.startsWith("error") ? "bad" : s.startsWith("synced") ? "ok" : ""; } }
   });
   render();

@@ -60,3 +60,48 @@
 /* motion off (setting or device) */
 .al-still *,.al-still *::before,.al-still *::after{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){.alive *,.alive *::before,.alive *::after{animation:none!important;transition:none!important}}
+
+/* ───────── study tools: scratch paper, highlights, lesson pen ───────── */
+.al-scr-btn{margin-left:auto;font:13px/1 system-ui,sans-serif;padding:6px 10px;min-height:32px;border-radius:8px;border:1px solid var(--al-line);background:var(--al-card);color:inherit;cursor:pointer;opacity:.75}
+.al-scr-btn:hover,.q:hover .al-scr-btn{opacity:1}
+.al-scr-btn.has{border-color:var(--al-acc);color:var(--al-acc);opacity:1}
+.al-scr-btn.has::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--al-acc);margin-left:6px;vertical-align:middle}
+.qhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.q.al-scr-on{outline:2px solid color-mix(in srgb,var(--al-acc) 55%,transparent);outline-offset:3px}
+.al-scratch{position:fixed;z-index:9990;top:0;right:0;bottom:0;width:min(580px,100vw);display:flex;flex-direction:column;background:var(--al-card);color:inherit;
+  box-shadow:-12px 0 40px rgb(0 0 0/.2);transform:translateX(105%);transition:transform .45s var(--al-spring);font-family:system-ui,sans-serif}
+.al-scratch.open{transform:none}
+@media(max-width:760px){.al-scratch{width:100vw}}
+@media(min-width:1100px){body.al-scr-open{padding-right:min(580px,45vw)}body.al-scr-open .al-scratch{width:min(580px,45vw)}}
+.al-sbar{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border-bottom:1px solid var(--al-line)}
+.al-stitle{display:flex;flex-direction:column;padding-top:6px;white-space:nowrap;font-size:14px}.al-sq{font-size:12px;opacity:.7}
+.al-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex:1}
+.al-tb{min-height:36px;min-width:36px;padding:4px 10px;border-radius:8px;border:1px solid var(--al-line);background:var(--al-card);color:inherit;cursor:pointer;font:13px/1 system-ui,sans-serif}
+.al-tb.on{background:var(--al-acc);border-color:var(--al-acc);color:#fff}
+.al-close{margin-left:auto}
+.al-sep{width:1px;height:24px;background:var(--al-line)}
+.al-sw{width:26px;height:26px;border-radius:50%;border:2px solid var(--al-card);box-shadow:0 0 0 1px var(--al-line);cursor:pointer;padding:0}
+.al-sw.on{box-shadow:0 0 0 2px currentColor}
+.al-sz{font:12px system-ui;width:14px;text-align:center}
+.al-po{font:13px system-ui;display:flex;align-items:center;gap:4px}
+.al-sheet{position:relative;flex:1;margin:12px;border-radius:8px;border:1px solid var(--al-line);background-color:#fff;box-shadow:var(--al-inset);overflow:hidden;touch-action:none}
+.al-sheet[data-bg=grid]{background-image:linear-gradient(#dfe3ea 1px,transparent 1px),linear-gradient(90deg,#dfe3ea 1px,transparent 1px);background-size:24px 24px}
+.al-sheet[data-bg=lined]{background-image:linear-gradient(#cfd6e2 1px,transparent 1px);background-size:100% 30px}
+.al-sheet canvas{position:absolute;inset:0;width:100%;height:100%}
+.al-shint{font:12px/1.5 system-ui;opacity:.75;padding:0 12px 10px}
+.al-shint kbd,.al-tools kbd{font:11px ui-monospace,monospace;border:1px solid var(--al-line);border-bottom-width:2px;border-radius:4px;padding:1px 4px}
+mark.al-hl{background:color-mix(in srgb,#ffd84a 62%,transparent);color:inherit;border-radius:2px;padding:0 1px;cursor:pointer}
+mark.al-hl[data-note]{border-bottom:2px dotted var(--al-acc)}
+.al-annpop{position:absolute;z-index:9991;display:flex;gap:6px;padding:6px;background:var(--al-card);border-radius:10px;box-shadow:var(--al-sh2);border:1px solid var(--al-line);animation:al-rise .2s var(--al-ease)}
+.al-annpop button{font:13px system-ui;min-height:34px;padding:4px 12px;border-radius:8px;border:1px solid var(--al-line);background:var(--al-card);color:inherit;cursor:pointer}
+.al-notebox{position:fixed;z-index:9992;left:50%;top:28%;transform:translateX(-50%);width:min(440px,92vw);background:var(--al-card);color:inherit;padding:16px;border-radius:12px;box-shadow:var(--al-sh2);border:1px solid var(--al-line);font-family:system-ui,sans-serif}
+.al-notebox textarea{width:100%;font:16px/1.4 system-ui,sans-serif;padding:8px;border-radius:8px;border:1px solid var(--al-line);background:transparent;color:inherit;box-shadow:var(--al-inset);margin:6px 0 10px}
+.al-row{display:flex;gap:8px;flex-wrap:wrap}.al-small{font-size:13px;opacity:.75}
+.al-tip{position:absolute;z-index:9991;max-width:300px;padding:8px 12px;font:14px/1.4 system-ui;background:#1d1d1f;color:#fff;border-radius:8px;box-shadow:var(--al-sh2);pointer-events:none}
+.al-inkhost{position:relative}
+canvas.al-ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+canvas.al-ink.on{pointer-events:auto;cursor:crosshair;touch-action:none}
+.al-inking .al-inkhost{outline:2px dashed var(--al-acc);outline-offset:6px;border-radius:6px}
+.al-inkbar{position:fixed;z-index:9990;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:calc(100vw - 20px);
+  padding:8px 12px;background:var(--al-card);border:1px solid var(--al-line);border-radius:14px;box-shadow:var(--al-sh2);font:14px system-ui,sans-serif}
+.al-inkbar .al-tools{flex:0 1 auto}
