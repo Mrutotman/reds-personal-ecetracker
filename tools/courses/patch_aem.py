@@ -17,3 +17,15 @@ for m in d["modules"]:
     m["lesson"] = new.replace("<!--FIGS-->", figs, 1)
 path.write_text(json.dumps(d, ensure_ascii=False))
 print("AEM lessons:", [len(re.sub(r"<[^>]+>", " ", m["lesson"]).split()) for m in d["modules"]], "words (incl. math source)")
+
+# hub copy (content/aem/course.js) gets the same lessons
+cpath = Path(__file__).resolve().parents[2] / "content" / "aem" / "course.js"
+src = cpath.read_text(encoding="utf8")
+head, body = src.split('"] = ', 1)
+course = json.loads(body.rstrip().rstrip(";"))
+by_n = {m["m"]: m["lesson"] for m in d["modules"]}
+for m in course["modules"]:
+    if m["n"] in by_n:
+        m["lesson"] = by_n[m["n"]]
+cpath.write_text(head + '"] = ' + json.dumps(course, ensure_ascii=False) + ";\n", encoding="utf8")
+print("hub copy updated:", len(course["modules"]), "modules")
