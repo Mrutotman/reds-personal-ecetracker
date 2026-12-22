@@ -68,5 +68,18 @@ def ex(title, problem, steps, answer):
     return box("example", "Worked example — " + title, body)
 
 
+import re as _re
+_MATH = _re.compile(r"\\\((.*?)\\\)|\\\[(.*?)\\\]", _re.S)
+
+
+def _safe(m):
+    t = m.group(0)
+    open_, close = t[:2], t[-2:]
+    body = t[2:-2].replace("<", r"\lt ").replace(">", r"\gt ")
+    return open_ + body + close
+
+
 def lesson(*parts):
-    return "\n".join(parts)
+    """Join parts; inside math, write < and > as \\lt / \\gt so a page that renders math at runtime
+    never mistakes them for HTML tags."""
+    return _MATH.sub(_safe, "\n".join(parts))

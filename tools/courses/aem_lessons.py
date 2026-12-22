@@ -33,7 +33,12 @@ sec("3. Elementary complex functions",
      r"\cosh z = \frac{e^{z} + e^{-z}}{2},\qquad \sinh z = \frac{e^{z} - e^{-z}}{2}"),
   p(r"The logarithm is multivalued; its principal value uses \(k = 0\). Unlike real sines, \(|\sin z|\) and \(|\cos z|\) can exceed 1. Useful links: \(\cos(jx) = \cosh x\), \(\sin(jx) = j\sinh x\). "
     r"A complex function \(f = u + jv\) is analytic (differentiable) where the <b>Cauchy–Riemann equations</b> \(u_x = v_y,\ u_y = -v_x\) hold.")),
-sec("4. Taylor and Maclaurin series",
+sec("4. Inverse functions as logarithms",
+  p(r"Because every complex trig and hyperbolic function is built from exponentials, each inverse is a logarithm. Solve \(w = \sin z\) for \(z\) by writing it as a quadratic in \(e^{jz}\):"),
+  eq(r"\sin^{-1}w = -j\ln\!\left(jw + \sqrt{1 - w^2}\right),\qquad \cos^{-1}w = -j\ln\!\left(w + j\sqrt{1 - w^2}\right)",
+     r"\tan^{-1}w = \frac{j}{2}\ln\frac{j + w}{j - w},\qquad \sinh^{-1}w = \ln\!\left(w + \sqrt{w^2 + 1}\right),\qquad \cosh^{-1}w = \ln\!\left(w + \sqrt{w^2 - 1}\right)"),
+  p(r"These let you solve equations with no real answer, such as \(\cos z = 2\): \(z = -j\ln(2 + j\sqrt{-3}) = 2\pi k \pm j\,1.317\).")),
+sec("5. Taylor and Maclaurin series",
   eq(r"f(z) = \sum_{n=0}^{\infty}\frac{f^{(n)}(a)}{n!}(z - a)^n"),
   tbl(["Function", "Maclaurin series", "Valid for"], ["\\(e^z\\)", "\\(1 + z + \\frac{z^2}{2!} + \\frac{z^3}{3!} + \\dots\\)", "all \\(z\\)"],
       ["\\(\\sin z\\)", "\\(z - \\frac{z^3}{3!} + \\frac{z^5}{5!} - \\dots\\)", "all \\(z\\)"], ["\\(\\cos z\\)", "\\(1 - \\frac{z^2}{2!} + \\frac{z^4}{4!} - \\dots\\)", "all \\(z\\)"],
@@ -88,6 +93,11 @@ ex("Cramer's rule", r"Solve \(2x + y = 5\), \(x - 3y = -1\).",
    r"\(x = 2,\ y = 1\)."),
 ex("eigenvalues", r"Find the eigenvalues of \(\begin{bmatrix}4 & 1\\ 2 & 3\end{bmatrix}\).",
    [r"\det\begin{bmatrix}4-\lambda & 1\\ 2 & 3-\lambda\end{bmatrix} &= \lambda^2 - 7\lambda + 10 = 0", r"\lambda &= 2,\ 5"], r"2 and 5 (sum 7 = trace, product 10 = det)."),
+ex("mesh analysis",
+   r"Two mesh currents satisfy \(10I_1 - 4I_2 = 12\) and \(-4I_1 + 8I_2 = 0\). Solve for \(I_1\) and \(I_2\).",
+   [r"\begin{bmatrix}10 & -4\\ -4 & 8\end{bmatrix}\begin{bmatrix}I_1\\ I_2\end{bmatrix} &= \begin{bmatrix}12\\ 0\end{bmatrix},\qquad \det = 80 - 16 = 64",
+    r"I_1 &= \frac{\begin{vmatrix}12 & -4\\ 0 & 8\end{vmatrix}}{64} = \frac{96}{64} = 1.5\ \mathrm A,\qquad I_2 = \frac{\begin{vmatrix}10 & 12\\ -4 & 0\end{vmatrix}}{64} = \frac{48}{64} = 0.75\ \mathrm A"],
+   r"\(I_1 = 1.5\) A, \(I_2 = 0.75\) A. Circuit equations written this way are always symmetric matrices."),
 )
 
 L[3] = lesson(
@@ -114,6 +124,12 @@ sec("4. Inverse transform by partial fractions",
      r"<b>Complex poles:</b> complete the square, \((s+\alpha)^2 + \beta^2\), and use \(e^{-\alpha t}\cos\beta t\) and \(e^{-\alpha t}\sin\beta t\)."),
   p(r"Solving an initial-value problem: transform the ODE (using the derivative property, which brings in the initial conditions), solve for \(Y(s)\), split into partial fractions, invert. "
     r"Stability: a system is stable when all poles of its transfer function have negative real parts.")),
+sec("5. Poles tell the behaviour",
+  p(r"Each pole of \(F(s)\) produces one term of \(f(t)\), so the pole locations predict the response without inverting:"),
+  tbl(["Pole location", "Term in \\(f(t)\\)", "Behaviour"], ["real, negative: \\(s = -a\\)", "\\(e^{-at}\\)", "decays"], ["real, positive", "\\(e^{at}\\)", "grows (unstable)"],
+      ["complex, \\(s = -\\alpha \\pm j\\beta\\)", "\\(e^{-\\alpha t}\\cos\\beta t\\)", "damped oscillation"], ["imaginary, \\(s = \\pm j\\beta\\)", "\\(\\cos\\beta t\\)", "sustained oscillation"],
+      ["repeated pole", "\\(t^ke^{-at}\\)", "decays more slowly"]),
+  p(r"The pole closest to the imaginary axis decays slowest and dominates the response.")),
 tip("Key ideas", r"Derivatives become multiplication by \(s\) minus initial values.", r"s-shift ↔ multiply by \(e^{at}\); t-shift ↔ multiply by \(e^{-as}\).",
     r"Complex poles → damped sinusoids."),
 trap(r"Forgetting initial conditions in \(\mathcal L\{y''\}\).", r"Applying the final value theorem to an unstable or oscillating system.", r"Mixing up \(\mathcal L\{\sin\}\) and \(\mathcal L\{\cos\}\) numerators."),
@@ -121,6 +137,10 @@ ex("initial-value problem", r"Solve \(y'' + 3y' + 2y = 0\), \(y(0) = 1\), \(y'(0
    [r"s^2Y - s + 3(sY - 1) + 2Y &= 0", r"Y &= \frac{s + 3}{(s+1)(s+2)} = \frac{2}{s+1} - \frac{1}{s+2}", r"y(t) &= 2e^{-t} - e^{-2t}"], r"\(y = 2e^{-t} - e^{-2t}\)."),
 ex("s-shift", r"Find \(\mathcal L\{e^{-2t}\cos3t\}\).", [r"\mathcal L\{\cos3t\} &= \frac{s}{s^2 + 9} \;\Rightarrow\; \frac{s+2}{(s+2)^2 + 9}"], r"\(\dfrac{s+2}{(s+2)^2+9}\)."),
 ex("final value", r"Find \(f(\infty)\) for \(F(s) = \dfrac{10}{s(s + 5)}\).", [r"f(\infty) &= \lim_{s\to0}s\cdot\frac{10}{s(s+5)} = 2"], r"2."),
+ex("RL step response",
+   r"\(L\,\frac{di}{dt} + Ri = V\) with \(i(0) = 0\), \(V = 10\) V, \(R = 5\ \Omega\), \(L = 0.25\) H. Find \(i(t)\).",
+   [r"L\left[sI(s)\right] + RI(s) &= \frac Vs \;\Rightarrow\; I(s) = \frac{V/L}{s\,(s + R/L)} = \frac{40}{s\,(s + 20)}", r"I(s) &= \frac{2}{s} - \frac{2}{s + 20}", r"i(t) &= 2\left(1 - e^{-20t}\right)\ \mathrm A"],
+   r"\(i(t) = 2(1 - e^{-20t})\) A; time constant \(\tau = L/R = 0.05\) s, at which the current reaches 63.2% of 2 A."),
 )
 
 L[4] = lesson(
@@ -146,6 +166,14 @@ sec("4. The Fourier transform",
       ["Convolution", "\\(f*g\\)", "\\(F\\,G\\)"], ["Duality", "\\(F(t)\\)", "\\(2\\pi f(-\\omega)\\)"]),
   p(r"Key pairs: \(\delta(t)\leftrightarrow1\); a rectangular pulse of width \(\tau\) ↔ \(\tau\operatorname{sinc}(\omega\tau/2)\); \(e^{-at}u(t)\leftrightarrow\frac{1}{a + j\omega}\). "
     r"Shorter pulses have wider spectra — time width and bandwidth trade off.")),
+sec("5. Standard results and the time–bandwidth trade-off",
+  tbl(["Waveform (amplitude A, period T)", "Series"],
+      ["Square wave (odd)", "\\(\\dfrac{4A}{\\pi}\\left(\\sin\\omega_0t + \\tfrac13\\sin3\\omega_0t + \\tfrac15\\sin5\\omega_0t + \\dots\\right)\\)"],
+      ["Sawtooth \\(f = At/T\\) on \\((-T/2, T/2)\\)", "\\(\\dfrac{A}{\\pi}\\sum\\dfrac{(-1)^{n+1}}{n}\\sin n\\omega_0t\\)"],
+      ["Triangle (even)", "\\(\\dfrac{8A}{\\pi^2}\\left(\\cos\\omega_0t + \\tfrac19\\cos3\\omega_0t + \\tfrac1{25}\\cos5\\omega_0t + \\dots\\right)\\)"],
+      ["Half-wave rectified sine", "\\(\\dfrac A\\pi + \\dfrac A2\\sin\\omega_0t - \\dfrac{2A}{\\pi}\\sum_{n\\,even}\\dfrac{\\cos n\\omega_0t}{n^2 - 1}\\)"]),
+  p(r"Jumps in a waveform make its harmonics fall slowly (as \(1/n\)); kinks make them fall as \(1/n^2\). Near a jump the partial sums overshoot by about 9% no matter how many terms are used (the Gibbs phenomenon)."),
+  p(r"A pulse of duration \(\tau\) has most of its energy within a bandwidth of about \(1/\tau\). Shorter pulses need wider bandwidth — the reason fast digital links need wide channels.")),
 tip("Key ideas", r"Check symmetry before integrating — it kills half the coefficients.", r"\(a_0\) is the average value.", r"Shift in time ↔ phase factor in frequency."),
 trap(r"Using \(\frac2T\) for \(a_0\) (it is \(\frac1T\) in this form).", r"Integrating over the wrong period length.", r"Forgetting the \(\frac1{2\pi}\) in the inverse transform."),
 ex("square wave", r"A square wave is \(+1\) for \(0<t<\pi\) and \(-1\) for \(\pi<t<2\pi\). Find its series.",
@@ -176,6 +204,10 @@ sec("4. Transfer function, stability and the DTFT",
   eq(r"H(z) = \frac{Y(z)}{X(z)},\qquad X(e^{j\omega}) = \sum_n x[n]e^{-j\omega n} = X(z)\big|_{z = e^{j\omega}}"),
   p(r"A causal system is stable when all poles of \(H(z)\) lie <b>inside the unit circle</b>. The DTFT is the z-transform on the unit circle; it is periodic in \(\omega\) with period \(2\pi\). "
     r"The \(N\)-point DFT samples it: \(X[k] = \sum_{n=0}^{N-1}x[n]e^{-j2\pi kn/N}\).")),
+sec("5. Difference equations",
+  p(r"A difference equation links present and past samples, \(y[n] + a_1y[n-1] + \dots = b_0x[n] + \dots\). Transform it with the delay property \(y[n-k]\to z^{-k}Y(z)\) "
+    r"(adding initial-condition terms for a one-sided transform), solve for \(Y(z)\), and invert. The transfer function comes straight from the coefficients:"),
+  eq(r"H(z) = \frac{b_0 + b_1z^{-1} + \dots}{1 + a_1z^{-1} + \dots}")),
 tip("Key ideas", r"Do partial fractions on \(X(z)/z\).", r"Stable causal system: poles inside \(|z| = 1\).", r"DTFT = \(X(z)\) on the unit circle."),
 trap(r"Doing partial fractions on \(X(z)\) directly and losing the \(z\) factor.", r"Ignoring the ROC when two answers are possible.", r"Applying the final value theorem with poles on or outside the unit circle."),
 ex("inverse by partial fractions", r"Find \(x[n]\) for \(X(z) = \dfrac{z}{(z - 1)(z - 0.5)}\), \(|z| > 1\).",
@@ -183,6 +215,11 @@ ex("inverse by partial fractions", r"Find \(x[n]\) for \(X(z) = \dfrac{z}{(z - 1
    r"\(x[n] = 2\left[1 - (0.5)^n\right]u[n]\)."),
 ex("stability", r"Is \(H(z) = \dfrac{z}{z^2 - 1.5z + 0.5}\) stable?", [r"z^2 - 1.5z + 0.5 &= (z - 1)(z - 0.5) = 0 \;\Rightarrow\; z = 1,\ 0.5"],
    r"marginally stable at best — a pole sits on the unit circle, so it is not BIBO stable."),
+ex("difference equation",
+   r"Solve \(y[n] - 0.5y[n-1] = x[n]\) for a unit step input, with zero initial conditions.",
+   [r"Y(z)\left(1 - 0.5z^{-1}\right) &= \frac{z}{z-1} \;\Rightarrow\; Y(z) = \frac{z^2}{(z - 1)(z - 0.5)}",
+    r"\frac{Y}{z} &= \frac{2}{z-1} - \frac{1}{z - 0.5}", r"y[n] &= 2 - (0.5)^n,\quad n \ge 0"],
+   r"\(y[n] = 2 - (0.5)^n\), settling to 2."),
 )
 
 L[6] = lesson(
@@ -213,6 +250,10 @@ ex("Euler vs exact", r"Use Euler with \(h = 0.1\) for \(y' = x + y\), \(y(0) = 1
 ex("one RK4 step", r"One RK4 step, \(h = 0.1\), for \(y' = x + y\), \(y(0) = 1\).",
    [r"k_1 &= 1,\quad k_2 = 0.05 + 1.05 = 1.1,\quad k_3 = 0.05 + 1.055 = 1.105", r"k_4 &= 0.1 + 1.1105 = 1.2105", r"y_1 &= 1 + \tfrac{0.1}{6}(1 + 2.2 + 2.21 + 1.2105) = 1.11034"],
    r"1.11034 (exact 1.11034)."),
+ex("power-series method",
+   r"Find the series solution of \(y' = 2xy\), \(y(0) = 1\).",
+   [r"y = \sum a_nx^n &\;\Rightarrow\; \sum na_nx^{n-1} = \sum 2a_nx^{n+1}", r"(n+2)\,a_{n+2} &= 2a_n,\quad a_1 = 0", r"y &= 1 + x^2 + \frac{x^4}{2!} + \frac{x^6}{3!} + \dots = e^{x^2}"],
+   r"\(y = e^{x^2}\) — the series rebuilds the exact solution."),
 )
 
 L[7] = lesson(
@@ -236,6 +277,10 @@ sec("4. Heat and wave equations",
      r"\text{wave: } u_i^{j+1} = r^2\left(u_{i+1}^j + u_{i-1}^j\right) + 2(1 - r^2)u_i^j - u_i^{j-1},\qquad r = \frac{ck}{h}\le1"),
   p(r"These explicit schemes are only stable when the ratio condition holds; at \(r = \frac12\) the heat scheme simplifies to the average of the two neighbours. "
     r"Implicit schemes such as Crank–Nicolson are stable for any step but need a linear solve each time step.")),
+sec("5. Engineering note",
+  p(r"Laplace's equation describes steady temperature in a plate, electrostatic potential in a charge-free region and ideal fluid flow. The heat equation describes diffusion — "
+    r"of heat, of charge carriers in a semiconductor, of a signal along a lossy cable. The wave equation describes strings, sound and voltage on a lossless transmission line. "
+    r"The same grid methods solve all three.")),
 tip("Key ideas", r"Classify with \(B^2 - AC\).", r"Laplace node = average of four neighbours.", r"Heat: \(r\le\tfrac12\); wave: \(r\le1\)."),
 trap(r"Forgetting the factor 2 in \(2B\) when classifying.", r"Choosing time steps that break the stability limit.", r"Updating a node in an explicit scheme with values from the same new time level."),
 ex("Laplace on a grid", r"A square plate has one interior node; its neighbours are 100, 0, 50 and 50 °C. Find the node temperature.",
@@ -272,4 +317,8 @@ ex("Newton–Raphson", r"Find \(\sqrt2\) as the root of \(x^2 - 2 = 0\) from \(x
    [r"x_1 &= 1 - \frac{-1}{2} = 1.5", r"x_2 &= 1.5 - \frac{0.25}{3} = 1.41667", r"x_3 &= 1.41667 - \frac{0.00694}{2.83333} = 1.414216"], r"1.41421 after three steps."),
 ex("Simpson's rule", r"Estimate \(\int_0^1 e^{x}dx\) with Simpson's 1/3 and \(n = 2\).",
    [r"h &= 0.5:\quad y_0 = 1,\ y_1 = 1.64872,\ y_2 = 2.71828", r"\int &\approx \frac{0.5}{3}\left[1 + 4(1.64872) + 2.71828\right] = 1.71886"], r"1.71886 (exact 1.71828)."),
+ex("bisection",
+   r"Use bisection on \(f(x) = x^3 - x - 2\) over \([1, 2]\) for three steps.",
+   [r"f(1) &= -2,\ f(2) = 4 \;\Rightarrow\; c_1 = 1.5,\ f(1.5) = -0.125 \;\Rightarrow\; [1.5,\ 2]", r"c_2 &= 1.75,\ f(1.75) = 1.609 \;\Rightarrow\; [1.5,\ 1.75]", r"c_3 &= 1.625,\ f(1.625) = 0.666 \;\Rightarrow\; [1.5,\ 1.625]"],
+   r"the root lies in [1.5, 1.625] (true root 1.5214). Newton from \(x_0 = 1.5\) gets there in two steps: 1.5217, 1.5214."),
 )

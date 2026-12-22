@@ -1,5 +1,5 @@
-"""Write the full AEM lessons (aem_lessons.py) into reviewers/aem/data.json.
-Quizzes, finals, goals and saved progress are untouched. Figures already in a lesson are kept and placed at the <!--FIGS--> slot.
+"""Write the full AEM lessons (aem_lessons.py) into reviewers/aem/data.json, replacing the short originals
+(kept in the file as orig_lesson). Quizzes, finals, goals and saved progress are untouched.
   python3 tools/courses/patch_aem.py
 """
 import json, re, sys
@@ -13,7 +13,7 @@ for m in d["modules"]:
     new = L[m["m"]]
     old = m.get("orig_lesson") or m["lesson"]
     m["orig_lesson"] = old                         # keep the hand-written original for reference
-    figs = "".join(re.findall(r"<figure[\s\S]*?</figure>|<div class=\"fig\">[\s\S]*?</div>\s*</div>|<img [^>]*>", old))
+    figs = "".join(re.findall(r"<figure[\s\S]*?</figure>|<img [^>]*>", old))   # keep any figures from the original
     m["lesson"] = new.replace("<!--FIGS-->", figs, 1)
 path.write_text(json.dumps(d, ensure_ascii=False))
-print("AEM lessons:", [len(re.sub(r"<[^>]+>", " ", L[k]).split()) for k in sorted(L)], "words")
+print("AEM lessons:", [len(re.sub(r"<[^>]+>", " ", m["lesson"]).split()) for m in d["modules"]], "words (incl. math source)")

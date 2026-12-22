@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-22T15:36:53.792045</dc:date>
+    <dc:date>2026-12-22T15:42:48.911776</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -49,7 +49,7 @@ C 126.58314 115.262686 127.457768 129.733491 129.014396 140.401389
 C 130.571025 151.069287 132.682562 157.063291 134.883967 157.063291 
 L 134.883967 157.063291 
 z
-" clip-path="url(#pa6284995dd)" style="fill: none; stroke: #b8322a; stroke-width: 1.5; stroke-linejoin: miter"/>
+" clip-path="url(#p00173677b4)" style="fill: none; stroke: #b8322a; stroke-width: 1.5; stroke-linejoin: miter"/>
    </g>
    <g id="patch_4">
     <path d="M 130.272397 100.176 
@@ -57,7 +57,7 @@ L 139.495537 100.176
 L 139.495537 43.288709 
 L 130.272397 43.288709 
 z
-" clip-path="url(#pa6284995dd)" style="fill: #b8322a; opacity: 0.4; stroke: #b8322a; stroke-linejoin: miter"/>
+" clip-path="url(#p00173677b4)" style="fill: #b8322a; opacity: 0.4; stroke: #b8322a; stroke-linejoin: miter"/>
    </g>
    <g id="matplotlib.axis_1"/>
    <g id="matplotlib.axis_2"/>
@@ -89,7 +89,7 @@ L 169.783589 35.537649
 L 188.322565 31.776514 
 L 199.44595 29.616 
 L 199.44595 29.616 
-" clip-path="url(#pa6284995dd)" style="fill: none; stroke: #1d4f91; stroke-width: 2; stroke-linecap: square"/>
+" clip-path="url(#p00173677b4)" style="fill: none; stroke: #1d4f91; stroke-width: 2; stroke-linecap: square"/>
    </g>
    <g id="line2d_2">
     <path d="M 14.98314 100.176 
@@ -119,7 +119,7 @@ L 169.783589 164.814351
 L 188.322565 168.575486 
 L 199.44595 170.736 
 L 199.44595 170.736 
-" clip-path="url(#pa6284995dd)" style="fill: none; stroke-dasharray: 3.7,1.6; stroke-dashoffset: 0; stroke: #1d4f91"/>
+" clip-path="url(#p00173677b4)" style="fill: none; stroke-dasharray: 3.7,1.6; stroke-dashoffset: 0; stroke: #1d4f91"/>
    </g>
    <g id="patch_5">
     <path d="M 14.98314 177.792 
@@ -460,7 +460,7 @@ L 411.578182 141.266824
 L 411.578182 97.776296 
 L 406.044298 97.776296 
 z
-" clip-path="url(#pc44a36b0df)" style="fill: #2e7d32; opacity: 0.5; stroke: #2e7d32; stroke-linejoin: miter"/>
+" clip-path="url(#p9784b84bf7)" style="fill: #2e7d32; opacity: 0.5; stroke: #2e7d32; stroke-linejoin: miter"/>
    </g>
    <g id="patch_9">
     <path d="M 289.832727 141.266824 
@@ -468,7 +468,7 @@ L 295.366612 141.266824
 L 295.366612 97.776296 
 L 289.832727 97.776296 
 z
-" clip-path="url(#pc44a36b0df)" style="fill: #2e7d32; opacity: 0.25; stroke: #2e7d32; stroke-linejoin: miter"/>
+" clip-path="url(#p9784b84bf7)" style="fill: #2e7d32; opacity: 0.25; stroke: #2e7d32; stroke-linejoin: miter"/>
    </g>
    <g id="matplotlib.axis_3"/>
    <g id="matplotlib.axis_4"/>
@@ -501,7 +501,7 @@ L 434.59432 50.617499
 L 439.229064 40.3243 
 L 442.93686 31.691294 
 L 442.93686 31.691294 
-" clip-path="url(#pc44a36b0df)" style="fill: none; stroke: #1d4f91; stroke-width: 2; stroke-linecap: square"/>
+" clip-path="url(#p9784b84bf7)" style="fill: none; stroke: #1d4f91; stroke-width: 2; stroke-linecap: square"/>
    </g>
    <g id="line2d_4">
     <path d="M 350.705455 141.266824 
@@ -532,7 +532,7 @@ L 266.816589 50.617499
 L 262.181845 40.3243 
 L 258.47405 31.691294 
 L 258.47405 31.691294 
-" clip-path="url(#pc44a36b0df)" style="fill: none; stroke-dasharray: 3.7,1.6; stroke-dashoffset: 0; stroke: #1d4f91"/>
+" clip-path="url(#p9784b84bf7)" style="fill: none; stroke-dasharray: 3.7,1.6; stroke-dashoffset: 0; stroke: #1d4f91"/>
    </g>
    <g id="patch_10">
     <path d="M 350.705455 177.792 
@@ -631,10 +631,10 @@ z
   </g>
  </g>
  <defs>
-  <clipPath id="pa6284995dd">
+  <clipPath id="p00173677b4">
    <rect x="5.76" y="22.56" width="202.909091" height="155.232"/>
   </clipPath>
-  <clipPath id="pc44a36b0df">
+  <clipPath id="p9784b84bf7">
    <rect x="249.250909" y="22.56" width="202.909091" height="155.232"/>
   </clipPath>
  </defs>
