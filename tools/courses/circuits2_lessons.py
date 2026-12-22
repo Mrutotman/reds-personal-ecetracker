@@ -52,7 +52,7 @@ M[3] = dict(title="AC mesh and nodal analysis", short="AC mesh and nodal", ref="
 """ + F("ac_mesh", 360) + r"""
 <h3>1. Mesh</h3>
 \[\begin{aligned}(Z_1+Z_3)I_1-Z_3I_2&=V_1\\-Z_3I_1+(Z_2+Z_3)I_2&=-V_2\end{aligned}\]
-<p>Solve with Cramer's rule in complex arithmetic, or a calculator's complex equation mode. The current down \(Z_3\) is \(I_1-I_2\).</p>
+<p>Solve with Cramer's rule in complex arithmetic, or a calculator's complex equation mode. Cramer's rule is the same as in DC, with complex numbers: \(x=\dfrac{\Delta_x}{\Delta}\), where \(\Delta\) is the determinant of the impedance matrix and \(\Delta_x\) is that determinant with the unknown's column replaced by the source column. The current down \(Z_3\) is \(I_1-I_2\).</p>
 <h3>2. Nodal / Millman</h3>
 <p>Same as DC with admittances: \(V_A=\dfrac{\sum V_k/Z_k}{\sum 1/Z_k}\).</p>
 """ + box("tip", "Calculator workflow", r"""<p>Keep everything in rectangular form while adding; switch to polar only to multiply/divide or to report. Set the calculator to degrees. Store intermediate results in memory to avoid rounding.</p>""") + box("example", "Worked example", r"""

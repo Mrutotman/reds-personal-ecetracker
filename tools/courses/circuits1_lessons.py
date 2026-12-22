@@ -97,6 +97,10 @@ M[3] = dict(
 """ + box("tip", "Matrix by inspection", r"""<p>With all-clockwise meshes and only voltage sources: diagonal = sum of resistances in the mesh; off-diagonal = <b>minus</b> the shared resistance; right side = sum of source rises in the direction of the mesh current.</p>""") + r"""
 <h3>2. Current sources and the supermesh</h3>
 <p>A current source in an outer branch fixes that mesh current directly. A current source shared by two meshes: remove it (and anything in series), write one KVL around the combined <b>supermesh</b>, and add the constraint \(I_j-I_k=I_s\).</p>
+<h3>3. Solving 2×2 systems: Cramer's rule</h3>
+<p>Write the mesh equations as \(aI_1+bI_2=e\), \(cI_1+dI_2=f\). Each unknown is a ratio of determinants: the denominator is the coefficient determinant, and the numerator replaces that unknown's column with the right-hand side:</p>
+\[I_1=\frac{\begin{vmatrix}e&b\\f&d\end{vmatrix}}{ad-bc}=\frac{ed-bf}{ad-bc},\qquad I_2=\frac{\begin{vmatrix}a&e\\c&f\end{vmatrix}}{ad-bc}=\frac{af-ec}{ad-bc}\]
+<p>For 3×3 systems use the same rule with 3×3 determinants, or a calculator's equation mode. Because mesh matrices are symmetric (\(b=c\)), a mismatch between the off-diagonal entries means a sign error.</p>
 """ + box("example", "Worked example", r"""
 <p>\(V_1=10\,\mathrm V\), \(V_2=5\,\mathrm V\), \(R_1=2\,\Omega\), \(R_2=4\,\Omega\), \(R_3=6\,\Omega\).</p>
 <p>\(8I_1-6I_2=10\), \(-6I_1+10I_2=-5\). Determinant \(=80-36=44\).</p>
@@ -163,6 +167,9 @@ M[6] = dict(
 <li>\(I_N=I_{sc}=V_{Th}/R_{Th}\).</li></ul>
 <p>For the circuit above: \(V_{Th}=V_s\dfrac{R_2}{R_1+R_2}\) (no current flows in \(R_3\) when a–b is open), and \(R_{Th}=(R_1\parallel R_2)+R_3\).</p>
 <h3>2. Maximum power transfer</h3>
+<p>Once \(V_{Th}\) and \(R_{Th}\) are known, any load \(R_L\) is solved with one line — the Thevenin source, its resistance and the load form a single loop:</p>
+\[I_L=\frac{V_{Th}}{R_{Th}+R_L},\qquad V_L=V_{Th}\frac{R_L}{R_{Th}+R_L}\]
+<p>This is why Thevenin's theorem is used when the load changes: the rest of the circuit is reduced only once.</p>
 <p>A load receives maximum power when \(R_L=R_{Th}\):</p>
 \[P_{max}=\frac{V_{Th}^2}{4R_{Th}}\]
 <p>At that point efficiency is only 50% (the same power is lost in \(R_{Th}\)).</p>
