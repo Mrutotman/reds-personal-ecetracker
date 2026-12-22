@@ -32,7 +32,64 @@
 
   // ───────────────────────── drawing core (shared by scratch and lesson pen) ─────────────────────────
   const COLORS = ["#1d1d1f", "#1f4e94", "#c8371e", "#22794a", "#d18a00", "#7a3fb0"], SIZES = [1.6, 3, 6];
-  const T = { tool: "pen", color: 0, size: 1, penSeen: false, penOnly: false };
+  const T = { tool: "pen", color: 0, size: 1, penSeen: false, penOnly: false, shapes: (() => { try { return localStorage.getItem("ecet-shapes") !== "0"; } catch (e) { return true; } })() };
+
+  // ───────────────────────── hold-to-shape ─────────────────────────
+  // Draw a shape and keep the pen still for a moment: the stroke turns into a clean line, polyline, circle, ellipse, triangle, rectangle or polygon.
+  // Points are [x, y] in pixels; returns new points (pixels) or null if nothing fits well.
+  function recognize(P) {
+    if (P.length < 6) return null;
+    let L = 0; for (let i = 1; i < P.length; i++) L += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]);
+    const xs = P.map(p => p[0]), ys = P.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const bw = x1 - x0, bh = y1 - y0, big = Math.max(bw, bh);
+    if (big < 18) return null;
+    const A = P[0], B = P[P.length - 1], gap = Math.hypot(B[0] - A[0], B[1] - A[1]);
+    const segDist = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2)); return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); };
+    const rdp = (pts, eps) => { if (pts.length < 3) return pts; let m = 0, k = 0; for (let i = 1; i < pts.length - 1; i++) { const d = segDist(pts[i], pts[0], pts[pts.length - 1]); if (d > m) { m = d; k = i; } } return m > eps ? rdp(pts.slice(0, k + 1), eps).slice(0, -1).concat(rdp(pts.slice(k), eps)) : [pts[0], pts[pts.length - 1]]; };
+    const snapAng = (a, b) => {                                    // nearly flat / upright / 45° → exact
+      const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy), ang = Math.atan2(dy, dx), st = Math.PI / 4, r = Math.round(ang / st) * st;
+      return Math.abs(ang - r) < 0.09 ? [a[0] + Math.cos(r) * len, a[1] + Math.sin(r) * len] : b;
+    };
+    const dense = (vs, closed) => { const out = []; const n = closed ? vs.length : vs.length - 1;
+      for (let i = 0; i < n; i++) { const a = vs[i], b = vs[(i + 1) % vs.length], k = Math.max(2, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 3)); for (let j = 0; j < k; j++) out.push([a[0] + (b[0] - a[0]) * j / k, a[1] + (b[1] - a[1]) * j / k]); out.push([b[0], b[1]]); }
+      if (!closed) out.push(vs[vs.length - 1]); else out.push([vs[0][0], vs[0][1]]); return out; };
+    // straight line
+    if (gap > 0.9 * L || P.every(p => segDist(p, A, B) < Math.max(4, gap * 0.06))) { if (gap < 18) return null; return dense([A, snapAng(A, B)], false); }
+    const closed = gap < Math.max(22, 0.25 * big);
+    if (closed) {
+      // ellipse / circle: every point sits about the same normalised distance from the centre
+      const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, rx = bw / 2 || 1, ry = bh / 2 || 1;
+      const rs = P.map(p => Math.hypot((p[0] - cx) / rx, (p[1] - cy) / ry)), mu = rs.reduce((a, b) => a + b, 0) / rs.length;
+      const sd = Math.sqrt(rs.reduce((a, r) => a + (r - mu) ** 2, 0) / rs.length) / mu;
+      const loop = P.concat([P[0]]); let v = rdp(loop, big * 0.09); v = v.slice(0, -1);
+      while (v.length > 3 && Math.hypot(v[0][0] - v[v.length - 1][0], v[0][1] - v[v.length - 1][1]) < big * 0.12) v.pop();
+      if (sd < 0.09 || v.length > 6) {
+        if (sd > 0.16) return null;
+        const round = Math.abs(bw - bh) < 0.15 * big, RX = round ? (bw + bh) / 4 : rx, RY = round ? RX : ry, out = [];
+        for (let i = 0; i <= 96; i++) { const t = i / 96 * Math.PI * 2; out.push([cx + RX * Math.cos(t), cy + RY * Math.sin(t)]); }
+        return out;
+      }
+      if (v.length === 4) {                                         // box: straight-sided if it fills its bounding box
+        let ar = 0; for (let i = 0; i < 4; i++) { const a = v[i], b = v[(i + 1) % 4]; ar += a[0] * b[1] - b[0] * a[1]; }
+        if (Math.abs(ar) / 2 > 0.82 * bw * bh) return dense([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], true);
+        return dense(v, true);
+      }
+      if (v.length >= 3) {                                         // level out nearly flat / upright edges
+        const tol = big * 0.05;
+        for (let i = 0; i < v.length; i++) { const a = v[i], b = v[(i + 1) % v.length];
+          if (Math.abs(a[1] - b[1]) < tol) a[1] = b[1] = (a[1] + b[1]) / 2; else if (Math.abs(a[0] - b[0]) < tol) a[0] = b[0] = (a[0] + b[0]) / 2; }
+        return dense(v, true);
+      }
+      return null;
+    }
+    // open polyline (an L, a zig-zag, an arrow-free bracket): only if it really is a few straight pieces
+    const v = rdp(P, big * 0.07);
+    if (v.length <= 5 && P.every(p => { let m = 1e9; for (let i = 0; i < v.length - 1; i++) m = Math.min(m, segDist(p, v[i], v[i + 1])); return m < big * 0.07; })) {
+      for (let i = 1; i < v.length; i++) v[i] = snapAng(v[i - 1], v[i]);
+      return dense(v, false);
+    }
+    return null;
+  }
   // A surface: canvas + strokes in coordinates normalised to the canvas width (so drawings survive resizes).
   // The stroke in progress is drawn on a separate live layer, redrawn whole each frame, so it can be smoothed
   // (curves through the midpoints of the pointer samples) and highlighter overlaps stay even.
@@ -97,16 +154,32 @@
       if (T.tool === "eraser") { cur = { eraser: true, del: [] }; erase(pos(e)); return; }
       cur = { t: T.tool, c: COLORS[T.color], w: SIZES[T.size], p: [pos(e)] }; showLive();
     });
+    let holdT = 0, holdAt = null;
+    function snap() {
+      holdT = 0; if (!cur || cur.eraser || cur.snapped || !T.shapes) return;
+      const px = cur.p.map(q => [q[0] * W, q[1] * W]), out = recognize(px); if (!out) return;
+      const pr = cur.p.reduce((a, q) => a + (q[2] ?? .5), 0) / cur.p.length;
+      cur.p = out.map(q => [q[0] / W, q[1] / W, +pr.toFixed(2)]); cur.snapped = true; showLive();
+      live.classList.remove("al-snap"); void live.offsetWidth; live.classList.add("al-snap");
+      if (navigator.vibrate) try { navigator.vibrate(8); } catch (e) {}
+    }
+    const armHold = q => {                                                        // re-arm only on real movement, so a resting pen still counts as "holding"
+      if (!holdAt || Math.hypot(q[0] - holdAt[0], q[1] - holdAt[1]) * W > 4) { holdAt = q; clearTimeout(holdT); holdT = setTimeout(snap, 550); }
+    };
     target.addEventListener("pointermove", e => {
       if (!cur) return;
       const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
       if (cur.eraser) { evs.forEach(ev => erase(pos(ev))); return; }
+      if (cur.snapped) return;                                                    // shape is set; lift to keep it
       const min = 1.5 / W;                                                        // drop samples closer than 1.5 px (removes the pixel staircase)
       for (const ev of evs) { const q = pos(ev), l = cur.p[cur.p.length - 1]; if (Math.hypot(q[0] - l[0], q[1] - l[1]) >= min) cur.p.push(q); }
+      if (T.shapes && T.tool !== "eraser") armHold(pos(e));
       if (!raf) raf = requestAnimationFrame(showLive);
     });
     const end = () => {
+      clearTimeout(holdT); holdT = 0; holdAt = null;
       if (!cur) return;
+      delete cur.snapped;
       if (cur.eraser) { if (cur.del.length) { hist.push({ del: cur.del }); redo = []; onChange(); } }
       else { cur.p = cur.p.map(q => [+q[0].toFixed(5), +q[1].toFixed(5), +(q[2] ?? .5).toFixed(2)]); strokes.push(cur); paint(g, cur); hist.push({ add: cur }); redo = []; onChange(); }
       cur = null; lg.clearRect(0, 0, W, live.height);
@@ -124,6 +197,7 @@
       <span class="al-sep"></span><button class="al-tb" data-size="-1" title="Thinner ([)">−</button><span class="al-sz">M</span><button class="al-tb" data-size="1" title="Thicker (])">+</button>
       <span class="al-sep"></span><button class="al-tb" data-do="undo" title="Undo (Ctrl+Z)">↶</button><button class="al-tb" data-do="redo" title="Redo (Ctrl+Y)">↷</button>
       ${extra}<button class="al-tb" data-do="clear" title="Clear (Shift+Delete)">Clear</button>
+      <label class="al-po" title="Draw a line, box, circle or triangle and keep the pen still for a moment to make it neat"><input type="checkbox" data-do="shapes"> Hold to shape</label>
       <label class="al-po"><input type="checkbox" data-do="penonly"> Pen only</label></div>`;
   }
   function syncBars() {
@@ -132,6 +206,7 @@
       $$("[data-color]", b).forEach(x => x.classList.toggle("on", +x.dataset.color === T.color));
       const sz = $(".al-sz", b); if (sz) sz.textContent = "SML"[T.size];
       const po = $("[data-do=penonly]", b); if (po) po.checked = T.penOnly || T.penSeen;
+      const sh = $("[data-do=shapes]", b); if (sh) sh.checked = T.shapes;
     });
   }
   let confirmAt = 0;
@@ -143,6 +218,7 @@
     else if (b.dataset.do === "undo") surface().undo();
     else if (b.dataset.do === "redo") surface().redo();
     else if (b.dataset.do === "clear") clearConfirm(b, surface);
+    else if (b.dataset.do === "shapes") { T.shapes = b.checked; try { localStorage.setItem("ecet-shapes", b.checked ? "1" : "0"); } catch (e) {} }
     else if (b.dataset.do === "penonly") { T.penOnly = b.checked; if (!b.checked) T.penSeen = false; }
     else if (extraFn) extraFn(b);
     syncBars();
@@ -177,19 +253,22 @@
         <button class="al-tb" data-do="pgadd" title="New page (N)">+ Page</button><button class="al-tb" data-do="pgdel" title="Delete this page">Delete page</button></span></div>
       ${toolbarHtml(`<button class="al-tb" data-do="bg" title="Background (G)">Plain</button>`)}<button class="al-tb al-close" data-do="close" title="Close (S or Esc)">✕</button></div>
       <div class="al-sheet" data-bg="plain"><canvas></canvas></div>
-      <div class="al-shint"><kbd>S</kbd> open/close · <kbd>N</kbd> new page · <kbd>PgUp</kbd>/<kbd>PgDn</kbd> pages · <kbd>P</kbd> <kbd>H</kbd> <kbd>E</kbd> tools · <kbd>1</kbd>–<kbd>6</kbd> colours · <kbd>[</kbd> <kbd>]</kbd> size · <kbd>Ctrl</kbd>+<kbd>Z</kbd>/<kbd>Y</kbd> · <kbd>G</kbd> background · <kbd>Shift</kbd>+<kbd>Del</kbd> clear · <span class="al-penst">mouse and touch draw until a pen is used</span></div>`;
+      <div class="al-shint"><kbd>S</kbd> open/close · <kbd>N</kbd> new page · <kbd>PgUp</kbd>/<kbd>PgDn</kbd> pages · <kbd>P</kbd> <kbd>H</kbd> <kbd>E</kbd> tools · <kbd>1</kbd>–<kbd>6</kbd> colours · <kbd>[</kbd> <kbd>]</kbd> size · <kbd>Ctrl</kbd>+<kbd>Z</kbd>/<kbd>Y</kbd> · <kbd>G</kbd> background · <kbd>Shift</kbd>+<kbd>Del</kbd> clear · hold still at the end of a stroke to snap it to a shape · <span class="al-penst">mouse and touch draw until a pen is used</span></div>`;
     document.body.appendChild(panel);
     sheet = $(".al-sheet", panel);
     // drag the left edge to resize (saved per device); arrow keys on the handle; double-click resets
     const grip = document.createElement("div"); grip.className = "al-grip"; grip.tabIndex = 0; grip.setAttribute("role", "separator");
     grip.setAttribute("aria-label", "Resize scratch paper"); grip.title = "Drag to resize · double-click to reset"; panel.prepend(grip);
-    const setW = w => { const v = Math.round(Math.max(320, Math.min(innerWidth * 0.9, w))); document.documentElement.style.setProperty("--al-scr-w", v + "px"); try { localStorage.setItem("ecet-scratch-w", v); } catch (e) {} pushCheck(); };
+    // Width limits: 320–900 px, always leaving at least 520 px of page beside it so the question stays readable; small screens use the full width.
+    const maxW = () => innerWidth < 760 ? innerWidth : Math.max(320, Math.min(900, innerWidth - sideW() - 520, innerWidth * 0.6));
+    const setW = w => { const v = Math.round(Math.max(Math.min(320, innerWidth), Math.min(maxW(), w))); document.documentElement.style.setProperty("--al-scr-w", v + "px"); try { localStorage.setItem("ecet-scratch-w", v); } catch (e) {} pushCheck(); };
     let w0 = 0; try { w0 = +localStorage.getItem("ecet-scratch-w") || 0; } catch (e) {} if (w0) setW(w0);
     grip.addEventListener("pointerdown", e => {
       e.preventDefault(); grip.setPointerCapture(e.pointerId); panel.classList.add("al-resizing");
       const move = ev => setW(innerWidth - ev.clientX), up = () => { grip.removeEventListener("pointermove", move); panel.classList.remove("al-resizing"); scr.fit(); };
       grip.addEventListener("pointermove", move); grip.addEventListener("pointerup", up, { once: true }); grip.addEventListener("pointercancel", up, { once: true });
     });
+    addEventListener("resize", () => { const cur = +localStorage.getItem("ecet-scratch-w") || 0; if (cur) setW(cur); });
     grip.addEventListener("dblclick", () => { document.documentElement.style.removeProperty("--al-scr-w"); try { localStorage.removeItem("ecet-scratch-w"); } catch (e) {} pushCheck(); scr.fit(); });
     grip.addEventListener("keydown", e => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); e.stopPropagation(); setW(panel.getBoundingClientRect().width + (e.key === "ArrowLeft" ? 40 : -40)); scr.fit(); } });
     scr = Surface($("canvas", sheet), () => { saveScratch(); markDot(); });
@@ -207,7 +286,9 @@
     setBg(bg); syncBars();
   }
   // push the page aside only while the panel takes at most half a wide screen; wider, it floats over the page
-  function pushCheck() { if (!panel) return; const w = panel.getBoundingClientRect().width; document.body.classList.toggle("al-scr-push", panel.classList.contains("open") && innerWidth >= 1100 && w <= innerWidth * 0.5); }
+  // width of a fixed left sidebar (reviewer nav / hub side), so "room for the page" means room for the actual questions
+  function sideW() { const n = document.querySelector(".side, nav"); if (!n) return 0; const r = n.getBoundingClientRect(); return r.left < 5 && r.height > innerHeight * 0.6 && r.width < innerWidth * 0.4 ? r.width : 0; }
+  function pushCheck() { if (!panel) return; const w = panel.getBoundingClientRect().width; document.body.classList.toggle("al-scr-push", panel.classList.contains("open") && innerWidth >= 1000 && innerWidth - sideW() - w >= 480); }
   addEventListener("resize", pushCheck);
   function setBg(b) { sheet.dataset.bg = b; const btn = $("[data-do=bg]", panel); if (btn) btn.textContent = b[0].toUpperCase() + b.slice(1); try { localStorage.setItem("ecet-scratch-bg", b); } catch (e) {} }
   const qKeyOf = q => q.id || q.dataset.key || q.dataset.k || q.dataset.id || "";

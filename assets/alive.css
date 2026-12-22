@@ -164,3 +164,5 @@ body.al-scr-open .sd-btn-top,body.al-scr-open .sd-pop{display:none}
 .rv-bar{padding-right:150px}
 @media print{.sd-btn-top,.sd-pop{display:none!important}}
 nav .brand,.side .brand{overflow-wrap:anywhere;min-width:0}nav .brand>*,.side .brand>*{min-width:0}
+@media(min-width:761px){.al-scratch{width:min(var(--al-scr-w,580px),60vw,900px);min-width:320px}}
+@keyframes al-snap{0%{filter:drop-shadow(0 0 0 var(--al-acc))}40%{filter:drop-shadow(0 0 6px var(--al-acc))}100%{filter:none}}canvas.al-live.al-snap{animation:al-snap .45s ease-out}
