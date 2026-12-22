@@ -525,6 +525,8 @@ def t_vol_plane(r):
 
 
 if __name__ == "__main__":
+    from calc2_lessons import L as LESSONS
+    for n, h in LESSONS.items(): M[n]["lesson"] = h
     from common import add_figs
     add_figs("calc2", M, T)
     assemble("calc2", "MATH 103", "Calculus 2", "Stewart, Calculus; Love & Rainville", M, C, T, seed=103, prefix="CA2",
