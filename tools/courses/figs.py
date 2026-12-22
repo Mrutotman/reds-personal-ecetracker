@@ -101,16 +101,16 @@ def build_calc1():
 
     fig, ax = axes(3.4, 3.4); t = np.linspace(0, 2 * np.pi, 300)
     ax.plot(5 * np.cos(t), 5 * np.sin(t), color=BLUE, lw=2); xx = np.linspace(0, 7, 10); ax.plot(xx, 4 - 0.75 * (xx - 3), color=RED, lw=1.6)
-    ax.plot(3, 4, "o", color=RED); ax.text(3.3, 4.4, "(3, 4)", color=RED); ax.text(-4.5, 5.3, r"$x^2+y^2=25$", color=BLUE)
-    ax.text(1.0, -2.2, r"$y'=-\frac{x}{y}=-\frac{3}{4}$", color=RED, fontsize=11); origin_axes(ax); ax.set_aspect("equal"); ax.set_xlim(-6, 7.5); ax.set_ylim(-6, 7); ax.set_xticks([]); ax.set_yticks([])
+    ax.plot(3, 4, "o", color=RED); ax.text(3.3, 4.4, "(3, 4)", color=RED); ax.text(-0.5, 5.6, r"$x^2+y^2=25$", color=BLUE, ha="right")
+    ax.text(-0.25, -2.0, r"$y'=-\frac{x}{y}=-\frac{3}{4}$", color=RED, fontsize=10, ha="right"); origin_axes(ax); ax.set_aspect("equal"); ax.set_xlim(-6, 7.5); ax.set_ylim(-6, 7); ax.set_xticks([]); ax.set_yticks([])
     save(fig, s, "implicit_circle")
 
     fig, ax = axes(); x = np.linspace(-2.2, 3.3, 300); f = x ** 3 - 1.5 * x ** 2 - 2.25 * x + 2
     ax.plot(x, f, color=BLUE, lw=2); origin_axes(ax)
     for xc, lab, c in [(-0.5, "local max\n$f'=0,\\ f''<0$", GREEN), (1.5, "local min\n$f'=0,\\ f''>0$", RED)]:
-        yc = xc ** 3 - 1.5 * xc ** 2 - 2.25 * xc + 2; ax.plot(xc, yc, "o", color=c); ax.text(xc, yc + (0.9 if c == GREEN else -1.6), lab, ha="center", fontsize=9, color=c)
+        yc = xc ** 3 - 1.5 * xc ** 2 - 2.25 * xc + 2; ax.plot(xc, yc, "o", color=c); ax.text(xc if c == RED else xc - 0.6, yc + (0.6 if c == GREEN else -1.6), lab, ha="center" if c == RED else "right", fontsize=9, color=c)
     ax.plot(0.5, 0.5 ** 3 - 1.5 * 0.25 - 2.25 * 0.5 + 2, "s", color=ORANGE, ms=5); ax.text(0.7, 0.9, "inflection\n$f''=0$", fontsize=9, color=ORANGE)
-    ax.set_ylim(-4, 5); ax.set_xticks([]); ax.set_yticks([])
+    ax.set_xlim(-3.4, 3.5); ax.set_ylim(-4, 5); ax.set_xticks([]); ax.set_yticks([])
     save(fig, s, "extrema")
 
     fig, ax = blank(3.4, 3.0)
@@ -143,8 +143,8 @@ def build_calc1():
     save(fig, s, "fence")
 
     fig, ax = axes(); t = np.linspace(0, 4 * np.pi, 400); ax.plot(t - np.sin(t), 1 - np.cos(t), color=BLUE, lw=2)
-    ax.add_patch(P.Circle((np.pi, 1), 1, fill=False, ls="--", color=GREY)); ax.text(np.pi, 2.25, r"$x=a(t-\sin t),\ y=a(1-\cos t)$", ha="center", fontsize=10)
-    ax.set_aspect("equal"); origin_axes(ax); ax.set_ylim(0, 2.7); ax.set_xticks([]); ax.set_yticks([])
+    ax.add_patch(P.Circle((np.pi, 1), 1, fill=False, ls="--", color=GREY)); ax.set_title(r"$x=a(t-\sin t),\ y=a(1-\cos t)$", fontsize=10)
+    ax.set_aspect("equal"); origin_axes(ax); ax.set_ylim(0, 2.3); ax.set_xticks([]); ax.set_yticks([])
     save(fig, s, "cycloid")
 
     fig, ax = axes(3.6, 3.2); X, Y = np.meshgrid(np.linspace(-3, 3, 200), np.linspace(-3, 3, 200)); Z = X ** 2 + 2 * Y ** 2
@@ -214,7 +214,7 @@ def build_calc2():
     save(fig, s, "double")
 
     fig, ax = axes(); x = np.linspace(0, 2 * np.pi, 400); ax.plot(x, np.sin(x) ** 2, color=BLUE, lw=2, label=r"$\sin^2x$"); ax.plot(x, np.cos(x) ** 2, color=RED, lw=2, label=r"$\cos^2x$")
-    ax.axhline(0.5, color=GREY, ls=":"); ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, 1.22), ncol=2, fontsize=9); ax.text(0.2, 0.57, r"average $=\frac{1}{2}$", fontsize=9, color="#555"); ax.set_xticks([0, np.pi, 2 * np.pi]); ax.set_xticklabels(["0", r"$\pi$", r"$2\pi$"])
+    ax.axhline(0.5, color=GREY, ls=":"); ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, 1.22), ncol=2, fontsize=9); ax.text(6.75, 0.5, r"average $=\frac{1}{2}$", fontsize=9, color="#555", va="center"); ax.set_xticks([0, np.pi, 2 * np.pi]); ax.set_xticklabels(["0", r"$\pi$", r"$2\pi$"])
     save(fig, s, "sin2")
 
     lesson = {1: [("riemann", "The definite integral as a limit of Riemann sums.")], 3: [("area_between", "Area between y = kx and y = x².")],
@@ -307,7 +307,7 @@ def incline(ax, th=30, L=4, block=True, fric=True):
         R = np.array([[math.cos(t), -math.sin(t)], [math.sin(t), math.cos(t)]])
         pts = [R @ np.array(p) + np.array([cx, cy]) for p in [(-w / 2, 0), (w / 2, 0), (w / 2, h), (-w / 2, h)]]
         ax.add_patch(P.Polygon(pts, fc="#cfe0f5", ec=BLUE)); c = R @ np.array([0, h / 2]) + np.array([cx, cy])
-        arrow(ax, *c, c[0], c[1] - 1.3, c=RED, txt="$mg$", tx=0.25, ty=0.15)
+        arrow(ax, *c, c[0], c[1] - 1.3, c=RED, txt="$mg$", tx=0.36, ty=0.2)
         n = R @ np.array([0, 1.2]); arrow(ax, *c, c[0] + n[0], c[1] + n[1], c=GREEN, txt="$N$", tx=-0.2, ty=0.1)
         if fric: f = R @ np.array([0.9, 0]); arrow(ax, *c, c[0] + f[0], c[1] + f[1], c=ORANGE, txt="$f$", tx=0.15, ty=0.2)
 
@@ -327,7 +327,7 @@ def build_phys1():
     fig, ax = blank(3.6, 2.6); th = 20; t = math.radians(th)
     ax.add_patch(P.Polygon([[-2, 0], [2, 0], [2, 4 * math.tan(t)]], fc="#efefef", ec=INK)); angle_arc(ax, -2, 0, 0.9, 0, th, r"$\theta$")
     cx = 0.6; cy = (cx + 2) * math.tan(t) + 0.22; ax.add_patch(P.Circle((cx, cy), 0.22, color=BLUE))
-    arrow(ax, cx, cy, cx, cy - 1.1, c=RED, txt="$mg$", tx=0.35)
+    arrow(ax, cx, cy, cx, cy - 1.1, c=RED, txt="$mg$", tx=0.38, ty=0.22)
     arrow(ax, cx, cy, cx - 1.2 * math.sin(t), cy + 1.2 * math.cos(t), c=GREEN, txt="$N$", tx=-0.25, ty=0.15)
     arrow(ax, cx - 0.3, cy + 0.15, cx - 1.6, cy + 0.15, c=ORANGE, txt="to center", tx=-0.1, ty=0.25, fs=9)
     ax.text(1.0, 2.1, r"$\tan\theta=\frac{v^2}{rg}$", fontsize=12); ax.set_xlim(-2.5, 2.6); ax.set_ylim(-0.7, 2.6)
@@ -490,7 +490,7 @@ def build_phys2():
     ax.plot([2, 2], [-1.15, 1.15], color=ORANGE, lw=4); arrow(ax, 2.1, 0, 3.0, 0, c=RED, txt="$v$", ty=0.25)
     for x in np.linspace(0.4, 3.4, 6):
         for y in (-0.5, 0.5): ax.text(x, y, "·", color=GREY, ha="center", va="center", fontsize=16)
-    dim(ax, 2.25, -1, 2.25, 1, "$L$", (0.25, 0)); ax.text(0.3, -1.6, r"$\varepsilon=BLv,\ I=\frac{BLv}{R}$", fontsize=11); ax.set_xlim(-0.6, 3.6); ax.set_ylim(-1.8, 1.4)
+    dim(ax, 1.65, -1, 1.65, 1, "$L$", (-0.22, 0)); ax.text(0.3, -1.6, r"$\varepsilon=BLv,\ I=\frac{BLv}{R}$", fontsize=11); ax.set_xlim(-0.6, 3.6); ax.set_ylim(-1.8, 1.4)
     save(fig, s, "rails")
 
     fig, ax = axes(4.0, 2.6); x = np.linspace(-3, 3, 1000); I = np.cos(np.pi * x * 2) ** 2 * np.sinc(x * 0.6) ** 2
@@ -544,8 +544,8 @@ def build_chem():
     fig, ax = axes(4.4, 2.6); Z = np.arange(1, 37)
     IE = [13.6, 24.6, 5.4, 9.3, 8.3, 11.3, 14.5, 13.6, 17.4, 21.6, 5.1, 7.6, 6.0, 8.2, 10.5, 10.4, 13.0, 15.8, 4.3, 6.1, 6.6, 6.8, 6.7, 6.8, 7.4, 7.9, 7.9, 7.6, 7.7, 9.4, 6.0, 7.9, 9.8, 9.8, 11.8, 14.0]
     ax.plot(Z, IE, "-o", color=BLUE, ms=3, lw=1.4)
-    for z, n in [(2, "He"), (10, "Ne"), (18, "Ar"), (36, "Kr"), (3, "Li"), (11, "Na"), (19, "K")]: ax.text(z, IE[z - 1] + 0.8, n, ha="center", fontsize=8)
-    ax.set_xlabel("atomic number $Z$"); ax.set_ylabel("1st ionization energy (eV)")
+    for z, n in [(2, "He"), (10, "Ne"), (18, "Ar"), (36, "Kr"), (3, "Li"), (11, "Na"), (19, "K")]: ax.text(z, IE[z - 1] + 0.8, n, ha="center", fontsize=8, va="bottom") if IE[z - 1] > 12 else ax.text(z, IE[z - 1] - 0.7, n, ha="center", fontsize=8, va="top")
+    ax.set_ylim(2, 27); ax.set_xlabel("atomic number $Z$"); ax.set_ylabel("1st ionization energy (eV)")
     save(fig, s, "ionization")
 
     fig, axs = plt.subplots(1, 4, figsize=(8.2, 2.2))
@@ -562,9 +562,9 @@ def build_chem():
     ax.add_patch(P.Rectangle((0, 0), 1.2, 1.4, fc="#cfe0f5", ec=INK)); ax.add_patch(P.Rectangle((2.6, 0), 1.2, 1.4, fc="#f6d2cf", ec=INK))
     ax.add_patch(P.Rectangle((0.4, 0.4), 0.25, 1.6, color="#888")); ax.add_patch(P.Rectangle((3.15, 0.4), 0.25, 1.6, color="#b87333"))
     ax.plot([0.52, 0.52, 3.27, 3.27], [2.0, 2.5, 2.5, 2.0], color=INK); ax.add_patch(P.Circle((1.9, 2.5), 0.22, fc="white", ec=INK)); ax.text(1.9, 2.5, "V", ha="center", va="center")
-    ax.plot([0.9, 0.9, 2.9, 2.9], [0.9, 1.7, 1.7, 0.9], color=ORANGE, lw=6, alpha=0.6); ax.text(1.9, 1.85, "salt bridge", ha="center", fontsize=8)
-    ax.text(0.6, -0.45, "Zn anode (−)\noxidation", ha="center", fontsize=8); ax.text(3.2, -0.45, "Cu cathode (+)\nreduction", ha="center", fontsize=8)
-    arrow(ax, 1.0, 2.7, 2.8, 2.7, c=BLUE, txt="e⁻", ty=0.18, fs=10); ax.set_xlim(-0.3, 4.1); ax.set_ylim(-1.1, 3.0)
+    ax.plot([0.9, 0.9, 2.9, 2.9], [0.9, 1.7, 1.7, 0.9], color=ORANGE, lw=6, alpha=0.6); ax.text(1.9, 1.95, "salt bridge", ha="center", fontsize=8)
+    ax.text(0.6, -0.15, "Zn anode (−)\noxidation", ha="center", va="top", fontsize=8); ax.text(3.2, -0.15, "Cu cathode (+)\nreduction", ha="center", va="top", fontsize=8)
+    arrow(ax, 0.7, 2.68, 1.5, 2.68, c=BLUE, txt="e⁻", tx=-0.4, ty=0.2, fs=10); arrow(ax, 2.3, 2.68, 3.1, 2.68, c=BLUE, txt="e⁻", tx=-0.4, ty=0.2, fs=10); ax.set_xlim(-0.3, 4.1); ax.set_ylim(-1.1, 3.1)
     save(fig, s, "galvanic")
 
     fig, ax = axes(4.0, 2.6); t = np.linspace(0, 5, 200); ax.plot(t, 100 * 0.5 ** t, color=RED, lw=2)
@@ -578,8 +578,8 @@ def build_chem():
     save(fig, s, "binding")
 
     fig, ax = axes(4.0, 2.6); x = np.linspace(0, 10, 300)
-    ax.plot([0, 2, 3, 6, 7, 10], [3, 3, 7, 7, 1.5, 1.5], color=BLUE, lw=2); ax.text(0.2, 3.3, "reactants", fontsize=9); ax.text(7.2, 1.8, "products", fontsize=9)
-    dim(ax, 9.3, 1.5, 9.3, 3, r"$\Delta H<0$", (-0.9, 0.4)); dim(ax, 2.5, 3, 2.5, 7, "$E_a$", (-0.45, 0)); ax.set_xlabel("reaction progress"); ax.set_ylabel("enthalpy"); ax.set_xticks([]); ax.set_yticks([])
+    sm = lambda u: np.clip(u, 0, 1) ** 2 * (3 - 2 * np.clip(u, 0, 1)); ax.plot(x, 3 + 4 * sm((x - 2.2) / 2.3) - 5.5 * sm((x - 4.5) / 2.6), color=BLUE, lw=2); ax.plot([2, 9.4], [3, 3], ls=":", color=GREY); ax.plot([2, 4.5], [7, 7], ls=":", color=GREY); ax.text(0.2, 3.3, "reactants", fontsize=9); ax.text(7.2, 0.95, "products", fontsize=9)
+    dim(ax, 9.0, 1.5, 9.0, 3, r"$\Delta H<0$", (0, 1.2)); dim(ax, 2.3, 3, 2.3, 7, "$E_a$", (-0.5, 0)); ax.set_ylim(0.6, 7.6); ax.set_xlabel("reaction progress"); ax.set_ylabel("enthalpy"); ax.set_xticks([]); ax.set_yticks([])
     ax.set_title("exothermic reaction", fontsize=10)
     save(fig, s, "energy_diagram")
 
@@ -711,7 +711,7 @@ def build_matsci():
     fig, ax = axes(4.2, 2.8); r = np.linspace(0.2, 0.8, 300); A_, B, n = 1.436, 5.86e-6, 9
     ax.plot(r, -A_ / r, color=BLUE, ls="--", lw=1.2, label="attractive $-A/r$"); ax.plot(r, B / r ** n, color=RED, ls="--", lw=1.2, label="repulsive $B/r^n$")
     ax.plot(r, -A_ / r + B / r ** n, color=INK, lw=2, label="net $E_N$"); r0 = (n * B / A_) ** (1 / (n - 1)); E0 = -A_ / r0 + B / r0 ** n
-    ax.plot([r0, r0], [-8, E0], ls=":", color=GREY); ax.plot(r0, E0, "o", color=INK); ax.text(r0 + 0.01, E0 - 0.8, "$r_0$, $E_0$", fontsize=10)
+    ax.plot([r0, r0], [-8, E0], ls=":", color=GREY); ax.plot(r0, E0, "o", color=INK); ax.text(r0 + 0.015, E0 - 1.1, "$(r_0,\\ E_0)$", fontsize=10)
     ax.axhline(0, color="#999", lw=0.8); ax.set_ylim(-8, 6); ax.set_xlabel("separation $r$ (nm)"); ax.set_ylabel("energy (eV)"); ax.legend(fontsize=8, frameon=False, loc="upper right")
     save(fig, s, "bond_energy")
     # unit cells
@@ -728,7 +728,7 @@ def build_matsci():
         ax = fig.add_subplot(1, 3, i + 1, projection="3d"); ax.add_collection3d(Line3DCollection(edges, colors=GREY, linewidths=1))
         ax.add_collection3d(Poly3DCollection([poly], facecolors="#9ec3ec", edgecolors=BLUE, alpha=0.75))
         for (x, y, z), lab in [((1.25, 0, 0), "x"), ((0, 1.25, 0), "y"), ((0, 0, 1.25), "z")]: ax.text(x, y, z, lab, fontsize=10)
-        ax.set_title(t, fontsize=11); ax.set_axis_off(); ax.view_init(20, 30); ax.set_box_aspect((1, 1, 1))
+        ax.set_title(" ", y=1.12); ax.text2D(0.5, -0.06, t, transform=ax.transAxes, fontsize=11, ha="center"); ax.set_axis_off(); ax.view_init(20, 30); ax.set_box_aspect((1, 1, 1))
     save(fig, s, "miller")
     # Bragg
     fig, ax = blank(4.0, 2.4)

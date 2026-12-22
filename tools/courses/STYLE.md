@@ -51,3 +51,10 @@ Every course reviewer in this tracker follows these rules. New courses must meet
 3. `node tools/courses/make_reviewer.js <slug>` → `reviewers/<slug>/index.html`
 4. Add `content` and `reviewer` to the course in the preset; open every module in a browser (no errors, figures load).
 5. Bump the version (`sw.js` VERSION and every `?v=`), `node tools/validate.js` → "All good.", commit, push.
+
+## 6. Figures
+
+- New diagrams use `tools/courses/ckt.py` (circuits, blocks, small plots): Inter labels, blue/red/orange accents, no text on wires, nothing cut off. No handwriting or typewriter lettering, and no caption squeezed inside the drawing.
+- Every figure sits in `<div class="fig">`; `assets/alive.css` draws the frame. Don't add a border in the drawing itself.
+- A wire that feeds several parts gets a dot at each joint. Lines never run through a gate or a box.
+- After editing: edct_figs.py, comm1_figs.py, comm2_figs.py, tidy_svg.py then de1_gates.py; swap_figs.py for the figs.py courses. Look at a contact sheet before shipping.
