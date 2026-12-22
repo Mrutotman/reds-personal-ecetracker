@@ -63,7 +63,8 @@ class Bank:
         assert len(set(ch)) == len(ch), f"duplicate choices in: {q[:60]}"
         if shuffle:
             ch, cor = self._shuffle(list(ch), cor)
-        return {"id": self._id(base), "n": n, "type": "mcq", "tag": tag, "q": q, "ch": ch, "cor": cor, "sol": sol}
+        from soltidy import tidy                     # statement first, working equations on their own lines
+        return {"id": self._id(base), "n": n, "type": "mcq", "tag": tag, "q": q, "ch": ch, "cor": cor, "sol": tidy(sol)}
 
     def mcq_num(self, base, n, q, right, wrong, unit, sol, tag="solve", digits=4):
         """Computed MCQ. right = value, wrong = list of distractor values (mistake answers).

@@ -423,45 +423,47 @@ def tnet(r):
     za, zb, zc = r.choice([1, 2, 3, 4, 5]), r.choice([2, 4, 6, 8]), r.choice([3, 5, 6, 10, 12])
     z11, z22, z12 = za + zc, zb + zc, zc; dz = z11 * z22 - z12 * z12
     g = f"A T network has series arms \\(Z_a={za}\\,\\Omega\\) (port 1), \\(Z_b={zb}\\,\\Omega\\) (port 2) and shunt \\(Z_c={zc}\\,\\Omega\\)." + FIG("tnet", 240)
-    s = f"\\(z_{{11}}={z11}\\), \\(z_{{22}}={z22}\\), \\(z_{{12}}=z_{{21}}={z12}\\), \\(\\Delta_z={dz}\\)."
+    s = ("For a T network the z parameters read straight off the arms:"
+         f"\\[z_{{11}}=Z_a+Z_c={z11}\\,\\Omega,\\qquad z_{{22}}=Z_b+Z_c={z22}\\,\\Omega,\\qquad z_{{12}}=z_{{21}}=Z_c={z12}\\,\\Omega\\]"
+         f"\\[\\Delta_z=z_{{11}}z_{{22}}-z_{{12}}z_{{21}}={z11}({z22})-{z12}({z12})={dz}\\]")
     return za, zb, zc, z11, z22, z12, dz, g, s
 
 @tpl(10)
 def t_z11(r):
     za, zb, zc, z11, z22, z12, dz, g, s = tnet(r)
-    return ("num", g + " \\(z_{11}\\) is", z11, [za, za + zb + zc, zc], "\\Omega", s + f" <span class='ans'>{Ohm(z11)}</span>")
+    return ("num", g + " \\(z_{11}\\) is", z11, [za, za + zb + zc, zc], "\\Omega", f"With port 2 open, \\(Z_a\\) and \\(Z_c\\) are in series at port 1:\\[z_{{11}}=Z_a+Z_c={za}+{zc}={z11}\\,\\Omega\\]Taking \\(Z_a\\) alone forgets the shunt arm.")
 
 @tpl(10)
 def t_y11(r):
     za, zb, zc, z11, z22, z12, dz, g, s = tnet(r); y = z22 / dz
-    return ("num", g + " \\(y_{11}\\) is", y, [1 / z11, z11 / dz, 1 / za], "S", s + f" \\(y_{{11}}=z_{{22}}/\\Delta_z=\\)<span class='ans'>{eng(y, 'S')}</span>.")
+    return ("num", g + " \\(y_{11}\\) is", y, [1 / z11, z11 / dz, 1 / za], "S", s + f"Convert with the determinant:\\[y_{{11}}=\\frac{{z_{{22}}}}{{\\Delta_z}}=\\frac{{{z22}}}{{{dz}}}={eng(y, 'S')[2:-2]}\\]Taking \\(1/z_{{11}}\\) instead is the usual trap.")
 
 @tpl(10)
 def t_y12(r):
     za, zb, zc, z11, z22, z12, dz, g, s = tnet(r); y = -z12 / dz
-    return ("num", g + " \\(y_{12}\\) is", y, [z12 / dz, -1 / z12, 1 / zc], "S", s + f" \\(y_{{12}}=-z_{{12}}/\\Delta_z=\\)<span class='ans'>{eng(y, 'S')}</span>.")
+    return ("num", g + " \\(y_{12}\\) is", y, [z12 / dz, -1 / z12, 1 / zc], "S", s + f"Convert with the determinant:\\[y_{{12}}=\\frac{{-z_{{12}}}}{{\\Delta_z}}=\\frac{{-{z12}}}{{{dz}}}={eng(y, 'S')[2:-2]}\\]Don't drop the minus sign.")
 
 @tpl(10)
 def t_abcd(r):
     za, zb, zc, z11, z22, z12, dz, g, s = tnet(r); b = dz / z12
-    return ("num", g + " The transmission parameter \\(B\\) is", b, [z11 / z12, dz / z11, za + zb], "\\Omega", s + f" \\(B=\\Delta_z/z_{{21}}=\\)<span class='ans'>{Ohm(b)}</span>.")
+    return ("num", g + " The transmission parameter \\(B\\) is", b, [z11 / z12, dz / z11, za + zb], "\\Omega", s + f"Convert to transmission parameters:\\[B=\\frac{{\\Delta_z}}{{z_{{21}}}}=\\frac{{{dz}}}{{{z12}}}={Ohm(b)[2:-2]}\\]")
 
 @tpl(10)
 def t_a(r):
     za, zb, zc, z11, z22, z12, dz, g, s = tnet(r); a = z11 / z12
-    return ("num", g + " The transmission parameter \\(A\\) is", a, [z22 / z12, z12 / z11, dz / z12], None, s + f" \\(A=z_{{11}}/z_{{21}}=\\)<span class='ans'>{sig(a)}</span>.")
+    return ("num", g + " The transmission parameter \\(A\\) is", a, [z22 / z12, z12 / z11, dz / z12], None, s + f"Convert to transmission parameters:\\[A=\\frac{{z_{{11}}}}{{z_{{21}}}}=\\frac{{{z11}}}{{{z12}}}={sig(a)}\\]")
 
 @tpl(10)
 def t_h11(r):
     za, zb, zc, z11, z22, z12, dz, g, s = tnet(r); h = dz / z22
-    return ("num", g + " \\(h_{11}\\) is", h, [z11, dz / z11, z11 - z12], "\\Omega", s + f" \\(h_{{11}}=\\Delta_z/z_{{22}}\\) (input impedance with port 2 shorted) \\(=\\)<span class='ans'>{Ohm(h)}</span>.")
+    return ("num", g + " \\(h_{11}\\) is", h, [z11, dz / z11, z11 - z12], "\\Omega", s + f"\\(h_{{11}}\\) is the input impedance with port 2 shorted:\\[h_{{11}}=\\frac{{\\Delta_z}}{{z_{{22}}}}=\\frac{{{dz}}}{{{z22}}}={Ohm(h)[2:-2]}\\]")
 
 @tpl(10)
 def t_vgain(r):
     z11, z12, z22 = r.choice([10, 20, 40]), r.choice([5, 8, 10]), r.choice([15, 20, 30])
     g = z12 / z11
     return ("num", f"A two-port has \\(z_{{11}}={z11}\\), \\(z_{{12}}=z_{{21}}={z12}\\), \\(z_{{22}}={z22}\\,\\Omega\\). With port 2 open, \\(V_2/V_1\\) is", g, [z12 / z22, z22 / z11, z11 / z12], None,
-            f"\\(I_2=0\\): \\(V_1=z_{{11}}I_1\\), \\(V_2=z_{{21}}I_1\\Rightarrow V_2/V_1=z_{{21}}/z_{{11}}=\\)<span class='ans'>{sig(g)}</span>.")
+            f"With port 2 open, \\(I_2=0\\), so\\[V_1=z_{{11}}I_1,\\qquad V_2=z_{{21}}I_1\\]\\[\\frac{{V_2}}{{V_1}}=\\frac{{z_{{21}}}}{{z_{{11}}}}=\\frac{{{z12}}}{{{z11}}}={sig(g)}\\]")
 
 
 # ─────────── assemble ───────────
