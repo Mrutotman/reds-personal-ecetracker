@@ -106,22 +106,77 @@ def fig_lowpass():
 def fig_twoport():
     with schemdraw.Drawing(show=False) as d:
         d.config(fontsize=12, unit=2.0)
-        d += e.Dot(open=True).label("1", loc="left")
-        d += e.Line().right().label("$I_1$ →", fontsize=11)
-        d += (B := e.Ic(pins=[e.IcPin(name="", side="left", slot="1/1"), e.IcPin(name="", side="right", slot="1/1")], size=(2.2, 2.0), label="two-port").anchor("inL1") if False else e.Rect(corner1=(2, 0.9), corner2=(4.6, -2.9), label="two-port"))
-        d += e.Line().at((4.6, 0)).right().label("← $I_2$", fontsize=11)
-        d += e.Dot(open=True).label("2", loc="right")
-        d += e.Line().at((0, -2)).right().length(2)
-        d += e.Line().at((4.6, -2)).right().length(2)
-        d += e.Dot(open=True).at((0, -2)).label("1'", loc="left")
-        d += e.Dot(open=True).at((6.6, -2)).label("2'", loc="right")
-        d += e.Label().at((-0.6, -1)).label("$V_1$")
-        d += e.Label().at((7.2, -1)).label("$V_2$")
+        d += e.Dot(open=True).at((0, 0)).label("+", loc="left")
+        d += e.Line().right().length(1.6).label("I1 →", loc="top")
+        d += e.Line().at((0, -2.4)).right().length(1.6)
+        d += e.Dot(open=True).at((0, -2.4)).label("−", loc="left")
+        d += e.Label().at((-0.9, -1.2)).label("V1")
+        for a, b in [((1.6, 0.6), (4.8, 0.6)), ((4.8, 0.6), (4.8, -3.0)), ((4.8, -3.0), (1.6, -3.0)), ((1.6, -3.0), (1.6, 0.6))]:
+            d += e.Line().at(a).to(b)
+        d += e.Label().at((3.2, -0.9)).label("two-port")
+        d += e.Label().at((3.2, -1.6)).label("network", fontsize=11)
+        d += e.Line().at((4.8, 0)).right().length(1.6).label("← I2", loc="top")
+        d += e.Dot(open=True).label("+", loc="right")
+        d += e.Line().at((4.8, -2.4)).right().length(1.6)
+        d += e.Dot(open=True).label("−", loc="right")
+        d += e.Label().at((7.3, -1.2)).label("V2")
     save(d, "twoport")
 
 
+def fig_tnet():
+    with schemdraw.Drawing(show=False) as d:
+        d.config(fontsize=12, unit=2.2)
+        d += e.Dot(open=True).label("1", loc="left")
+        d += e.Resistor().right().label("Za")
+        d += (m := e.Dot())
+        d += e.Resistor().right().label("Zb")
+        d += e.Dot(open=True).label("2", loc="right")
+        d += e.Resistor().at(m.center).down().label("Zc", loc="bot")
+        d += (g := e.Dot())
+        d += e.Line().at(g.center).left().length(2.2); d += e.Dot(open=True).label("1′", loc="left")
+        d += e.Line().at(g.center).right().length(2.2); d += e.Dot(open=True).label("2′", loc="right")
+    save(d, "tnet")
+
+
+def fig_pinet():
+    with schemdraw.Drawing(show=False) as d:
+        d.config(fontsize=12, unit=2.2)
+        d += e.Dot(open=True).label("1", loc="left")
+        d += e.Line().right().length(1.2)
+        d += (a := e.Dot())
+        d += e.Resistor().right().label("Z2")
+        d += (b := e.Dot())
+        d += e.Line().right().length(1.2)
+        d += e.Dot(open=True).label("2", loc="right")
+        d += e.Resistor().at(a.center).down().label("Z1", loc="bot")
+        d += (ga := e.Dot())
+        d += e.Resistor().at(b.center).down().label("Z3", loc="bot")
+        d += (gb := e.Dot())
+        d += e.Line().at(ga.center).left().length(1.2); d += e.Dot(open=True).label("1′", loc="left")
+        d += e.Line().at(ga.center).to(gb.center)
+        d += e.Line().at(gb.center).right().length(1.2); d += e.Dot(open=True).label("2′", loc="right")
+    save(d, "pinet")
+
+
+def fig_coupled():
+    with schemdraw.Drawing(show=False) as d:
+        d.config(fontsize=12, unit=2.2)
+        d += (V := e.SourceSin().up().label("V1"))
+        d += e.Line().right().length(1.4).label("I1 →", loc="top")
+        d += (L1 := e.Inductor2(loops=3).down().label("L1", loc="bot"))
+        d += e.Line().left().tox(V.start)
+        d += e.Label().at((L1.start[0] + 0.35, L1.start[1] - 0.35)).label("●", fontsize=10)
+        d += e.Label().at((L1.start[0] + 1.25, L1.start[1] - 0.35)).label("●", fontsize=10)
+        d += (L2 := e.Inductor2(loops=3).at((L1.start[0] + 1.6, L1.start[1])).down().flip().label("L2", loc="bot"))
+        d += e.Label().at((L1.start[0] + 0.8, L1.start[1] + 0.3)).label("M")
+        d += e.Line().at(L2.start).right().length(1.4).label("I2 →", loc="top")
+        d += (RL := e.Resistor().down().label("ZL", loc="bot"))
+        d += e.Line().left().tox(L2.end)
+    save(d, "coupled")
+
+
 def build_all():
-    for f in (fig_series, fig_parallel, fig_mesh, fig_thev, fig_wye, fig_lowpass):
+    for f in (fig_series, fig_parallel, fig_mesh, fig_thev, fig_wye, fig_lowpass, fig_twoport, fig_tnet, fig_pinet, fig_coupled):
         try:
             f()
         except Exception as ex:

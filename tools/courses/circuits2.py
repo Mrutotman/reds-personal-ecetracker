@@ -1,7 +1,7 @@
 r"""Build content/circuits2/course.js — Circuits 2 (ELEN 014). Same layout as circuits1.py.
   python3 tools/courses/circuits2.py
 """
-import cmath, math, random, sys
+import cmath, math, random, re, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from common import Bank, eng, num, sig, pol, rect, write_course
@@ -422,7 +422,7 @@ def t_slope(r):
 def tnet(r):
     za, zb, zc = r.choice([1, 2, 3, 4, 5]), r.choice([2, 4, 6, 8]), r.choice([3, 5, 6, 10, 12])
     z11, z22, z12 = za + zc, zb + zc, zc; dz = z11 * z22 - z12 * z12
-    g = f"A T network has series arms \\(Z_a={za}\\,\\Omega\\) (port 1), \\(Z_b={zb}\\,\\Omega\\) (port 2) and shunt \\(Z_c={zc}\\,\\Omega\\)."
+    g = f"A T network has series arms \\(Z_a={za}\\,\\Omega\\) (port 1), \\(Z_b={zb}\\,\\Omega\\) (port 2) and shunt \\(Z_c={zc}\\,\\Omega\\)." + FIG("tnet", 240)
     s = f"\\(z_{{11}}={z11}\\), \\(z_{{22}}={z22}\\), \\(z_{{12}}=z_{{21}}={z12}\\), \\(\\Delta_z={dz}\\)."
     return za, zb, zc, z11, z22, z12, dz, g, s
 
@@ -467,6 +467,12 @@ def t_vgain(r):
 # ─────────── assemble ───────────
 def build():
     circuits2_figs.build_all()
+    from circuits2_full import L as LESSONS        # full lesson text
+    from circuits2_sheets import S as SHEETS       # formula sheet: every formula the lesson teaches
+    from common import fgrid
+    for n in LESSONS:
+        M[n]["lesson"] = LESSONS[n]
+        M[n]["formulas"] = fgrid([(k, t.replace("<", r"\lt ").replace(">", r"\gt ")) for k, t in SHEETS[n]])
     bank = Bank("circuits2", seed=2027)
     modules, finals = [], {"A": [], "B": [], "C": []}
     for n in range(1, 11):
@@ -477,6 +483,8 @@ def build():
 
         def comp(k, base):
             out = temps[k % len(temps)](rng)
+            m = re.search(r'<div class="fig">.*?</div>', out[1])      # a figure always goes under the full question text
+            if m: out = (out[0], out[1].replace(m.group(0), "") + m.group(0)) + tuple(out[2:])
             if out[0] == "num":
                 _, q, right, wrong, unit, sol = out
                 return bank.mcq_num(base, n, q, right, wrong, unit, sol)
