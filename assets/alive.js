@@ -159,13 +159,19 @@
     }
   }
   function watermark() {
-    if (document.querySelector(".al-mark")) return;
-    let framed = true; try { framed = window.top !== window; } catch (e) {}
-    if (inReviewer && framed) return;                                         // inside the hub's frame, the hub already shows it
+    if (document.querySelector(".al-mark")) return;                         // (inside the hub, the open reviewer shows its own stamp)
     const m = document.createElement("div"); m.className = "al-mark"; m.setAttribute("aria-label", "Signed by Red Colby S.D");
     const sig = new URL(BASE + "icons/signature.png", location.href).href;
     m.innerHTML = `<i style="-webkit-mask-image:url('${sig}');mask-image:url('${sig}')"></i><b>Red Colby S.D</b>`;
     document.body.appendChild(m);
+    // fade the stamp when the pointer comes near, so it never sits in the way of what you're reading or clicking
+    let t = 0;
+    addEventListener("pointermove", e => {
+      if (t) return; t = requestAnimationFrame(() => { t = 0;
+        const r = m.getBoundingClientRect(), near = e.clientX > r.left - 60 && e.clientY > r.top - 60;
+        m.classList.toggle("al-mark-away", near);
+      });
+    }, { passive: true });
   }
 
   function boot() {

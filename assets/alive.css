@@ -142,6 +142,10 @@ canvas.al-ink.al-live.on{pointer-events:auto;cursor:crosshair;touch-action:none}
 .al-mark i{display:block;width:92px;height:48px;margin-bottom:-16px;background:currentColor;position:relative;z-index:1;
   -webkit-mask-position:center;mask-position:center;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
 .al-mark b{font:700 12px/1 system-ui,sans-serif;letter-spacing:.08em;padding-top:4px;border-top:1px solid currentColor;white-space:nowrap}
-body.al-scr-open .al-mark,body.al-inking .al-mark{opacity:0}
+body.al-scr-open .al-mark,body.al-inking .al-mark,body.rv>.al-mark{opacity:0}
+.al-mark{transition:opacity .3s}.al-mark.al-mark-away{opacity:.08}
+/* leave room at the end of every page so the last lines can scroll clear of the stamp */
+body.alive main{padding-bottom:110px!important}body.rv main{padding-bottom:10px!important}
 @media(max-width:600px){.al-mark{right:8px;bottom:6px;padding:2px 10px 5px}.al-mark i{width:68px;height:36px;margin-bottom:-12px}.al-mark b{font-size:9px}}
 @media print{.al-mark{opacity:.8;background:none}}
+.al-annpop[hidden],.al-notebox[hidden],.al-tip[hidden],.al-inkbar[hidden]{display:none!important}
