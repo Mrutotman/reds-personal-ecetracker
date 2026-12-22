@@ -202,3 +202,6 @@ body{font-family:var(--ufont,system-ui,-apple-system,"Segoe UI",Roboto,sans-seri
 body.font-custom select,body.font-custom input,body.font-custom textarea,body.font-custom button,body.font-custom .btnlike,body.font-sans select,body.font-sans input,body.font-sans textarea,body.font-sans button{font-family:inherit}
 .fprev{font-family:var(--ufont);font-size:1rem;color:var(--ink)}
 .form .two{align-items:start}.form label>select,.form label>input{align-self:start}
+
+.su-cv{margin-bottom:6px}.su-cv label{display:inline-flex!important;cursor:pointer}.su-cv input{position:absolute;opacity:0;pointer-events:none}
+.su-cv span{padding:6px 14px;font-size:.85rem}.su-cv input:checked+span{background:var(--acc);color:var(--card)}.su-cv input:focus-visible+span{outline:2px solid var(--acc)}

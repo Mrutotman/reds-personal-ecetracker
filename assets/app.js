@@ -114,12 +114,24 @@
   function viewSetup(first) {
     const ps = presets(), st = S.setup || { preset: "pup-2022", year: 2, sem: 2 };
     return `<h1>${first ? "Welcome" : "Setup"}</h1>
-      <p class="mute">${first ? "A few quick answers. You can change these any time in Settings." : ""}</p>
+      <p class="mute">${first ? "A few quick choices. You can change these any time in Settings." : ""}</p>
       <div class="card form">
         <label>School / curriculum<select id="su-p">${Object.values(ps).map(p => `<option value="${esc(p.id)}" ${p.id === st.preset ? "selected" : ""}>${esc(p.name)} — ${esc(p.school)}</option>`).join("")}</select></label>
         <label>Current year level<select id="su-y">${[1, 2, 3, 4, 5].map(y => `<option ${y === st.year ? "selected" : ""}>${y}</option>`).join("")}</select></label>
         <label>Current term<select id="su-s">${[1, 2, 3].map(s => `<option value="${s}" ${s === st.sem ? "selected" : ""}>${["", "1st semester", "2nd semester", "Summer"][s]}</option>`).join("")}</select></label>
         ${electivePicker(ps[st.preset] || P)}
+        <fieldset class="elx"><legend>Look &amp; feel <span class="small mute">· shows live, change any time in Settings</span></legend>
+          <div class="two">
+            <label>Theme<select id="su-theme"><option value="auto" ${S.ui.theme === "auto" ? "selected" : ""}>Auto (follow device)</option>
+              ${Object.entries(THEMES).map(([k, t]) => `<option value="${k}" ${S.ui.theme === k ? "selected" : ""}>${esc(t.name)}</option>`).join("")}</select></label>
+            <label>Font<select id="su-font">${[...new Set(window.FONT_LIST.map(f => f.group))].map(g => `<optgroup label="${g}">${window.FONT_LIST.filter(f => f.group === g).map(f => `<option value="${f.id}" ${window.fontOf(S.ui.font).id === f.id ? "selected" : ""}>${esc(f.name)}</option>`).join("")}</optgroup>`).join("")}</select>
+              <span class="small mute fprev">The quick brown fox · V = IR · 0123456789</span></label>
+          </div>
+          <div class="lbl">Course list style</div>
+          <div class="seg su-cv">${[["cards", "Cards"], ["list", "List"], ["table", "Table"]].map(([v, l]) => `<label><input type="radio" name="su-cv" value="${v}" ${(S.ui.cview || "cards") === v ? "checked" : ""}><span>${l}</span></label>`).join("")}</div>
+          <label class="elx-row"><input type="checkbox" id="su-snd" ${S.ui.aliveSound ? "checked" : ""}><span><b>Sounds</b><span class="small mute">Correct, wrong, module complete, exam finished, 5-minute warning</span></span></label>
+          <div><button type="button" data-act="su-sndtest">Test sound</button></div>
+        </fieldset>
         <div><button class="pri" data-act="setup-save">Save</button></div>
       </div>`;
   }
@@ -414,7 +426,7 @@
     const m = q.get("m"), hash = m ? (c.kind === "drill" ? "#day" : "#m") + m : "";
     return `<div class="rv-bar"><a href="#/">← Home</a><b>${c.kind === "drill" ? "" : esc(c.code) + " · "}${esc(c.title)}</b>
       <a class="small" href="${esc(c.reviewer.path)}${hash}" target="_blank" rel="noopener">Open in new tab ↗</a></div>
-      <iframe class="rv-frame" src="${esc(c.reviewer.path)}?v=3.5.1${hash}" title="${esc(c.title)} reviewer"></iframe>`;
+      <iframe class="rv-frame" src="${esc(c.reviewer.path)}?v=3.5.2${hash}" title="${esc(c.title)} reviewer"></iframe>`;
   }
   async function drillPage(c) {
     const C = await study.course(c.content); if (!C) return `<p>Content missing.</p>`;
@@ -455,6 +467,10 @@
       msg.innerHTML = `<div class="banner"><b>Imported ${esc(o.name)}.</b> Pick it in Setup.${r.warns.length ? "<br>" + r.warns.map(esc).join("<br>") : ""}</div>`;
     });
   });
+  document.addEventListener("change", e => {          // Setup: theme and font preview live
+    if (e.target.id === "su-theme") { S.ui.theme = e.target.value; applyLook(); }
+    if (e.target.id === "su-font") { S.ui.font = e.target.value; applyLook(); }
+  });
   document.addEventListener("change", e => {
     const box = e.target.closest && e.target.closest("#su-e"); if (!box) return;
     let ord = box.dataset.order ? box.dataset.order.split(",") : [];
@@ -476,6 +492,7 @@
     const el = e.target.closest("[data-act]"); if (!el || el.tagName === "INPUT" || el.tagName === "SELECT" || el.tagName === "TEXTAREA") return;
     const act = el.dataset.act, c = curCourse(), k = el.dataset.k;
     if (act === "jump") e.preventDefault();
+    if (act === "su-sndtest") { const ui = S.ui.aliveSound; S.ui.aliveSound = true; save(true); window.aliveSound && window.aliveSound("ok", true); setTimeout(() => { window.aliveSound && window.aliveSound("done", true); S.ui.aliveSound = ui; save(true); }, 450); return; }
     if (act === "alive-test") { save(); window.aliveSound && window.aliveSound("ok", true); setTimeout(() => window.aliveSound && window.aliveSound("done", true), 450); return; }
     if (await study.onClick(el, act)) return;
     if (act === "c" && c) { const i = +el.closest("tr").dataset.i, v = +el.dataset.v; setMod(c, i, { c: mod(c, i).c === v ? 0 : v }); render(); }
@@ -484,6 +501,7 @@
     else if (act === "elx-swap") { const b = $("#su-e"), o = b.dataset.order.split(","); b.dataset.order = [o[1], o[0]].join(","); elxPaint(b); }
     else if (act === "setup-save") {
       S.setup = { preset: $("#su-p").value, year: +$("#su-y").value, sem: +$("#su-s").value };
+      if ($("#su-theme")) { S.ui.theme = $("#su-theme").value; S.ui.font = $("#su-font").value; S.ui.aliveSound = $("#su-snd").checked; S.ui.cview = (document.querySelector("input[name=su-cv]:checked") || { value: "cards" }).value; S.ui.look = 3; }
       const ex = $("#su-e"); if (ex) S.setup.electives = (ex.dataset.order || "").split(",").filter(Boolean);
       save(); index(); location.hash = "#/"; render();
     }

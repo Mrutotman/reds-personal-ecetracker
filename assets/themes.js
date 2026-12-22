@@ -41,6 +41,6 @@ window.FONT_LIST = [
   { id: "typewriter", name: "Special Elite (typewriter)", group: "Retro", stack: '"Special Elite","Courier New",monospace' },
   { id: "plexmono", name: "IBM Plex Mono (terminal)", group: "Retro", stack: '"IBM Plex Mono",ui-monospace,monospace', scale: .92 },
   { id: "vt323", name: "VT323 (old CRT)", group: "Retro", stack: 'VT323,ui-monospace,monospace', scale: 1.25 },
-  { id: "pixel", name: "Press Start 2P (8-bit)", group: "Retro", stack: '"Press Start 2P",ui-monospace,monospace', scale: .7 }
+  { id: "pixel", name: "Minecraft (blocky)", group: "Retro", stack: 'Minecraft,ui-monospace,monospace', scale: .95 }
 ];
 window.fontOf = id => window.FONT_LIST.find(f => f.id === id) || window.FONT_LIST[0];
