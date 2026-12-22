@@ -336,6 +336,8 @@
   const route = () => { const [path, qs] = decodeURIComponent(location.hash.slice(1) || "/").split("?");
     return { parts: path.split("/").filter(Boolean), q: new URLSearchParams(qs || "") }; };
   let renderSeq = 0;
+  let sideMem = 0;                                   // sidebar scroll, kept even while a reviewer hides the sidebar
+  document.addEventListener("scroll", e => { if (e.target && e.target.id === "side" && e.target.offsetParent !== null) sideMem = e.target.scrollTop; }, { capture: true, passive: true });
   async function render() {
     applyLook();
     const { parts, q } = route(), seq = ++renderSeq;
@@ -345,7 +347,7 @@
     else if (parts[0] === "c") {
       nav = "";
       const code = parts[1], c = byCode[code];
-      $("#app").innerHTML = `<p class="mute">Loading…</p>`;
+      if (!$("#app").children.length) $("#app").innerHTML = `<p class="mute">Loading…</p>`;   // keep the old page up meanwhile, so the scroll isn't lost
       // A course with a reviewer opens straight into it; ?status shows the module status / notes / grade page.
       if (!parts[2] && c && c.reviewer && !q.has("status")) { html = viewReviewer(code, q); rv = true; }
       else if (parts[2] === "m") html = await study.viewModule(code, +parts[3]);
@@ -362,9 +364,12 @@
     else if (parts[0] === "settings") { html = viewSettings(); nav = "settings"; }
     else { html = viewHome(); after = fillCardQuiz; }
     if (seq !== renderSeq) return;                 // a newer navigation won
+    const side = $("#side"), sideY = sideMem, linksY = $("#side-links") ? $("#side-links").scrollTop : 0;
     $("#app").innerHTML = html;
     document.body.classList.toggle("rv", rv);
     renderSide(nav, parts);
+    if (side) side.scrollTop = sideY;                     // the sidebar never jumps back to the top
+    if ($("#side-links")) $("#side-links").scrollTop = linksY;
     renderMath();
     if (after) after();
   }
@@ -402,7 +407,7 @@
     return `<div class="rv-bar"><a href="#/">← Home</a><b>${c.kind === "drill" ? "" : esc(c.code) + " · "}${esc(c.title)}</b>
       <a class="small" href="${link(c)}?status">${c.kind === "drill" ? "Day-by-day scores" : "Status, notes &amp; grade"}</a>
       <a class="small" href="${esc(c.reviewer.path)}${hash}" target="_blank" rel="noopener">Open in new tab ↗</a></div>
-      <iframe class="rv-frame" src="${esc(c.reviewer.path)}?v=3.4.10${hash}" title="${esc(c.title)} reviewer"></iframe>`;
+      <iframe class="rv-frame" src="${esc(c.reviewer.path)}?v=3.4.11${hash}" title="${esc(c.title)} reviewer"></iframe>`;
   }
   async function drillPage(c) {
     const C = await study.course(c.content); if (!C) return `<p>Content missing.</p>`;
@@ -482,7 +487,19 @@
     else if (act === "sync-off" && confirm("Disconnect this device? Your gist stays on GitHub.")) { Sync.disconnect(); render(); }
   });
 
-  window.addEventListener("hashchange", () => { render(); scrollTo(0, 0); });
+  // Scroll memory: each history entry remembers where you were. Back/forward returns you there; a new page opens at its top.
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  let scrollT = 0;
+  addEventListener("scroll", () => { clearTimeout(scrollT); scrollT = setTimeout(() => { try { history.replaceState(Object.assign({}, history.state, { y: scrollY }), ""); } catch (e) {} }, 120); }, { passive: true });
+  const keepY = () => { clearTimeout(scrollT); try { history.replaceState(Object.assign({}, history.state, { y: scrollY }), ""); } catch (e) {} };
+  addEventListener("pointerdown", keepY, true); addEventListener("keydown", e => { if (e.key === "Enter") keepY(); }, true);
+  window.addEventListener("hashchange", async () => {
+    clearTimeout(scrollT);
+    const y = history.state && typeof history.state.y === "number" ? history.state.y : 0;
+    await render();
+    const go = () => scrollTo(0, y);
+    go(); if (y) { requestAnimationFrame(go); setTimeout(go, 250); }       // again after math/figures settle
+  });
   Sync.init({
     getHub: () => S,
     setHub: o => { S = norm(o); try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {} index(); render(); },
