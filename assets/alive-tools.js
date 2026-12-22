@@ -180,6 +180,18 @@
       <div class="al-shint"><kbd>S</kbd> open/close · <kbd>N</kbd> new page · <kbd>PgUp</kbd>/<kbd>PgDn</kbd> pages · <kbd>P</kbd> <kbd>H</kbd> <kbd>E</kbd> tools · <kbd>1</kbd>–<kbd>6</kbd> colours · <kbd>[</kbd> <kbd>]</kbd> size · <kbd>Ctrl</kbd>+<kbd>Z</kbd>/<kbd>Y</kbd> · <kbd>G</kbd> background · <kbd>Shift</kbd>+<kbd>Del</kbd> clear · <span class="al-penst">mouse and touch draw until a pen is used</span></div>`;
     document.body.appendChild(panel);
     sheet = $(".al-sheet", panel);
+    // drag the left edge to resize (saved per device); arrow keys on the handle; double-click resets
+    const grip = document.createElement("div"); grip.className = "al-grip"; grip.tabIndex = 0; grip.setAttribute("role", "separator");
+    grip.setAttribute("aria-label", "Resize scratch paper"); grip.title = "Drag to resize · double-click to reset"; panel.prepend(grip);
+    const setW = w => { const v = Math.round(Math.max(320, Math.min(innerWidth * 0.9, w))); document.documentElement.style.setProperty("--al-scr-w", v + "px"); try { localStorage.setItem("ecet-scratch-w", v); } catch (e) {} pushCheck(); };
+    let w0 = 0; try { w0 = +localStorage.getItem("ecet-scratch-w") || 0; } catch (e) {} if (w0) setW(w0);
+    grip.addEventListener("pointerdown", e => {
+      e.preventDefault(); grip.setPointerCapture(e.pointerId); panel.classList.add("al-resizing");
+      const move = ev => setW(innerWidth - ev.clientX), up = () => { grip.removeEventListener("pointermove", move); panel.classList.remove("al-resizing"); scr.fit(); };
+      grip.addEventListener("pointermove", move); grip.addEventListener("pointerup", up, { once: true }); grip.addEventListener("pointercancel", up, { once: true });
+    });
+    grip.addEventListener("dblclick", () => { document.documentElement.style.removeProperty("--al-scr-w"); try { localStorage.removeItem("ecet-scratch-w"); } catch (e) {} pushCheck(); scr.fit(); });
+    grip.addEventListener("keydown", e => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); e.stopPropagation(); setW(panel.getBoundingClientRect().width + (e.key === "ArrowLeft" ? 40 : -40)); scr.fit(); } });
     scr = Surface($("canvas", sheet), () => { saveScratch(); markDot(); });
     panel.addEventListener("click", e => barClick(e, () => scr, b => {
       if (b.dataset.do === "close") openScratch(false);
@@ -194,6 +206,9 @@
     let bg = "plain"; try { bg = localStorage.getItem("ecet-scratch-bg") || "plain"; } catch (e) {}
     setBg(bg); syncBars();
   }
+  // push the page aside only while the panel takes at most half a wide screen; wider, it floats over the page
+  function pushCheck() { if (!panel) return; const w = panel.getBoundingClientRect().width; document.body.classList.toggle("al-scr-push", panel.classList.contains("open") && innerWidth >= 1100 && w <= innerWidth * 0.5); }
+  addEventListener("resize", pushCheck);
   function setBg(b) { sheet.dataset.bg = b; const btn = $("[data-do=bg]", panel); if (btn) btn.textContent = b[0].toUpperCase() + b.slice(1); try { localStorage.setItem("ecet-scratch-bg", b); } catch (e) {} }
   const qKeyOf = q => q.id || q.dataset.key || q.dataset.k || q.dataset.id || "";
   const scratchKey = q => "scr:" + SLUG + ":" + qKeyOf(q);
@@ -205,11 +220,11 @@
       lastQ = q; scrKey = scratchKey(q);
       const lab = q.querySelector(".qlab, .qhead b"); $(".al-sq", panel).textContent = lab ? "· question " + lab.textContent.replace(/[.\s]+$/, "") : "";
       $$(".q.al-scr-on").forEach(x => x.classList.remove("al-scr-on")); q.classList.add("al-scr-on");
-      panel.classList.add("open"); panel.setAttribute("aria-hidden", "false"); document.body.classList.add("al-scr-open");
+      panel.classList.add("open"); panel.setAttribute("aria-hidden", "false"); document.body.classList.add("al-scr-open"); pushCheck();
       requestAnimationFrame(async () => { const d = await inkGet(scrKey); pages = Array.isArray(d) ? [d] : (d && d.pages && d.pages.length ? d.pages : [[]]); page = Math.min((d && d.cur) || 0, pages.length - 1);
         scr.load(pages[page]); showPage(page); setTimeout(() => q.scrollIntoView({ block: "center", behavior: "smooth" }), 80); });
     } else {
-      panel.classList.remove("open"); panel.setAttribute("aria-hidden", "true"); document.body.classList.remove("al-scr-open");
+      panel.classList.remove("open"); panel.setAttribute("aria-hidden", "true"); document.body.classList.remove("al-scr-open", "al-scr-push");
       $$(".q.al-scr-on").forEach(x => x.classList.remove("al-scr-on"));
     }
   }
