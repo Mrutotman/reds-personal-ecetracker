@@ -1,4 +1,4 @@
-# Red's Personal ECE Tracker
+# ECE Personal Tracker
 
 A course-by-course reviewer and progress tracker for **BS Electronics Engineering** students in the Philippines:
 lessons, quizzes, finals, formula sheets and missed-item review for each course, plus module-by-module progress
