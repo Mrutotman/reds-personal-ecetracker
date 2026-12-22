@@ -248,7 +248,7 @@
     <h2>Setup</h2><div class="card row"><span>${esc(P.name)} · Year ${st ? st.year : "?"}, ${esc(termName(st ? st.sem : 1))}</span>
       <a class="chip rev" href="#/setup">Change</a></div>
 
-    <h2>Appearance</h2><div class="card form">
+    <h2>Appearance</h2><p class="small mute">Theme, colors, font, sizes, page width and density also apply inside every course reviewer.</p><div class="card form">
       <label>Theme<select data-act="theme"><option value="auto" ${S.ui.theme === "auto" ? "selected" : ""}>Auto (follow device)</option>
         ${Object.entries(THEMES).map(([k, t]) => `<option value="${k}" ${S.ui.theme === k ? "selected" : ""}>${esc(t.name)}</option>`).join("")}</select></label>
       <div class="two"><label>Density (this device)<select data-act="density">${["comfy", "compact"].map(d => `<option ${L.density === d ? "selected" : ""}>${d}</option>`).join("")}</select></label>
