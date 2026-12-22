@@ -134,7 +134,7 @@
   let F = null;
   if (SHEET) {
     {
-      const f = document.createElement("script"); f.src = `../../content/${slug}/formulas.js?v=3.5.14`;
+      const f = document.createElement("script"); f.src = `../../content/${slug}/formulas.js?v=3.5.15`;
       f.onload = () => { F = (window.FORMULAS || {})[slug] || null; sheet(); }; f.onerror = () => sheet();
       document.head.appendChild(f);
     }
@@ -195,6 +195,17 @@
     }
     a.classList.toggle("on", location.hash === SHEET);
   }
+  // Every reviewer: the Formula sheet link sits right before "Review my misses".
+  function sheetBeforeMisses() {
+    const nav = document.querySelector("nav"); if (!nav) return;
+    const links = [...nav.querySelectorAll("a")];
+    const miss = links.find(x => x.getAttribute("href") === "#misses");
+    const fs = links.find(x => /^formula sheet/i.test(x.textContent.trim()));
+    if (!miss || !fs || miss.previousElementSibling === fs) return;     // already in place (also stops observer loops)
+    miss.parentNode.insertBefore(fs, miss);
+  }
+  { const nav = document.querySelector("nav");
+    if (nav) { sheetBeforeMisses(); new MutationObserver(sheetBeforeMisses).observe(nav, { childList: true, subtree: true }); } }
   if (SHEET) {
     const nav = document.querySelector("nav");
     if (nav) new MutationObserver(() => navLink()).observe(nav, { childList: true, subtree: false });
