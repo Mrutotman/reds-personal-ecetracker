@@ -158,6 +158,7 @@
     if (isThisSem(c)) out.push(`<span class="chip rev">now</span>`);
     if (c.kind === "milestone") out.push(`<span class="chip">${S.done[c.code] ? "done" : "milestone"}</span>`);
     if (c.kind === "lab") out.push(`<span class="chip">lab</span>`);
+    if (c.elective) out.push(`<span class="chip">elective</span>`);
     if (c.content) out.push(`<span class="chip rev" data-rev="${esc(c.code)}">reviewer</span>`);
     else if (c.kind === "board" && !lock) out.push(`<span class="chip need">no reviewer</span>`);
     if (S.grade[c.code]) out.push(`<span class="chip">grade ${esc(S.grade[c.code])}</span>`);
@@ -190,7 +191,7 @@
     const c = byCode[code]; if (!c) return `<p>Unknown course.</p>`;
     const lock = isLocked(c);
     let h = `<p class="small"><a href="#/">← Home</a>${c.reviewer ? ` · <a href="${link(c)}">← Back to reviewer</a>` : ""}</p><h1>${esc(c.code)} · ${esc(c.title)}</h1>
-      <p class="mute">Year ${c.y}, ${esc(termName(c.s))} · ${c.units} units` +
+      <p class="mute">${c.elective ? "Elective · " : ""}Year ${c.y}, ${esc(termName(c.s))} · ${c.units} units` +
       ((c.pre || []).length ? ` · Prereq: ${c.pre.map(p => byCode[p] ? `<a href="${link(byCode[p])}">${esc(p)}</a>` : esc(p)).join(", ")}` : "") + `</p><div class="toolbar">`;
     if (c.y > curYear()) h += `<button data-act="unlock">${lock ? "Unlock this course" : "Lock again"}</button>`;
     h += `<label class="small mute">Final grade <input data-act="grade" size="5" value="${esc(S.grade[c.code] || "")}" placeholder="e.g. 1.25"></label>`;

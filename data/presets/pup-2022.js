@@ -1,4 +1,4 @@
-// School preset: PUP BSECE Curriculum 2022 (BOR Res. No. 2825 s. 2022). Major + board-mapped courses only.
+// School preset: PUP BSECE Curriculum 2022 (BOR Res. No. 2825 s. 2022). Major courses only (no basic electronics labs, CAD, programming, OJT, research, capstone or integrative courses).
 // Copy this file to add another school. Run `node tools/validate.js` before a PR.
 // Module lists follow CHED CMO No. 101 s. 2017 course specs, cut to match the PRC TOS lines (data/tos.js).
 // Module = [title, [TOS line ids], flags]. flags.gap = topic is in the TOS but not in the course content yet.
@@ -11,13 +11,6 @@
   terms: { 1: "1st semester", 2: "2nd semester", 3: "Summer" },
   courses: [
   // ───────── YEAR 1 · SEM 1 ─────────
-  { code: "ECEN 101", title: "Basic Electronics 1", y: 1, s: 1, units: 2, pre: [], kind: "lab", modules: [
-    ["Lab safety, tools and instruments", []],
-    ["Passive components, color codes and datasheets", []],
-    ["Multimeter measurement: V, I, R", []],
-    ["Soldering, wiring and PCB basics", []],
-    ["Breadboard circuits and Ohm's law in practice", ["ELEX-1.1"]],
-    ["Series, parallel and divider circuits (lab)", ["ELEX-1.5"]]]},
   { code: "MATH 101", title: "Calculus 1", y: 1, s: 1, units: 3, pre: [], kind: "board", content: "calc1", reviewer: { path: "reviewers/calc1/index.html", key: "calc1-tracker-v1" }, modules: [
     ["Functions, graphs and inverse functions", ["MATH-1.1"]],
     ["Limits and continuity", ["MATH-1.1"]],
@@ -50,23 +43,8 @@
     ["Test of hypothesis", ["MATH-5.3"]],
     ["Simple linear regression and correlation", ["MATH-5.4"]],
     ["Design of experiments and ANOVA", ["MATH-5.5"]]]},
-  { code: "CMPE 012", title: "Computer Programming", y: 1, s: 1, units: 2, pre: [], kind: "board", modules: [
-    ["Language fundamentals: types, operators, control flow", ["GEAS-8.2"]],
-    ["Functions, arrays and strings", ["GEAS-8.2"]],
-    ["Advanced fundamentals: pointers / references, files", ["GEAS-8.2"]],
-    ["Intro to OOP and UML", ["GEAS-8.1"]],
-    ["OO analysis and design: inheritance, polymorphism", ["GEAS-8.1"]],
-    ["Exception handling", ["GEAS-8.3"]],
-    ["GUI programming", ["GEAS-8.4"]]]},
 
   // ───────── YEAR 1 · SEM 2 ─────────
-  { code: "ECEN 102", title: "Basic Electronics 2", y: 1, s: 2, units: 2, pre: ["ECEN 101"], kind: "lab", modules: [
-    ["Oscilloscope and function generator", []],
-    ["Diode and rectifier circuits (lab)", ["ELEX-4.4"]],
-    ["Transistor as a switch (lab)", ["ELEX-4.5"]],
-    ["Building a regulated power supply", ["ELEX-4.4"]],
-    ["Op-amp basics (lab)", []],
-    ["Mini project", []]]},
   { code: "MATH 103", title: "Calculus 2", y: 1, s: 2, units: 3, pre: ["MATH 101"], kind: "board", content: "calc2", reviewer: { path: "reviewers/calc2/index.html", key: "calc2-tracker-v1" }, modules: [
     ["Antiderivatives and basic formulas", ["MATH-2.1"]],
     ["Integrals of transcendental functions", ["MATH-2.1"]],
@@ -101,11 +79,6 @@
     ["Inductance and AC circuits", ["GEAS-6.3"]],
     ["Geometric and wave optics", ["GEAS-6.4"]],
     ["Modern physics: atomic, nuclear, condensed matter", ["GEAS-6.1"]]]},
-  { code: "ENSC 014", title: "Computer-Aided Drafting", y: 1, s: 2, units: 1, pre: [], kind: "board", modules: [
-    ["CAD environment and drawing setup", ["GEAS-11.1"]],
-    ["Snapping and construction elements", ["GEAS-11.1"]],
-    ["Dimensioning", ["GEAS-11.1"]],
-    ["Plotting and inserting images", ["GEAS-11.1"]]]},
   { code: "ENSC 027", title: "Materials Science & Engineering", y: 1, s: 2, units: 3, pre: ["CHEM 015"], kind: "board", modules: [
     ["Atomic structure, bonding, crystal structures", ["GEAS-7.1"]],
     ["Imperfections and diffusion", ["GEAS-7.2"]],
@@ -114,7 +87,7 @@
     ["Electrical, dielectric, magnetic, optical, thermal properties", ["GEAS-7.4"]]]},
 
   // ───────── YEAR 2 · SEM 1 ─────────
-  { code: "ECEN 201", title: "Electronics 1: Electronic Devices and Circuits Theory", y: 2, s: 1, units: 4, pre: ["ECEN 102"], kind: "board",
+  { code: "ECEN 201", title: "Electronics 1: Electronic Devices and Circuits Theory", y: 2, s: 1, units: 4, pre: [], kind: "board",
     content: "edct", reviewer: { path: "reviewers/edct/index.html", key: "edct-v1" }, modules: [
     ["Semiconductor diode", ["ELEX-4.3"]],
     ["Diode equivalent circuits", ["ELEX-4.3"]],
@@ -125,7 +98,7 @@
     ["Small-signal analysis of BJT", ["ELEX-4.2"]],
     ["Field-effect transistor: JFET / MOSFET biasing", ["ELEX-4.5"]],
     ["Small-signal analysis of FET", ["ELEX-4.2"]]]},
-  { code: "ECEN 202", title: "Communications 1: Principles of Communication Systems", y: 2, s: 1, units: 4, pre: ["ECEN 102"], kind: "board",
+  { code: "ECEN 202", title: "Communications 1: Principles of Communication Systems", y: 2, s: 1, units: 4, pre: [], kind: "board",
     content: "comm1", reviewer: { path: "reviewers/comm1/index.html", key: "comm1-tracker-v1" }, modules: [
     ["Introduction to communication", ["EST-2.1"]],
     ["Gain and decibels", ["EST-2.1"]],
@@ -220,7 +193,6 @@
     ["Magnetically coupled circuits and transformers", ["ELEX-2.1", "ELEX-3.3"]],
     ["Frequency response and transfer functions", ["ELEX-2.5"]],
     ["Two-port networks: z, y, h, ABCD", ["ELEX-2.5"]]]},
-  { code: "ECEN 207", title: "OJT for Electronics Engineering Industries", y: 2, s: 3, units: 2, pre: [], kind: "milestone", modules: [] },
 
   // ───────── YEAR 3 · SEM 1 ─────────
   { code: "ECEN 301", title: "Electromagnetics", y: 3, s: 1, units: 4, pre: ["MATH 209"], kind: "board", modules: [
@@ -279,11 +251,9 @@
     ["Root locus", ["ELEX-9.4"]],
     ["Frequency response: Bode and Nyquist", ["ELEX-9.5"]],
     ["State space and PID control", ["ELEX-9.3"]]]},
-  { code: "ECEN 306", title: "Methods of Research", y: 3, s: 1, units: 3, pre: ["ECEN 207"], kind: "milestone", modules: [] },
 
   // ───────── YEAR 3 · SEM 2 ─────────
-  { code: "ECEN 307", title: "Design 1 / Capstone Project 1", y: 3, s: 2, units: 2, pre: ["ECEN 306"], kind: "milestone", modules: [] },
-  { code: "ECEN 308", title: "ECE Laws, Contracts, Ethics, Standards & Safety", y: 3, s: 2, units: 4, pre: ["ECEN 207"], kind: "board", modules: [
+  { code: "ECEN 308", title: "ECE Laws, Contracts, Ethics, Standards & Safety", y: 3, s: 2, units: 4, pre: [], kind: "board", modules: [
     ["Laws, obligations and contracts", ["GEAS-10.1"]],
     ["ECE pledge, Code of Ethics, CSC guidelines", ["GEAS-10.2"]],
     ["RA 9292, IRR and the board exam / PRC regulation", ["GEAS-10.2"]],
@@ -300,7 +270,7 @@
     ["Microcontroller architecture and peripherals", ["ELEX-8.5"]],
     ["Timers, ADC, UART / SPI / I2C", ["ELEX-8.5"]],
     ["Embedded system design", ["ELEX-8.5"]]]},
-  { code: "ECEN 310", title: "Electronics 3: Electronic Systems and Design", y: 3, s: 2, units: 4, pre: ["ECEN 204", "ECEN 207"], kind: "board", modules: [
+  { code: "ECEN 310", title: "Electronics 3: Electronic Systems and Design", y: 3, s: 2, units: 4, pre: ["ECEN 204"], kind: "board", modules: [
     ["Thyristors: SCR, TRIAC, DIAC", ["ELEX-6.1"]],
     ["UJT, PUT and trigger circuits", ["ELEX-6.1"]],
     ["Optoelectronic devices", ["ELEX-6.2", "EST-5.1"]],
@@ -309,22 +279,89 @@
     ["Programmable logic controllers", ["ELEX-6.4", "EST-5.2"]],
     ["BMS, HVAC and SCADA", ["ELEX-6.5", "EST-5.3"]],
     ["Security / surveillance, AV, lighting, fire and life safety", ["ELEX-6.5", "EST-5.3"]]]},
-  { code: "ELEC E1-E2", title: "ECE Electives 1 & 2", y: 3, s: 2, units: 8, pre: [], kind: "milestone", modules: [] },
-  { code: "ECEN 311", title: "OJT for Communications Engineering Industries", y: 3, s: 3, units: 2, pre: [], kind: "milestone", modules: [] },
+  // Electives (offered now): pick a track; the 4xx course follows its 3xx.
+  { code: "ECEN 352", title: "Advanced Power Supply System", y: 3, s: 2, units: 4, pre: [], kind: "board", elective: true, modules: [
+    ["Power supply fundamentals and specifications", []],
+    ["Linear regulators and LDOs", []],
+    ["Non-isolated switching converters: buck, boost, buck-boost", []],
+    ["Isolated converters: flyback, forward, push-pull", []],
+    ["Magnetics and component selection", []],
+    ["Control loops and compensation", []],
+    ["Power factor correction and EMI", []],
+    ["Batteries, UPS and protection", []]]},
+  { code: "ECEN 353", title: "Advanced Instrumentation & Control System", y: 3, s: 2, units: 4, pre: [], kind: "board", elective: true, modules: [
+    ["Measurement systems and errors", []],
+    ["Sensors and transducers", []],
+    ["Signal conditioning and data acquisition", []],
+    ["Industrial measurement: pressure, flow, level, temperature", []],
+    ["Actuators and final control elements", []],
+    ["Process control and PID tuning", []],
+    ["PLC programming", []],
+    ["SCADA, DCS and industrial networks", []]]},
+  { code: "ECEN 361", title: "Advanced Networking", y: 3, s: 2, units: 4, pre: [], kind: "board", elective: true, modules: [
+    ["Network models, IPv4 addressing and subnetting", []],
+    ["Switching: VLANs, STP, EtherChannel", []],
+    ["Routing: static, OSPF, EIGRP", []],
+    ["BGP and WAN technologies", []],
+    ["IPv6", []],
+    ["Network services: DHCP, DNS, NAT, ACLs", []],
+    ["Wireless LANs", []],
+    ["Network security, QoS and management", []]]},
+  { code: "ECEN 363", title: "Broadcast Production Engineering", y: 3, s: 2, units: 4, pre: [], kind: "board", elective: true, modules: [
+    ["Broadcast systems and standards", []],
+    ["Audio production: microphones, consoles, acoustics", []],
+    ["Video fundamentals: cameras, lighting, signals", []],
+    ["Studio design and facilities", []],
+    ["Production switching and editing", []],
+    ["Digital formats, compression and storage", []],
+    ["Master control and automation", []],
+    ["Broadcast rules and regulations", []]]},
 
   // ───────── YEAR 4 · SEM 1 ─────────
-  { code: "ECEN 401", title: "Design 2 / Capstone Project 2", y: 4, s: 1, units: 2, pre: ["ECEN 307"], kind: "milestone", modules: [] },
-  { code: "ECEN 402", title: "Integrative Course for ECE 1", y: 4, s: 1, units: 2, pre: ["ECEN 304", "ECEN 310"], kind: "milestone", modules: [] },
   { code: "ENSC 025", title: "Environmental Science and Engineering", y: 4, s: 1, units: 3, pre: [], kind: "board", modules: [
     ["Nature and ecology", ["GEAS-9.1"]],
     ["Natural systems and resources", ["GEAS-9.1"]],
     ["Environmental concerns and crises", ["GEAS-9.2"]],
     ["Environmental laws and impact assessment", ["GEAS-9.3"]],
     ["Sustainable development", ["GEAS-9.4"]]]},
-  { code: "ELEC E3", title: "ECE Elective 3", y: 4, s: 1, units: 4, pre: [], kind: "milestone", modules: [] },
+  { code: "ECEN 452", title: "Renewable Energy Systems", y: 4, s: 1, units: 4, pre: ["ECEN 352"], kind: "board", elective: true, modules: [
+    ["Energy resources and sustainability", []],
+    ["Solar PV cells and modules", []],
+    ["PV system design: off-grid and grid-tied", []],
+    ["Wind energy conversion", []],
+    ["Hydro, biomass and geothermal", []],
+    ["Energy storage", []],
+    ["Power electronics and grid integration", []],
+    ["Economics and the Renewable Energy Act (RA 9513)", []]]},
+  { code: "ECEN 453", title: "Robotics Technology", y: 4, s: 1, units: 4, pre: ["ECEN 353"], kind: "board", elective: true, modules: [
+    ["Robot anatomy and classification", []],
+    ["Kinematics: forward, inverse, DH parameters", []],
+    ["Actuators and drives", []],
+    ["Robot sensors and vision", []],
+    ["Trajectory planning and motion control", []],
+    ["Robot programming and ROS", []],
+    ["Mobile robots and navigation", []],
+    ["Industrial applications and safety", []]]},
+  { code: "ECEN 461", title: "Advanced Communication System & Design", y: 4, s: 1, units: 4, pre: ["ECEN 361"], kind: "board", elective: true, modules: [
+    ["Link budget and system design", []],
+    ["Microwave and satellite links", []],
+    ["Cellular systems: 2G to 5G", []],
+    ["Optical fiber system design", []],
+    ["OFDM and MIMO", []],
+    ["Software-defined radio", []],
+    ["Noise, interference and coverage planning", []],
+    ["Design project and standards", []]]},
+  { code: "ECEN 463", title: "Broadcast Transmission and Distribution", y: 4, s: 1, units: 4, pre: ["ECEN 363"], kind: "board", elective: true, modules: [
+    ["AM and FM transmitters", []],
+    ["TV transmission: analog to ISDB-T", []],
+    ["Broadcast antennas and towers", []],
+    ["Coverage and field-strength calculations", []],
+    ["STL, microwave and satellite distribution", []],
+    ["Cable TV and IPTV", []],
+    ["Digital radio and streaming", []],
+    ["Transmitter sites, maintenance and safety", []]]},
 
   // ───────── YEAR 4 · SEM 2 ─────────
-  { code: "ECEN 404", title: "Integrative Course for ECE 2", y: 4, s: 2, units: 2, pre: ["ECEN 402"], kind: "milestone", modules: [] },
   { code: "ENSC 023", title: "Engineering Economics", y: 4, s: 2, units: 3, pre: [], kind: "board", modules: [
     ["Intro and terms", ["GEAS-3.1"]],
     ["Interest and money-time relationships", ["GEAS-3.2"]],
@@ -341,7 +378,7 @@
     ["Controlling", ["GEAS-4.2"]],
     ["Managing product and service operations", ["GEAS-4.3"]],
     ["Managing marketing and finance", ["GEAS-4.4"]]]},
-  { code: "ENSC 029", title: "Technopreneurship 101", y: 4, s: 2, units: 3, pre: ["ECEN 401"], kind: "board", modules: [
+  { code: "ENSC 029", title: "Technopreneurship 101", y: 4, s: 2, units: 3, pre: [], kind: "board", modules: [
     ["Intro, customers and value proposition", ["GEAS-5.1"]],
     ["Ethics, social responsibility, globalization", ["GEAS-5.1"]],
     ["Market identification and analysis", ["GEAS-5.2"]],
@@ -349,10 +386,9 @@
     ["Business models", ["GEAS-5.3"]],
     ["Intellectual property", ["GEAS-5.3"]],
     ["Business plan and execution", ["GEAS-5.4"]],
-    ["Financial analysis, accounting basics, raising capital", ["GEAS-5.4"]]]},
-  { code: "ELEC E4", title: "ECE Elective 4", y: 4, s: 2, units: 4, pre: [], kind: "milestone", modules: [] }
+    ["Financial analysis, accounting basics, raising capital", ["GEAS-5.4"]]]}
 ],
-  // Board crash drills (span many courses). Shown on the Board page.
+  // Crash-course drills (span many courses).
   drills: [
     { content: "math-11-days", reviewer: { path: "reviewers/math-11-days/index.html", key: "math7-progress-v1" }, subject: "MATH" },
     { content: "geas-10-days", reviewer: { path: "reviewers/geas-10-days/index.html", key: "geas7-progress-v1" }, subject: "GEAS" }
