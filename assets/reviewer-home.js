@@ -122,11 +122,11 @@
   }
 
   // ───────── Formula sheet in the common format (for reviewers whose sheet differs or is missing) ─────────
-  const SHEET = { aem: "#formulas", comm1: "#formulas", elec2: "#formulas", edct: "#sheet", de1: "#sheet" }[slug];
+  const SHEET = { aem: "#formulas", comm1: "#formulas", comm2: "#formulas", elec2: "#formulas", edct: "#sheet", de1: "#sheet" }[slug];
   let F = null;
   if (SHEET) {
-    if (slug !== "comm1") {                                          // Comm 1's sheet comes from its lessons (below)
-      const f = document.createElement("script"); f.src = `../../content/${slug}/formulas.js`;
+    {
+      const f = document.createElement("script"); f.src = `../../content/${slug}/formulas.js?v=3.3.1`;
       f.onload = () => { F = (window.FORMULAS || {})[slug] || null; sheet(); }; f.onerror = () => sheet();
       document.head.appendChild(f);
     }
@@ -138,7 +138,7 @@
   const tex = t => { try { return window.katex.renderToString(t, { displayMode: true, throwOnError: false }); } catch (e) { return esc(t); } };
   // Comm 1's lessons carry their own "Formulas to know" boxes: its sheet is built from them, so the sheet
   // holds exactly what each lesson teaches.
-  const FROM_LESSON = { comm1: true }[slug];
+  const FROM_LESSON = false;   // every reviewer now has a named formula sheet in content/<slug>/formulas.js
   function lessonFormulas(n) {
     let mods = null; try { mods = DATA.modules; } catch (e) { return ""; }           // eslint-disable-line no-undef
     const mod = (mods || []).find(x => +x.m === +n); if (!mod || !mod.lesson) return "";
