@@ -38,7 +38,13 @@ Every course reviewer in this tracker follows these rules. New courses must meet
 - Math must render: run the KaTeX check on lessons, sheet and all items (0 errors). Avoid `₱` and bare `%`
   inside `\text{}`; write `<`/`>` in math as `\lt`/`\gt` (lessonkit does it for lessons).
 
-## 4. Ship checklist
+## 4. Finals
+
+- No Start or Submit gate. Each item shows its answer when picked (answer only, no worked solution), with Try again and a link to its module.
+- The shared bar `assets/final-bar.js` adds the timer (starts on the first answer), answered and right counts. Every reviewer includes it.
+- The score box sits at the end of the set: per-module counts, Retry my misses, Clear this set.
+
+## 5. Ship checklist
 
 1. `python3 tools/courses/<slug>.py` → `content/<slug>/course.js`
 2. Coverage audit 0 weak; KaTeX 0 errors; no repeated questions; spot-check a sample of items and solutions.

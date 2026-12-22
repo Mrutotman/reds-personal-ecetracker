@@ -19,8 +19,8 @@ a{color:var(--blue)}
 button{font-family:inherit;font-size:15px;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script src="../../assets/themes.js?v=3.5.19"></script><script src="../../assets/reviewer-look.js?v=3.5.19"></script>
-<link rel="stylesheet" href="../../assets/fonts.css?v=3.5.19">
+<script src="../../assets/themes.js?v=3.5.20"></script><script src="../../assets/reviewer-look.js?v=3.5.20"></script>
+<link rel="stylesheet" href="../../assets/fonts.css?v=3.5.20">
 </head>
 <body>
 <style>
@@ -202,11 +202,14 @@ function modQuiz(m){ return D.modules[m-1].quiz; }
 function setItems(s){ return D.finals[s].items; }
 function quizScore(m){ let r=0, done=0; for (const q of modQuiz(m)) if (q.key in S.pick){ done++; if (S.pick[q.key]===q.cor) r++; } return {r, done}; }
 function fin(s){ return S.fin[s] || (S.fin[s] = {ans:{}, sub:false, el:0, run:null}); }
-// Items replaced in a set since it was submitted: their old answers still count, and the new items are not misses.
-function oldSub(s){ const F = S.fin[s], R = D.finals[s].retired || {}; return !!(F && F.sub && Object.keys(R).some(k => k in F.ans)); }
-function finScore(s){ const F = S.fin[s]; if (!F || !F.sub) return null; let r=0; for (const q of setItems(s)) if (F.ans[q.key]===q.cor) r++;
-  for (const [k, c] of Object.entries(D.finals[s].retired || {})) if (F.ans[k]===c) r++; return r; }
-function finDone(s){ const F = S.fin[s]; return F ? setItems(s).filter(q => q.key in F.ans).length : 0; }
+// Drills later replaced by new items: an old answer still counts until the new item in its place is answered.
+function finTally(s){ const F = S.fin[s]; let r=0, done=0; if (!F) return {r, done};
+  const A = F.ans, f = D.finals[s], R = Object.entries(f.retired || {});
+  for (const q of setItems(s)) if (q.key in A){ done++; if (A[q.key]===q.cor) r++; }
+  R.forEach(([k,c],j) => { if (k in A && !(`f${s+1}q${101+j}` in A)){ done++; if (A[k]===c) r++; } });
+  return {r, done}; }
+function finScore(s){ const t = finTally(s); return t.done ? t.r : null; }
+function finDone(s){ return finTally(s).done; }
 function totalItems(){ return D.modules.reduce((a,M)=>a+M.quiz.length,0) + D.finals.reduce((a,f)=>a+f.items.length,0); }
 function correctCount(){
   let c = 0;
@@ -218,7 +221,7 @@ function mastered(m){ return quizScore(m).r >= need(m); }
 function misses(){
   const out = [];
   for (const M of D.modules) for (const q of M.quiz) if (q.key in S.pick && S.pick[q.key]!==q.cor) out.push([M.m, q, "m"]);
-  D.finals.forEach((f,i)=>{ const F = S.fin[i]; if (F && F.sub) for (const q of f.items) if (F.ans[q.key]!==q.cor && !(oldSub(i) && !(q.key in F.ans))) out.push([q.mod, q, "f"+i]); });
+  D.finals.forEach((f,i)=>{ const F = S.fin[i]; if (F) for (const q of f.items) if (q.key in F.ans && F.ans[q.key]!==q.cor) out.push([q.mod, q, "f"+i]); });
   return out;
 }
 function fmt(ms){ const s=Math.floor(ms/1000), h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60; return h+":"+String(m).padStart(2,"0")+":"+String(x).padStart(2,"0"); }
@@ -268,19 +271,19 @@ function quizCard(q, n){
 }
 function finCard(q, n, s){
   const F = fin(s), pick = F.ans[q.key];
-  const st = !F.sub ? (pick===undefined ? "" : "picked") : (pick===q.cor ? "right" : "wrong");
+  const st = pick===undefined ? "" : (pick===q.cor ? "right" : "wrong");
   let h = `<div class="q ${st}" id="q-${q.key}" data-key="${q.key}" data-set="${s}">
    <div class="qhead"><span class="qlab">${n}.</span><span class="badge">Module ${q.mod}: ${D.modules[q.mod-1].short}</span>
-   <span class="qstat ${st}">${F.sub ? (st==="right"?"✓ correct":(pick===undefined?(oldSub(s)?"new item":"✗ unanswered"):"✗ missed")) : ""}</span></div>
+   <span class="qstat ${st}">${st==="right"?"✓ correct":st?"✗ missed":""}</span></div>
    <div class="qtext">${q.q}</div><div class="opts">`;
   q.ch.forEach((c,i)=>{
     let cls = "";
-    if (F.sub){ if (i===q.cor) cls="cor"; else if (i===pick) cls="bad"; }
-    else if (i===pick) cls="sel";
-    h += `<button class="opt ${cls}" data-act="fpick" data-i="${i}" ${F.sub?"disabled":""}><b>(${L[i]})</b>${c}</button>`;
+    if (pick!==undefined){ if (i===q.cor) cls="cor"; else if (i===pick) cls="bad"; }
+    h += `<button class="opt ${cls}" data-act="fpick" data-i="${i}" ${pick!==undefined?"disabled":""}><b>(${L[i]})</b>${c}</button>`;
   });
   h += `</div>`;
-  if (F.sub) h += `<div class="reveal"><div class="ansline">Answer: (${L[q.cor]}) ${q.ch[q.cor]}</div><div class="sol">${q.sol}</div></div>`;
+  if (pick!==undefined) h += `<div class="reveal"><div class="ansline">Answer: (${L[q.cor]}) ${q.ch[q.cor]}</div><div class="sol">${q.sol}</div>
+     <div class="toolbar"><button class="btn small" data-act="fretry">Try again</button> <a class="mini" href="#m${q.mod}">Reread Module ${q.mod} →</a></div></div>`;
   return h + `</div>`;
 }
 function findQ(k){
@@ -317,7 +320,7 @@ function home(){
   let frows = "";
   D.finals.forEach((f,i)=>{
     const r = finScore(i), dn = finDone(i);
-    const tag = r===null ? (dn? `<span class="tag go">${dn}/100 answered</span>` : `<span class="tag no">Not started</span>`) : (r>=PASS ? `<span class="tag ok">Passed</span>` : `<span class="tag go">Below ${PASS}</span>`);
+    const tag = r===null || (dn<100 && r<PASS) ? (dn? `<span class="tag go">${dn}/100 answered</span>` : `<span class="tag no">Not started</span>`) : (r>=PASS ? `<span class="tag ok">Passed</span>` : `<span class="tag go">Below ${PASS}</span>`);
     frows += `<tr><td><a href="#final-${f.set.toLowerCase()}"><b>Set ${f.set}</b></a><div class="bar thin"><div style="width:${r===null?0:r}%"></div></div></td><td class="c">${r===null?"—":r+"/100"}</td><td class="c">${tag}</td></tr>`;
   });
   return `<h1>Advanced Engineering Mathematics for ECE</h1>
@@ -334,7 +337,7 @@ function home(){
   <p class="mini">A module is mastered at 80% of its quiz. Below that, reread the guide sections behind your misses and press <i>Try again</i> on them.</p>
   <h2>Final assessment tracker</h2>
   <table class="tracker"><thead><tr><th>Set</th><th class="c">Score</th><th class="c">Status</th></tr></thead><tbody>${frows}</tbody></table>
-  <p class="mini">Each set mixes all eight modules (12–13 items each) in exam mode: answers stay hidden until you submit. Pass mark ${PASS}/100.</p>
+  <p class="mini">Each set mixes all eight modules (12–13 items each). Each item shows its answer as soon as you click, with a timer running. Pass mark ${PASS}/100.</p>
   <div class="box"><div class="box-title">How to use this reviewer</div><div class="box-body"><ol>
    <li><b>Read the study guide</b> for a module, reworking each worked example on paper, then tick <i>I've studied this guide</i>.</li>
    <li><b>Take the quiz.</b> Each answer grades itself and shows the solution. Aim for 80%.</li>
@@ -374,45 +377,30 @@ function scoreBox(m){
 }
 function refreshScore(){
   const m = curMod(); if (m){ for (const id of ["scorebox","scorebox2"]){ const el = document.getElementById(id); if (el) el.innerHTML = scoreBox(m); } }
-  const s = curSet(); if (s!==null){ const el = document.getElementById("finbar"); if (el) el.innerHTML = finBar(s); }
+  const s = curSet(); if (s!==null){ const el = document.getElementById("scorebox"); if (el) el.innerHTML = finBox(s); }
   renderNav();
 }
 
-function finBar(s){
-  const F = fin(s), dn = finDone(s);
-  if (F.sub){
-    const r = finScore(s);
-    return `<div class="toolbar"><b>Score ${r}/100</b> ${r>=PASS?`<span class="tag ok">Passed</span>`:`<span class="tag go">Below ${PASS}</span>`}
-      <span class="mini">Time used ${fmt(F.el)}</span><button class="btn small" data-act="fretake">Retake this set</button></div>`;
-  }
-  return `<div class="toolbar"><span class="timer" id="clock">${fmt(curEl(s))}</span>
-    <button class="btn small" data-act="tgo">${F.run?"Pause":"Start timer"}</button>
-    <span class="mini">${dn}/100 answered</span>
-    <button class="btn solid small" data-act="fsubask">Submit set</button><span id="subc"></span></div>
-    <div class="bar thin"><div style="width:${dn}%"></div></div>`;
+function finBox(s){
+  const f = D.finals[s], F = fin(s), t = finTally(s);
+  const cells = D.modules.map(M => { const qs = f.items.filter(q=>q.mod===M.m), d = qs.filter(q=>q.key in F.ans).length, r = qs.filter(q=>F.ans[q.key]===q.cor).length;
+    return `<div class="stat"><div class="n">${r}/${qs.length}</div><div class="l"><a href="#m${M.m}">M${M.m}</a>${d<qs.length?` · ${qs.length-d} left`:""}</div></div>`; }).join("");
+  const msg = t.done<100 ? `${100-t.done} item(s) still unanswered.` : (t.r>=PASS ? `<b style="color:var(--green)">Passed (${t.r}/100).</b>` : `<b style="color:var(--red)">${t.r}/100, below ${PASS}.</b> Redo your misses.`);
+  return `<div class="grid4">${cells}</div><div class="bar"><div style="width:${t.r}%"></div></div>
+   <p>Total <b>${t.r}/100</b> (${pct(t.r,t.done)}% of answered). ${msg}</p>
+   <p><button class="btn small" data-act="setretry">Retry my misses</button> <button class="btn r small" data-act="clearask">Clear this set</button><span></span></p>`;
 }
 function finView(s){
-  const f = D.finals[s], F = fin(s);
-  let summary = "";
-  if (F.sub){
-    let cells = "";
-    for (const M of D.modules){
-      const qs = f.items.filter(q=>q.mod===M.m && !(oldSub(s) && !(q.key in F.ans))); const r = qs.filter(q=>F.ans[q.key]===q.cor).length;
-      cells += `<tr><td><a href="#m${M.m}">${M.m}. ${M.short}</a><div class="bar thin"><div style="width:${pct(r,qs.length)}%"></div></div></td><td class="c">${r}/${qs.length}</td><td class="c">${pct(r,qs.length)}%</td></tr>`;
-    }
-    summary = `<h2>Results by module</h2><table class="tracker"><thead><tr><th>Module</th><th class="c">Correct</th><th class="c">%</th></tr></thead><tbody>${cells}</tbody></table>
-     <p class="mini">Modules under 75% are the ones to restudy before the next set. Every missed item is in <a href="#misses">Review my misses</a>.</p>`;
-  }
-  return `<div class="secno">Final assessment</div><h1>Final Set ${f.set}</h1>
-  <p class="lead">100 multiple-choice items across all eight modules, shuffled. Answers stay hidden until you submit; you can change any answer before then. Suggested time: 3 hours 20 minutes (2 minutes per item).</p>
-  <div class="sticky" id="finbar">${finBar(s)}</div>
-  ${summary}
+  const f = D.finals[s];
+  return `<div class="secno">All modules · 100 items · Set ${f.set} of 3</div><h1>Final assessment — Set ${f.set}</h1>
+  <p class="lead">Treat it like the real exam: solve on paper, then click. Each item shows its answer right away, and the timer starts with your first answer.</p>
   ${f.items.map((q,i)=>finCard(q,i+1,s)).join("")}
+  <h2>Score</h2><div id="scorebox"></div>
   <div class="navfoot">${s>0?`<a href="#final-${D.finals[s-1].set.toLowerCase()}">← Set ${D.finals[s-1].set}</a>`:`<a href="#m8">← Module 8</a>`}${s<2?`<a href="#final-${D.finals[s+1].set.toLowerCase()}">Set ${D.finals[s+1].set} →</a>`:`<a href="#misses">Review my misses →</a>`}</div>`;
 }
 function missView(){
   const ms = misses();
-  let h = `<h1>Review my misses</h1><p class="lead">Every item you got wrong in the module quizzes and submitted final sets. Rework each one cold; module items can be retried here.</p>`;
+  let h = `<h1>Review my misses</h1><p class="lead">Every item you got wrong in the module quizzes and final sets. Rework each one cold; items can be retried here.</p>`;
   if (!ms.length) return h + `<p>No misses recorded yet. Items you get wrong will appear here.</p>`;
   for (const M of D.modules){
     const mine = ms.filter(x=>x[0]===M.m); if (!mine.length) continue;
@@ -428,8 +416,6 @@ function missView(){
 // ---------------- timer ----------------
 function curMod(){ const m = /^m(\d)$/.exec(location.hash.slice(1)); return m ? +m[1] : 0; }
 function curSet(){ const m = /^final-([abc])$/.exec(location.hash.slice(1)); return m ? "abc".indexOf(m[1]) : null; }
-function curEl(s){ const F = S.fin[s]; if (!F) return 0; return F.el + (F.run ? Date.now()-F.run : 0); }
-setInterval(()=>{ const s = curSet(); if (s===null) return; const c = $("#clock"); if (c) c.textContent = fmt(curEl(s)); }, 1000);
 
 // ---------------- routing ----------------
 let pendingScroll = null;
@@ -453,13 +439,11 @@ document.addEventListener("click", e => {
   const act = b.dataset.act, qd = b.closest(".q"), k = qd && qd.dataset.key;
   if (act === "pick"){ S.pick[k] = +b.dataset.i; save(); rerender(k); refreshScore(); }
   else if (act === "retry"){ delete S.pick[k]; save(); rerender(k); refreshScore(); }
-  else if (act === "fpick"){ const s = +qd.dataset.set, F = fin(s); if (F.sub) return; F.ans[k] = +b.dataset.i; if (!F.run && !F.el) F.run = Date.now(); save(); rerender(k); refreshScore(); }
-  else if (act === "tgo"){ const s = curSet(), F = fin(s); if (F.run){ F.el += Date.now()-F.run; F.run = null; } else F.run = Date.now(); save(); refreshScore(); }
-  else if (act === "fsubask"){ const s = curSet(), left = 100-finDone(s);
-    $("#subc").innerHTML = ` <span class="confirm">${left?`${left} unanswered (counted wrong).`:""} Submit now? <button class="btn r small" data-act="fsubyes">Yes, submit</button><button class="btn small" data-act="fsubno">Cancel</button></span>`; }
-  else if (act === "fsubno"){ $("#subc").innerHTML = ""; }
-  else if (act === "fsubyes"){ const s = curSet(), F = fin(s); if (F.run){ F.el += Date.now()-F.run; F.run = null; } for (const k of Object.keys(D.finals[s].retired || {})) delete F.ans[k]; F.sub = true; save(); route(); }
-  else if (act === "fretake"){ const s = curSet(); S.fin[s] = {ans:{}, sub:false, el:0, run:null}; save(); route(); }
+  else if (act === "fpick" || act === "fretry"){ const s = +qd.dataset.set, F = fin(s); if (act === "fpick") F.ans[k] = +b.dataset.i; else delete F.ans[k]; save(); rerender(k); refreshScore(); }
+  else if (act === "setretry"){ const s = curSet(), F = fin(s), l = setItems(s).filter(q => q.key in F.ans && F.ans[q.key]!==q.cor); l.forEach(q => delete F.ans[q.key]); save(); if (l[0]) pendingScroll = l[0].key; route(); }
+  else if (act === "clearask"){ b.nextElementSibling.innerHTML = ` <span class="confirm">Clear every answer in this set? <button class="btn r small" data-act="clearscope">Yes, clear</button><button class="btn small" data-act="clearno">Cancel</button></span>`; }
+  else if (act === "clearno"){ b.closest(".confirm").remove(); }
+  else if (act === "clearscope"){ S.fin[curSet()] = {ans:{}, sub:false, el:0, run:null}; save(); route(); }
   else if (act === "resetask"){ $("#resetc").innerHTML = `<span class="confirm">Erase everything? <button class="btn r small" data-act="resetyes">Yes, reset</button><button class="btn small" data-act="resetno">Cancel</button></span>`; }
   else if (act === "resetno"){ $("#resetc").innerHTML = ""; }
   else if (act === "resetyes"){ S = blank(); save(); route(); }
@@ -510,6 +494,6 @@ fetch("data.json").then(r => r.json()).then(d => {
 }).catch(() => { $("#view").innerHTML = `<h1>AEM Reviewer</h1><p>The question bank could not be loaded. Reload the page to try again.</p>`; });
 }
 </script>
-<script src="../../assets/reviewer-home.js?v=3.5.19"></script><link rel="stylesheet" href="../../assets/alive.css?v=3.5.19"><script src="../../assets/alive.js?v=3.5.19"></script><script src="../../assets/alive-tools.js?v=3.5.19"></script><script src="../../assets/savedata.js?v=3.5.19"></script>
+<script src="../../assets/reviewer-home.js?v=3.5.20"></script><link rel="stylesheet" href="../../assets/alive.css?v=3.5.20"><script src="../../assets/alive.js?v=3.5.20"></script><script src="../../assets/alive-tools.js?v=3.5.20"></script><script src="../../assets/savedata.js?v=3.5.20"></script><script src="../../assets/final-bar.js?v=3.5.20"></script>
 </body>
 </html>

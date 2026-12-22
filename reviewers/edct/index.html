@@ -128,8 +128,8 @@ details.lesson>summary{cursor:pointer;color:var(--blue);font-size:15px;margin:4p
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script src="../../assets/themes.js?v=3.5.19"></script><script src="../../assets/reviewer-look.js?v=3.5.19"></script>
-<link rel="stylesheet" href="../../assets/fonts.css?v=3.5.19">
+<script src="../../assets/themes.js?v=3.5.20"></script><script src="../../assets/reviewer-look.js?v=3.5.20"></script>
+<link rel="stylesheet" href="../../assets/fonts.css?v=3.5.20">
 </head>
 <body>
 <div id="app">
@@ -202,7 +202,8 @@ const fmt = ms => { const s=Math.floor(ms/1000), h=Math.floor(s/3600), m=Math.fl
 const fin = s => S.fin[s] || (S.fin[s] = {open:false, start:0, tries:[]});
 const mark = q => { const a = S.a[q.id]; if (!a || a.p == null) return null; return a.p === q.k ? 1 : 0; };
 function modScore(k){ let r=0, done=0, ev=0; for (const q of D.quizzes[k]){ const m = mark(q); if (m !== null){ done++; if (m) r++; } if (S.a[q.id] && S.a[q.id].e) ev++; } return {r, done, ev}; }
-function finBest(s){ return fin(s).tries.length ? Math.max(...fin(s).tries.map(t => t.score)) : null; }
+function finScore(s){ let r=0, done=0; for (const q of D.finals[s]){ const m = mark(q); if (m !== null){ done++; if (m) r++; } } return {r, done, n:D.finals[s].length}; }
+function finBest(s){ const f = finScore(s), l = fin(s).tries.map(t => t.score); if (f.done === f.n) l.push(pct(f.r, f.n)); return l.length ? Math.max(...l) : null; }
 function overall(){
   let ev=0, all=0;
   for (const k of MODS) for (const q of D.quizzes[k]){ all++; if (S.a[q.id] && S.a[q.id].e) ev++; }
@@ -212,7 +213,7 @@ function overall(){
 function misses(){
   const out = [];
   for (const k of MODS) for (const q of D.quizzes[k]) if (mark(q) === 0) out.push(q);
-  D.finals.forEach((f,s) => { if (!fin(s).open) for (const q of f) if (mark(q) === 0) out.push(q); });
+  D.finals.forEach(f => { for (const q of f) if (mark(q) === 0) out.push(q); });
   return out;
 }
 
@@ -229,8 +230,8 @@ function renderNav(){
   }
   h += `<div class="grp">Final assessment</div>`;
   SETN.forEach((n,s) => {
-    const b = finBest(s), F = fin(s);
-    h += `<a href="#set${n.toLowerCase()}" class="${cur==="set"+n.toLowerCase()?"on":""}"><span>Set ${n}</span><span class="pill${b!==null&&b>=PASS?" ok":""}">${F.open ? "taking" : b===null ? "—" : b+"%"}</span></a>`;
+    const b = finBest(s), f = finScore(s);
+    h += `<a href="#set${n.toLowerCase()}" class="${cur==="set"+n.toLowerCase()?"on":""}"><span>Set ${n}</span><span class="pill${b!==null&&b>=PASS?" ok":""}">${f.done ? f.r+"/"+f.n : b===null ? "—" : b+"%"}</span></a>`;
   });
   h += `<div class="grp">Review</div>`;
   h += `<a href="#sheet" class="${cur==="sheet"?"on":""}"><span>Formula sheet</span></a>`;
@@ -242,8 +243,7 @@ function renderSync(){ const el = $("#sync"); if (el) el.textContent = syncNote;
 
 /* ---------------- question card ----------------
    "learn": grades on click, Try again clears the pick (module quizzes, misses)
-   "exam":  final set in progress, pick shown but not graded
-   "done":  graded final set */
+   Final sets use it too: assets/alive.css hides the worked solution there and shows only the answer. */
 function card(q, n, mode){
   const a = S.a[q.id] || {}, pick = a.p;
   const graded = mode === "learn" && pick != null;
@@ -266,7 +266,7 @@ function card(q, n, mode){
   h += `</div>`;
   if (showSol){
     h += `<div class="reveal"><div class="ansline">Answer: (${ABCD[q.k]}) ${q.o[q.k]}</div><div class="sol">${q.e}</div>
-      ${mode === "learn" ? `<div class="selfmark"><button class="btn small" data-act="retry">Try again</button></div>` : ""}</div>`;
+      ${mode === "learn" ? `<div class="selfmark"><button class="btn small" data-act="retry">Try again</button>${curSet() !== null ? ` <a class="mini" href="#m${q.m}">Reread Module ${q.m} →</a>` : ""}</div>` : ""}</div>`;
   }
   return h + `</div>`;
 }
@@ -289,9 +289,8 @@ function home(){
   }
   let frows = "";
   SETN.forEach((n,s) => {
-    const F = fin(s), b = finBest(s);
-    const ans = D.finals[s].filter(q => S.a[q.id] && S.a[q.id].p != null).length;
-    frows += `<tr><td><a href="#set${n.toLowerCase()}"><b>Set ${n}</b></a> — 100 items</td><td>${F.open?`in progress (${ans}/100)`:F.tries.length}</td><td>${b===null?"—":b+"%"}</td><td>${b!==null&&b>=PASS?"✓":""}</td></tr>`;
+    const F = fin(s), b = finBest(s), f = finScore(s);
+    frows += `<tr><td><a href="#set${n.toLowerCase()}"><b>Set ${n}</b></a> — 100 items</td><td>${f.done}/100 answered${F.tries.length?` · ${F.tries.length} past`:""}</td><td>${b===null?"—":b+"%"}</td><td>${b!==null&&b>=PASS?"✓":""}</td></tr>`;
   });
   const next = MODS.find(k => modScore(k).r < MASTER);
   return `<h1>Electronic Devices &amp; Circuit Theory</h1>
@@ -307,14 +306,14 @@ function home(){
   <div class="box"><div class="box-title">How it works</div><div class="box-body"><ul>
    <li><b>Each module</b> runs study guide → 20-item quiz → self-check. The study guide has the circuits, graphs, formulas and worked examples.</li>
    <li><b>Multiple choice</b> grades itself when you click an option and shows the worked solution. <i>Try again</i> clears an item so you can redo it.</li>
-   <li><b>The final assessment</b> has three 100-item sets covering all nine modules. Answers stay hidden until you submit; then every item shows its solution and you get a per-module breakdown.</li>
+   <li><b>The final assessment</b> has three 100-item sets covering all nine modules. Each item shows its answer as soon as you click, a timer runs beside it, and the score box breaks the set down by module.</li>
    <li>Every missed item is collected in <a href="#misses">Review my misses</a> so you can redo it before the next session.</li>
    <li>Your progress saves automatically (to your account when available, otherwise in this browser).</li>
   </ul></div></div>
   <h2>Progress tracker</h2>
   <div class="tw"><table class="tracker"><thead><tr><th>Module</th><th>Guide read</th><th>Items done</th><th>Score /20</th><th>Ever correct</th><th>≥ ${MASTER}</th></tr></thead><tbody>${rows}</tbody></table></div>
   <p class="mini">Move on when you score at least ${MASTER}/20. Otherwise reread the study-guide parts behind your misses and redo them.</p>
-  <div class="tw"><table class="tracker"><thead><tr><th>Final assessment</th><th>Attempts</th><th>Best score</th><th>≥ ${PASS}%</th></tr></thead><tbody>${frows}</tbody></table></div>
+  <div class="tw"><table class="tracker"><thead><tr><th>Final assessment</th><th>Progress</th><th>Best score</th><th>≥ ${PASS}%</th></tr></thead><tbody>${frows}</tbody></table></div>
   <div class="box box-tip"><div class="box-title">Study rules that make the hours count</div><div class="box-body"><ol>
    <li><b>Retrieve before you reread.</b> Try the quiz items cold; struggling to recall is what makes it stick.</li>
    <li><b>Rework, don't just read, the worked examples.</b> Cover the solution, solve, then compare.</li>
@@ -371,7 +370,7 @@ function scoreBox(k){
 }
 function refreshScore(){
   const k = curMod(); if (k){ const el = $("#scorebox"); if (el) el.innerHTML = scoreBox(k); }
-  const s = curSet(); if (s !== null){ const c = $("#cnt"); if (c) c.textContent = D.finals[s].filter(q => S.a[q.id] && S.a[q.id].p != null).length + "/100 answered"; }
+  const s = curSet(); if (s !== null){ const el = $("#scorebox"); if (el) el.innerHTML = setScore(s); }
   renderNav();
 }
 
@@ -381,40 +380,27 @@ function setBody(qs, mode){
   return body;
 }
 function setView(s){
-  const F = fin(s), qs = D.finals[s], n = SETN[s];
-  const h = `<div class="secno">Final assessment · Set ${n} of 3</div><h1>Modules 1–9 · 100 items</h1>`;
-  const last = F.tries[F.tries.length-1];
-  if (!F.open && !last){
-    return h + `<div class="box"><div class="box-title">Before you start</div><div class="box-body"><ul>
-      <li>100 multiple-choice items in module order: about 40 concept items and 60 problems.</li>
-      <li>Calculator and scratch paper only, no notes. At about 1 min 20 s per item, the set takes roughly 2 hours.</li>
-      <li>Answers save as you go, so you can leave and come back. Nothing is graded until you submit.</li>
-      <li>Pass mark: ${PASS}%. Every correct answer counts toward your overall progress.</li></ul>
-      <p><button class="btn solid" data-act="begin">Start Set ${n}</button></p></div></div>`;
-  }
-  if (F.open){
-    const ans = qs.filter(q => S.a[q.id] && S.a[q.id].p != null).length;
-    return h + `<div class="examsticky"><div class="timer"><span>Time</span><span class="clock" id="clock">${fmt(Date.now()-F.start)}</span></div><span id="cnt" class="mini">${ans}/100 answered</span><span style="flex:1"></span><button class="btn solid" data-act="submitask">Submit for grading</button><span id="subc"></span></div>
-      ${setBody(qs, "exam")}<p style="margin-top:24px"><button class="btn solid" data-act="submitask">Submit for grading</button><span id="subc2"></span></p>`;
-  }
-  const mods = MODS.map(k => { const m = last.mods[k] || [0,0]; const p = pct(m[0],m[1]); return `<tr><td><a href="#m${k}">Module ${k}</a> — ${SHORT[k]}</td><td><div class="scorebar"><div style="width:${p}%;background:${p>=PASS?"var(--green)":"var(--red)"}"></div></div></td><td>${m[0]}/${m[1]}</td></tr>`; }).join("");
-  return h + `<div class="grid4">
-    <div class="stat"><div class="n">${last.score}%</div><div class="l">score · attempt ${F.tries.length}</div></div>
-    <div class="stat"><div class="n">${last.right}/100</div><div class="l">correct</div></div>
-    <div class="stat"><div class="n">${fmt(last.ms)}</div><div class="l">time taken</div></div>
-    <div class="stat"><div class="n">${finBest(s)}%</div><div class="l">best score</div></div></div>
-   <p>${last.score >= PASS ? `<b style="color:var(--green)">Passed (${last.score}%).</b> Review the misses below, then try another set.` : `<b style="color:var(--red)">${last.score}% — below ${PASS}%.</b> The breakdown shows which modules to revisit before retaking.`}</p>
-   <div class="tw"><table class="mods" style="width:100%"><thead><tr><th>Module</th><th>Score</th><th></th></tr></thead><tbody>${mods}</tbody></table></div>
-   ${F.tries.length > 1 ? `<p class="mini">Attempts: ${F.tries.map((t,i) => `#${i+1} ${t.score}% (${new Date(t.at).toLocaleDateString()})`).join(" · ")}</p>` : ""}
-   <p><label style="font-size:15px"><input type="checkbox" id="onlywrong"> Show only the items I missed</label>
-   <span style="float:right"><button class="btn solid" data-act="retakeask">Retake Set ${n}</button><span id="retc"></span></span></p>
-   <div id="setbody">${setBody(qs, "done")}</div>
+  const n = SETN[s];
+  return `<div class="secno">All modules · 100 items · Set ${n} of 3</div><h1>Final assessment — Set ${n}</h1>
+   <p class="lead">Treat it like the real exam: solve on paper, then click. Each item shows its answer right away, and the timer starts with your first answer.</p>
+   ${setBody(D.finals[s], "learn")}
+   <h2>Score</h2><div id="scorebox"></div>
    <div class="navfoot">${s>0?`<a href="#set${SETN[s-1].toLowerCase()}">← Set ${SETN[s-1]}</a>`:`<a href="#m9">← Module 9</a>`}${s<2?`<a href="#set${SETN[s+1].toLowerCase()}">Set ${SETN[s+1]} →</a>`:`<a href="#misses">Review my misses →</a>`}</div>`;
+}
+function setMods(s){ const o = {}; for (const q of D.finals[s]){ const m = mark(q), t = o[q.m] = o[q.m] || [0,0,0]; t[1]++; if (m !== null) t[2]++; if (m) t[0]++; } return o; }
+function setScore(s){
+  const f = finScore(s), p = pct(f.r, f.n), by = setMods(s), T = fin(s).tries;
+  const cells = MODS.map(k => { const m = by[k] || [0,0,0]; return `<div class="stat"><div class="n">${m[0]}/${m[1]}</div><div class="l"><a href="#m${k}">M${k}</a>${m[2]<m[1]?` · ${m[1]-m[2]} left`:""}</div></div>`; }).join("");
+  const msg = f.done < f.n ? `${f.n-f.done} item(s) still unanswered.` : p >= PASS ? `<b style="color:var(--green)">Passed (${p}%).</b>` : `<b style="color:var(--red)">${p}%, below ${PASS}%.</b> Redo your misses.`;
+  return `<div class="grid4">${cells}</div><div class="scorebar b"><div style="width:${p}%"></div></div>
+   <p>Total <b>${f.r}/${f.n}</b> (${pct(f.r, f.done)}% of answered). ${msg}</p>
+   ${T.length ? `<p class="mini">Past scores: ${T.map(t => `${t.score}% (${new Date(t.at).toLocaleDateString()})`).join(" · ")}</p>` : ""}
+   <p><button class="btn small" data-act="setretry">Retry my misses</button> <button class="btn r small" data-act="clearask">Clear this set</button><span></span></p>`;
 }
 
 function missView(){
   const ms = misses();
-  let h = `<h1>Review my misses</h1><p class="lead">Every item whose latest answer was wrong, from module quizzes and graded final sets. Use <i>Try again</i> and redo each one cold; a correct answer clears it and counts toward your progress.</p>`;
+  let h = `<h1>Review my misses</h1><p class="lead">Every item whose latest answer was wrong, from module quizzes and final sets. Use <i>Try again</i> and redo each one cold; a correct answer clears it and counts toward your progress.</p>`;
   if (!ms.length) return h + `<p>No misses recorded yet. Items you get wrong will appear here.</p>`;
   for (const k of MODS){
     const mine = ms.filter(q => q.m === k); if (!mine.length) continue;
@@ -441,7 +427,6 @@ function route(keep){
   else window.scrollTo(0, keep ? y : 0);
 }
 window.addEventListener("hashchange", () => route(false));
-setInterval(() => { const s = curSet(), c = $("#clock"); if (s !== null && c && fin(s).open) c.textContent = fmt(Date.now() - fin(s).start); }, 1000);
 
 /* ---------------- events ---------------- */
 document.addEventListener("click", e => {
@@ -456,20 +441,16 @@ document.addEventListener("click", e => {
   else if (act === "retry"){ if (S.a[id]) S.a[id].p = null; save(); rerenderCard(id); }
   else if (act === "retryall"){ const k = curMod(); D.quizzes[k].forEach(q => { if (mark(q) === 0) S.a[q.id].p = null; }); save(); route(true); }
   else if (act === "goto"){ e.preventDefault(); const el = document.getElementById("q-"+b.dataset.k); if (el){ el.scrollIntoView({block:"center"}); el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); } }
-  else if (act === "begin"){ const s = curSet(), F = fin(s); F.open = true; F.start = Date.now(); D.finals[s].forEach(q => { if (S.a[q.id]) S.a[q.id].p = null; }); save(); route(false); }
-  else if (act === "submitask"){
-    const s = curSet(), blanks = D.finals[s].filter(q => !S.a[q.id] || S.a[q.id].p == null).length;
-    const box = b.nextElementSibling;
-    if (box) box.innerHTML = ` <span class="confirm">${blanks ? blanks + " blank item(s) will count as wrong. " : ""}Submit now? <button class="btn solid small" data-act="submityes">Yes, submit</button><button class="btn small" data-act="cancel">Cancel</button></span>`;
+  else if (act === "setretry"){
+    const l = D.finals[curSet()].filter(q => mark(q) === 0); l.forEach(q => { S.a[q.id].p = null; }); save(); if (l[0]) pendingScroll = l[0].id; route(true);
+  }
+  else if (act === "clearask"){ b.nextElementSibling.innerHTML = ` <span class="confirm">Clear every answer in this set? A finished score is kept. <button class="btn r small" data-act="clearscope">Yes, clear</button><button class="btn small" data-act="cancel">Cancel</button></span>`; }
+  else if (act === "clearscope"){
+    const s = curSet(), f = finScore(s);
+    if (f.done === f.n) fin(s).tries.push({score: pct(f.r, f.n), right: f.r, at: Date.now(), ms: 0, mods: setMods(s)});
+    D.finals[s].forEach(q => { if (S.a[q.id]) S.a[q.id].p = null; }); save(); route(false);
   }
   else if (act === "cancel"){ const c = b.closest(".confirm"); if (c) c.remove(); }
-  else if (act === "submityes"){
-    const s = curSet(), F = fin(s), mods = {}; let right = 0;
-    D.finals[s].forEach(q => { const a = S.a[q.id] || (S.a[q.id] = {p:null, e:0, n:0}); mods[q.m] = mods[q.m] || [0,0]; mods[q.m][1]++; if (a.p != null) a.n = (a.n||0) + 1; if (a.p === q.k){ right++; mods[q.m][0]++; a.e = 1; } });
-    F.tries.push({score: Math.round(100*right/D.finals[s].length), right, at: Date.now(), ms: Date.now() - F.start, mods});
-    F.open = false; save(); route(false);
-  }
-  else if (act === "retakeask"){ $("#retc").innerHTML = ` <span class="confirm">Start a new attempt? Past scores stay. <button class="btn solid small" data-act="begin">Yes, retake</button><button class="btn small" data-act="cancel">Cancel</button></span>`; }
   else if (act === "resetask"){ $("#resetc").innerHTML = ` <span class="confirm">Erase everything? <button class="btn r small" data-act="resetyes">Yes, reset</button><button class="btn small" data-act="cancel">Cancel</button></span>`; }
   else if (act === "resetyes"){ S = blank(); save(); route(false); }
   else if (act === "export"){ exportProgress(); }
@@ -480,7 +461,6 @@ document.addEventListener("change", e => {
   const b = e.target;
   if (b.id === "impfile" && b.files && b.files[0]){ importProgress(b.files[0]); b.value = ""; return; }
   if (b.dataset.act === "read"){ S.read[curMod()] = b.checked; save(); }
-  if (b.id === "onlywrong"){ const s = curSet(); D.finals[s].forEach(q => { const el = document.getElementById("q-"+q.id); if (el) el.style.display = b.checked && mark(q) === 1 ? "none" : ""; }); }
 });
 function bnote(t){ const el = document.getElementById("bnote"); if (el) el.textContent = t; }
 async function exportProgress(){
@@ -513,13 +493,13 @@ function importProgress(file){
     const [qr, lr] = await Promise.all([fetch("data/questions.json"), fetch("data/lessons.json")]);
     D = await qr.json(); LES = await lr.json();
     for (const k of MODS) D.quizzes[k].forEach(q => BYID[q.id] = q);
-    D.finals.forEach(f => f.forEach(q => BYID[q.id] = q));
+    D.finals.forEach(f => f.forEach(q => { BYID[q.id] = q; const a = S.a[q.id]; if (a && a.p === q.k) a.e = 1; }));   // picks from a set in progress before finals graded per item
     route(false);
     initDb();
   } catch(e){ $("#view").innerHTML = `<h1>EDCT Tracker</h1><p class="lead">The question bank could not be loaded. Reload the page to try again.</p>`; }
 })();
 }
 </script>
-<script src="../../assets/reviewer-home.js?v=3.5.19"></script><link rel="stylesheet" href="../../assets/alive.css?v=3.5.19"><script src="../../assets/alive.js?v=3.5.19"></script><script src="../../assets/alive-tools.js?v=3.5.19"></script><script src="../../assets/savedata.js?v=3.5.19"></script>
+<script src="../../assets/reviewer-home.js?v=3.5.20"></script><link rel="stylesheet" href="../../assets/alive.css?v=3.5.20"><script src="../../assets/alive.js?v=3.5.20"></script><script src="../../assets/alive-tools.js?v=3.5.20"></script><script src="../../assets/savedata.js?v=3.5.20"></script><script src="../../assets/final-bar.js?v=3.5.20"></script>
 </body>
 </html>
