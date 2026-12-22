@@ -7,7 +7,7 @@
   const SECTIONS = { summary: "Overall progress", thissem: "This semester", due: "Due for review", curriculum: "Curriculum" };
 
   // ───────── state ─────────
-  const blankUI = () => ({ aliveMotion: true, aliveSound: false, aliveVol: 60, aliveExplain: "now", theme: "latex", font: "latex", look: 2, vars: {}, status: DEF_STATUS.slice(), cview: "cards",
+  const blankUI = () => ({ aliveMotion: true, aliveSound: false, aliveVol: 60, aliveExplain: "now", theme: "latex", font: "sans", look: 3, vars: {}, status: DEF_STATUS.slice(), cview: "cards",
     home: Object.keys(SECTIONS).map(k => [k, 1]),
     lessonFont: "sans", mathScale: 1.1, width: "normal", solOpen: false,
     examShuffle: { items: false, choices: false }, finalMinutes: 0, examCfg: {} });
@@ -19,6 +19,7 @@
     s.ui.home = s.ui.home.filter(h => h[0] in SECTIONS);
     for (const k of Object.keys(SECTIONS)) if (!s.ui.home.some(h => h[0] === k)) s.ui.home.push([k, 1]);
     if (!(oldUI.look >= 2) && o && o.ui) { if (s.ui.theme === "auto") s.ui.theme = "latex"; s.ui.font = "latex"; s.ui.look = 2; }   // v3.2: LaTeX look becomes the default
+    if (o && o.ui && !(s.ui.look >= 3)) { s.ui.font = "sans"; s.ui.look = 3; }                    // v3.5: sans-serif becomes the default font
     return s; };
   let S = norm(load(LS, null));
   if (!localStorage.getItem(LS)) {                          // migrate v1
@@ -87,13 +88,16 @@
   function applyLook() {
     const v = themeVars(), st = document.documentElement.style;
     for (const [k] of THEME_VARS) st.setProperty("--" + k, v[k]);
-    st.fontSize = L.font + "px";
+    const F = window.fontOf(S.ui.font || "sans");
+    st.fontSize = (L.font * (F.scale || 1)).toFixed(2) + "px";
+    st.setProperty("--ufont", F.stack);
     document.body.classList.toggle("compact", L.density === "compact");
-    for (const f of ["latex", "serif", "sans"]) document.body.classList.toggle("font-" + f, (S.ui.font || "latex") === f);
+    for (const f of ["latex", "serif", "sans"]) document.body.classList.toggle("font-" + f, F.id === f);
+    document.body.classList.toggle("font-custom", !["latex", "serif", "sans"].includes(F.id));
     document.body.classList.toggle("wide", S.ui.width === "wide");
     st.setProperty("--math", S.ui.mathScale || 1.1);
     const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = v.card;
-    try { localStorage.setItem("ecet-lookcache", JSON.stringify({ v: Object.fromEntries(THEME_VARS.map(([k]) => [k, v[k]])), f: L.font })); } catch (e) {}
+    try { localStorage.setItem("ecet-lookcache", JSON.stringify({ v: Object.fromEntries(THEME_VARS.map(([k]) => [k, v[k]])), f: L.font * (F.scale || 1), ff: F.stack })); } catch (e) {}
   }
   mq.addEventListener("change", () => { applyLook(); });
 
@@ -184,7 +188,6 @@
     if (c.elective) out.push(`<span class="chip">${c.slot ? "ECE Elective " + c.slot : "elective"}</span>`);
     if (c.content) out.push(`<span class="chip rev" data-rev="${esc(c.code)}">reviewer</span>`);
     else if (c.kind === "board" && !lock) out.push(`<span class="chip need">no reviewer</span>`);
-    if (S.grade[c.code]) out.push(`<span class="chip">grade ${esc(S.grade[c.code])}</span>`);
     return out.join("");
   }
   const dots = c => c.modules.map((_, i) => `<span class="dot s${mod(c, i).s}" title="M${i + 1}"></span>`).join("");
@@ -213,11 +216,10 @@
   function viewCourse(code) {
     const c = byCode[code]; if (!c) return `<p>Unknown course.</p>`;
     const lock = isLocked(c);
-    let h = `<p class="small"><a href="#/">← Home</a>${c.reviewer ? ` · <a href="${link(c)}">← Back to reviewer</a>` : ""}</p><h1>${esc(c.code)} · ${esc(c.title)}</h1>
+    let h = `<p class="small"><a href="#/">← Home</a></p><h1>${esc(c.code)} · ${esc(c.title)}</h1>
       <p class="mute">${c.elective ? (c.slot ? "ECE Elective " + c.slot : "Elective") + " · " : ""}Year ${c.y}, ${esc(termName(c.s))} · ${c.units} units` +
       ((c.pre || []).length ? ` · Prereq: ${c.pre.map(p => byCode[p] ? `<a href="${link(byCode[p])}">${esc(p)}</a>` : esc(p)).join(", ")}` : "") + `</p><div class="toolbar">`;
     if (c.y > curYear()) h += `<button data-act="unlock">${lock ? "Unlock this course" : "Lock again"}</button>`;
-    h += `<label class="small mute">Final grade <input data-act="grade" size="5" value="${esc(S.grade[c.code] || "")}" placeholder="e.g. 1.25"></label>`;
     if (!c.content && c.kind === "board") h += `<span class="chip need">No reviewer yet — modules follow the CHED syllabus</span>`;
     h += `</div>`;
     if (c.content) h += `<div id="studyblock" class="mute small">Loading reviewer…</div>`;
@@ -231,7 +233,7 @@
       const st = mod(c, i);
       h += `<tr data-i="${i}"><td>${i + 1}</td><td>${esc(m[0])}${m[2] && m[2].gap ? ` <span class="chip gap" title="Topic in the syllabus that your reviewer does not cover yet">not in reviewer</span>` : ""}
         ${isDue(st) ? ` <span class="chip need">review due</span>` : ""}<span class="warn-slot"></span>
-        <textarea data-act="note" rows="1" placeholder="notes, weak spots, page refs">${esc(st.n || "")}</textarea></td>
+</td>
         <td><select class="st" data-act="s" data-s="${st.s}">${[0, 1, 2, 3].map(k => `<option value="${k}" ${k === st.s ? "selected" : ""}>${stName(k)}</option>`).join("")}</select></td>
         ${c.content ? `<td class="quiz small">…</td><td>${m[2] && m[2].gap ? "" : `<a class="btnlike sm" href="${c.reviewer ? `#/r/${encodeURIComponent(c.code)}?m=${i + 1}` : `#/c/${encodeURIComponent(c.code)}/m/${i + 1}`}">Study</a>`}</td>` : ""}
         <td class="hide-sm"><span class="conf">${[1, 2, 3, 4, 5].map(k => `<b data-act="c" data-v="${k}" class="${k <= st.c ? "on" : ""}">★</b>`).join("")}</span></td>
@@ -293,7 +295,8 @@
     </div>
 
     <h2>Reading & exams</h2><div class="card form"><div class="two">
-      <label>Font<select data-act="ui" data-k="font">${[["latex", "LaTeX (Computer Modern)"], ["serif", "Serif"], ["sans", "Sans-serif"]].map(([v, l]) => `<option value="${v}" ${(S.ui.font || "latex") === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+      <label>Font<select data-act="ui" data-k="font">${[...new Set(window.FONT_LIST.map(f => f.group))].map(g => `<optgroup label="${g}">${window.FONT_LIST.filter(f => f.group === g).map(f => `<option value="${f.id}" ${window.fontOf(S.ui.font).id === f.id ? "selected" : ""}>${esc(f.name)}</option>`).join("")}</optgroup>`).join("")}</select>
+        <span class="small mute fprev">The quick brown fox · V = IR · 0123456789</span></label>
       <label>Page width<select data-act="ui" data-k="width">${[["normal", "Normal"], ["wide", "Wide"]].map(([v, l]) => `<option value="${v}" ${S.ui.width === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
       <label>Math size <input type="range" min="0.9" max="1.6" step="0.05" value="${S.ui.mathScale}" data-act="ui" data-k="mathScale"></label>
       <label><span><input type="checkbox" data-act="ui" data-k="solOpen" ${S.ui.solOpen ? "checked" : ""}> Open solutions automatically after answering</span></label>
@@ -353,8 +356,8 @@
       nav = "";
       const code = parts[1], c = byCode[code];
       if (!$("#app").children.length) $("#app").innerHTML = `<p class="mute">Loading…</p>`;   // keep the old page up meanwhile, so the scroll isn't lost
-      // A course with a reviewer opens straight into it; ?status shows the module status / notes / grade page.
-      if (!parts[2] && c && c.reviewer && !q.has("status")) { html = viewReviewer(code, q); rv = true; }
+      // A course with a reviewer opens straight into it.
+      if (!parts[2] && c && c.reviewer) { html = viewReviewer(code, q); rv = true; }
       else if (parts[2] === "m") html = await study.viewModule(code, +parts[3]);
       else if (parts[2] === "sheet") html = await study.viewSheet(code);
       else if (parts[2] === "final") { await study.startFinal(code, parts[3]); return; }
@@ -410,9 +413,8 @@
     const c = byCode[code]; if (!c || !c.reviewer) return `<p>No reviewer for this course.</p>`;
     const m = q.get("m"), hash = m ? (c.kind === "drill" ? "#day" : "#m") + m : "";
     return `<div class="rv-bar"><a href="#/">← Home</a><b>${c.kind === "drill" ? "" : esc(c.code) + " · "}${esc(c.title)}</b>
-      <a class="small" href="${link(c)}?status">${c.kind === "drill" ? "Day-by-day scores" : "Status, notes &amp; grade"}</a>
       <a class="small" href="${esc(c.reviewer.path)}${hash}" target="_blank" rel="noopener">Open in new tab ↗</a></div>
-      <iframe class="rv-frame" src="${esc(c.reviewer.path)}?v=3.4.12${hash}" title="${esc(c.title)} reviewer"></iframe>`;
+      <iframe class="rv-frame" src="${esc(c.reviewer.path)}?v=3.5.0${hash}" title="${esc(c.title)} reviewer"></iframe>`;
   }
   async function drillPage(c) {
     const C = await study.course(c.content); if (!C) return `<p>Content missing.</p>`;

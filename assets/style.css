@@ -197,3 +197,8 @@ ul.where{margin:2px 0 12px;padding-left:24px;color:var(--ink)}ul.where li{margin
 .elx-row:has(input:disabled){opacity:.5;cursor:not-allowed}
 .elx .row{display:flex;justify-content:space-between;align-items:center;gap:10px}.elx-slot{margin-left:6px;font-weight:500}
 .elx-slot[hidden],.elx-swap[hidden]{display:none!important}
+
+body{font-family:var(--ufont,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif)}
+body.font-custom select,body.font-custom input,body.font-custom textarea,body.font-custom button,body.font-custom .btnlike,body.font-sans select,body.font-sans input,body.font-sans textarea,body.font-sans button{font-family:inherit}
+.fprev{font-family:var(--ufont);font-size:1rem;color:var(--ink)}
+.form .two{align-items:start}.form label>select,.form label>input{align-self:start}

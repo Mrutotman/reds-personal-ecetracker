@@ -21,8 +21,9 @@
     const base = theme === "auto" ? (mq.matches ? T.dark : T.light) : (T[theme] || T.latex || T.light);
     if (!base) return "";
     const v = Object.assign({}, base, ui.vars || {});
-    const font = FONTS[ui.font || "latex"] || FONTS.latex;
-    const zoom = (L.font || 15) / 15, math = (ui.mathScale || 1.1) / 1.1;
+    const F = window.fontOf ? window.fontOf(ui.look >= 3 ? ui.font : "sans") : { stack: FONTS.sans };
+    const font = F.stack;
+    const zoom = (L.font || 15) * (F.scale || 1) / 15, math = (ui.mathScale || 1.1) / 1.1;
     const P = "var(--paper)";
     return `
 :root{--bg:${v.bg};--paper:${v.card};--ink:${v.ink};--muted:${v.mute};--rule:${v.line};
