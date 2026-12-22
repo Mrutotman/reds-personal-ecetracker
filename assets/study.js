@@ -173,10 +173,10 @@ window.Study = function (api) {
       const C = await course(x.slug); if (!C) continue;
       const on = pre ? pre === x.code : (cfg.courses || []).includes(x.slug);
       h += `<details class="pick" ${on ? "open" : ""}><summary><label><input type="checkbox" data-ex="course" value="${x.slug}" ${on ? "checked" : ""}> <b>${esc(C.code)}</b> ${esc(C.title)}</label></summary>
-        <div class="mods">${C.modules.map(m => `<label class="small"><input type="checkbox" data-ex="mod" data-slug="${x.slug}" value="${m.n}" ${on ? "checked" : ""}> M${m.n}. ${esc(m.short || m.title)}</label>`).join("")}</div></details>`;
+        <div class="mods">${C.modules.map(m => `<label class="small"><input type="checkbox" data-ex="mod" data-slug="${x.slug}" value="${m.n}" ${on ? "checked" : ""}> M${m.n}. ${esc(m.short || m.title)} <span class="mute" data-excount="${x.slug}:${m.n}"></span></label>`).join("")}</div></details>`;
     }
     h += `<div class="two">
-      <label>Number of items<input type="number" min="1" max="500" id="ex-n" value="${cfg.n || 50}"></label>
+      <label>Number of items<input type="number" min="1" max="500" id="ex-n" value="${cfg.n || 50}"><span id="ex-hint" class="small"></span></label>
       <label>Time limit (minutes, 0 = none)<input type="number" min="0" max="600" id="ex-t" value="${cfg.t ?? 60}"></label>
       <label>Item pool<select id="ex-pool">${[["quiz", "Module quizzes"], ["finals", "Finals sets"], ["both", "Both"]].map(([v, l]) => `<option value="${v}" ${cfg.pool === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
       <label>Which items<select id="ex-which">${[["all", "All"], ["new", "Never answered"], ["miss", "Ones I missed"], ["newmiss", "Never answered + missed"]].map(([v, l]) => `<option value="${v}" ${cfg.which === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
@@ -184,8 +184,53 @@ window.Study = function (api) {
       <label><span><input type="checkbox" id="ex-sc" ${cfg.sc ? "checked" : ""}> Shuffle choices</span></label>
       <label><span><input type="checkbox" id="ex-bal" ${cfg.bal !== false ? "checked" : ""}> Spread evenly across modules</span></label>
       </div><div><button class="pri" data-act="ex-start">Start exam</button> <span id="ex-msg" class="small"></span></div></div>`;
+    setTimeout(examHint, 0);
     if (S().exams.length) h += `<h2>History</h2><div class="card"><table><tbody>${S().exams.slice(-15).reverse().map(e => `<tr><td>${new Date(e.at).toLocaleString()}</td><td>${esc(e.title)}</td><td>${e.right}/${e.total}</td><td><b>${e.score}%</b></td><td>${fmtTime(e.secs)}</td></tr>`).join("")}</tbody></table></div>`;
     return h;
+  }
+  // Item filter shared by the builder and the module-count hint.
+  function itemFilter(slug, which) {
+    return it => it.type === "mcq" && (() => { const a = ans(slug, it.id);
+      return which === "all" || (which === "new" && !a) || (which === "miss" && a && a.ok === 0) || (which === "newmiss" && (!a || a.ok === 0)); })();
+  }
+  // Usable items per module, for the current pool and filter.
+  async function moduleCounts(slug, pool, which) {
+    const C = await course(slug), ok = itemFilter(slug, which), cnt = {};
+    C.modules.forEach(m => { cnt[m.n] = 0; });
+    if (pool !== "finals") C.modules.forEach(m => { cnt[m.n] += m.items.filter(ok).length; });
+    if (pool !== "quiz") C.finals.forEach(f => f.items.filter(ok).forEach(it => { if (it.n in cnt) cnt[it.n]++; }));
+    return cnt;
+  }
+  // Live hint: the fewest modules that can supply the requested number of items.
+  let hintSeq = 0;
+  async function examHint() {
+    const out = document.getElementById("ex-hint"); if (!out) return;
+    const seq = ++hintSeq, n = Math.max(1, +$("#ex-n").value || 0), pool = $("#ex-pool").value, which = $("#ex-which").value;
+    const slugs = [...document.querySelectorAll('[data-ex="course"]:checked')].map(x => x.value);
+    const all = [], chosen = [], rest = [];
+    for (const slug of [...new Set(slugs.concat([...document.querySelectorAll('[data-ex="mod"]:checked')].map(x => x.dataset.slug)))]) {
+      const cnt = await moduleCounts(slug, pool, which); if (seq !== hintSeq) return;
+      for (const [m, k] of Object.entries(cnt)) {
+        const span = document.querySelector(`[data-excount="${slug}:${m}"]`); if (span) span.textContent = `(${k})`;
+        all.push(k);
+        if (document.querySelector(`[data-ex="mod"][data-slug="${slug}"][value="${m}"]`)?.checked) chosen.push(k); else rest.push(k);
+      }
+    }
+    if (!all.length) { out.textContent = " Tick a course to see how many modules this exam needs."; out.className = "small mute"; return; }
+    const need = (arr) => { let sum = 0, k = 0; for (const v of [...arr].sort((a, b) => b - a)) { if (sum >= n) break; sum += v; k++; } return sum >= n ? k : null; };
+    const kAll = need(all), have = chosen.reduce((a, b) => a + b, 0), totalAll = all.reduce((a, b) => a + b, 0);
+    const avg = Math.round(totalAll / all.length);
+    let msg, warn = false;
+    if (kAll === null) { msg = ` Not enough items: all ${all.length} modules of the ticked courses have only ${totalAll}. Lower the number to ${totalAll} or tick another course.`; warn = true; }
+    else {
+      msg = ` ${n} items need at least ${kAll} module${kAll > 1 ? "s" : ""} (about ${avg} usable items per module). Selected: ${chosen.length} module${chosen.length === 1 ? "" : "s"}, ${have} items`;
+      if (have < n) {
+        let sum = have, more = 0; for (const v of [...rest].sort((a, b) => b - a)) { if (sum >= n) break; sum += v; more++; }
+        msg += ` — not enough: tick at least ${more} more module${more === 1 ? "" : "s"} or lower the number to ${have}.`; warn = true;
+      }
+      else msg += " — enough.";
+    }
+    out.textContent = msg; out.className = "small " + (warn ? "warn" : "mute");
   }
   async function buildExam() {
     const pool = $("#ex-pool").value, which = $("#ex-which").value, n = Math.max(1, +$("#ex-n").value || 50);
@@ -195,8 +240,7 @@ window.Study = function (api) {
     const groups = [];
     for (const slug of cfg.courses) {
       const C = await course(slug), mods = new Set([...document.querySelectorAll(`[data-ex="mod"][data-slug="${slug}"]:checked`)].map(x => +x.value));
-      const pick = it => it.type === "mcq" && mods.has(it.n) && (() => { const a = ans(slug, it.id);
-        return which === "all" || (which === "new" && !a) || (which === "miss" && a && a.ok === 0) || (which === "newmiss" && (!a || a.ok === 0)); })();
+      const okIt = itemFilter(slug, which), pick = it => mods.has(it.n) && okIt(it);
       const byN = {};
       if (pool !== "finals") C.modules.forEach(m => m.items.filter(pick).forEach(it => (byN[it.n] ||= []).push([slug, it.id])));
       if (pool !== "quiz") C.finals.forEach(f => f.items.filter(pick).forEach(it => (byN[it.n] ||= []).push([slug, it.id])));
@@ -265,9 +309,11 @@ window.Study = function (api) {
   }
   function onChange(el) {
     if (el.dataset.act === "q-type") { const c = el.closest(".q"); const a = ans(c.dataset.slug, c.dataset.id) || {}; setAns(c.dataset.slug, c.dataset.id, Object.assign({}, a, { p: el.value })); return true; }
-    if (el.dataset.ex === "course") { el.closest("details").querySelectorAll('[data-ex="mod"]').forEach(x => x.checked = el.checked); if (el.checked) el.closest("details").open = true; return true; }
+    if (el.dataset.ex === "course") { el.closest("details").querySelectorAll('[data-ex="mod"]').forEach(x => x.checked = el.checked); if (el.checked) el.closest("details").open = true; examHint(); return true; }
+    if (el.dataset.ex === "mod" || ["ex-n", "ex-pool", "ex-which"].includes(el.id)) { examHint(); return el.dataset.ex === "mod"; }
     return false;
   }
+  document.addEventListener("input", e => { if (e.target.id === "ex-n") examHint(); });
   // exam clock
   setInterval(() => {
     const c = document.getElementById("clock"); if (!c) return;

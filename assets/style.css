@@ -188,3 +188,4 @@ body.font-latex .side .brand{font-size:1.35rem}
 /* lesson "where" symbol lists and wider display math */
 ul.where{margin:2px 0 12px;padding-left:24px;color:var(--ink)}ul.where li{margin:2px 0}
 .lesson .katex-display{margin:.8em 0}
+#ex-hint{display:block;margin-top:.35rem;line-height:1.4;font-weight:400}#ex-hint.warn{color:var(--bad)}
