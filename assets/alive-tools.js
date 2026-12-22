@@ -18,7 +18,8 @@
   });
   async function idb(mode, fn) { const db = await dbP; if (!db) return null; return new Promise(res => { try { const st = db.transaction("ink", mode).objectStore("ink"), q = fn(st); q.onsuccess = () => res(q.result ?? null); q.onerror = () => res(null); } catch (e) { res(null); } }); }
   const inkGet = k => idb("readonly", s => s.get(k));
-  const inkSet = (k, v) => idb("readwrite", s => (v && v.length ? s.put(v, k) : s.delete(k)));
+  const empty = v => !v || (Array.isArray(v) ? !v.length : !(v.pages && v.pages.some(p => p.length)));
+  const inkSet = (k, v) => idb("readwrite", s => (empty(v) ? s.delete(k) : s.put(v, k)));
   // export / import of every drawing (hub Settings → Data)
   window.aliveInk = {
     async export() { const db = await dbP; if (!db) return {}; return new Promise(res => { const out = {}, st = db.transaction("ink").objectStore("ink"), c = st.openCursor();
@@ -33,57 +34,85 @@
   const COLORS = ["#1d1d1f", "#1f4e94", "#c8371e", "#22794a", "#d18a00", "#7a3fb0"], SIZES = [1.6, 3, 6];
   const T = { tool: "pen", color: 0, size: 1, penSeen: false, penOnly: false };
   // A surface: canvas + strokes in coordinates normalised to the canvas width (so drawings survive resizes).
+  // The stroke in progress is drawn on a separate live layer, redrawn whole each frame, so it can be smoothed
+  // (curves through the midpoints of the pointer samples) and highlighter overlaps stay even.
   function Surface(canvas, onChange) {
-    const g = canvas.getContext("2d"); let strokes = [], hist = [], redo = [], cur = null, W = 1;
+    const g = canvas.getContext("2d");
+    const live = document.createElement("canvas"); live.className = canvas.className + " al-live"; live.setAttribute("aria-hidden", "true");
+    canvas.after(live); const lg = live.getContext("2d");
+    let strokes = [], hist = [], redo = [], cur = null, W = 1, raf = 0;
     const S = {
       get strokes() { return strokes; },
-      load(s) { strokes = s || []; hist = []; redo = []; S.fit(); },
-      fit() { const r = canvas.getBoundingClientRect(), d = devicePixelRatio || 1; W = r.width || 1; canvas.width = r.width * d; canvas.height = r.height * d; g.setTransform(d, 0, 0, d, 0, 0); S.draw(); },
-      draw() { g.clearRect(0, 0, canvas.width, canvas.height); strokes.forEach(paint); },
+      load(s) { strokes = Array.isArray(s) ? s : []; hist = []; redo = []; S.fit(); },
+      fit() {
+        const r = canvas.getBoundingClientRect(), d = Math.max(1, devicePixelRatio || 1) * 1.5;   // supersample for crisp lines
+        W = r.width || 1;
+        for (const [c, x] of [[canvas, g], [live, lg]]) { c.width = Math.round(r.width * d); c.height = Math.round(r.height * d); x.setTransform(d, 0, 0, d, 0, 0); }
+        S.draw();
+      },
+      draw() { g.clearRect(0, 0, W, canvas.height); strokes.forEach(s => paint(g, s)); },
       undo() { const h = hist.pop(); if (!h) return; if (h.add) strokes = strokes.filter(s => s !== h.add); else strokes.push(...h.del); redo.push(h); S.draw(); onChange(); },
       redo() { const h = redo.pop(); if (!h) return; if (h.add) strokes.push(h.add); else strokes = strokes.filter(s => !h.del.includes(s)); hist.push(h); S.draw(); onChange(); },
       clear() { if (!strokes.length) return; hist.push({ del: strokes.slice() }); strokes = []; redo = []; S.draw(); onChange(); }
     };
-    function paint(s) {
-      const p = s.p; g.save(); g.lineCap = g.lineJoin = "round"; g.strokeStyle = g.fillStyle = s.c;
-      if (s.t === "hl") { g.globalAlpha = .32; g.globalCompositeOperation = "multiply"; }
-      if (p.length === 1) { g.beginPath(); g.arc(p[0][0] * W, p[0][1] * W, s.w / 2 + .6, 0, 7); g.fill(); }
-      for (let i = 1; i < p.length; i++) {
-        const a = p[i - 1], b = p[i];
-        g.lineWidth = s.t === "hl" ? s.w * 5 : s.w * (0.45 + (b[2] ?? .5) * 1.1);
-        g.beginPath(); g.moveTo(a[0] * W, a[1] * W); g.lineTo(b[0] * W, b[1] * W); g.stroke();
+    const widthAt = (s, q) => s.t === "hl" ? s.w * 5 : s.w * (0.45 + (q[2] ?? .5) * 1.1);
+    function paint(x, s) {
+      const p = s.p, X = q => q[0] * W, Y = q => q[1] * W;
+      x.save(); x.lineCap = x.lineJoin = "round"; x.strokeStyle = x.fillStyle = s.c;
+      if (s.t === "hl") x.globalAlpha = .32;
+      if (p.length < 3) {
+        if (p.length === 1) { x.beginPath(); x.arc(X(p[0]), Y(p[0]), widthAt(s, p[0]) / 2, 0, 7); x.fill(); }
+        else { x.lineWidth = widthAt(s, p[1]); x.beginPath(); x.moveTo(X(p[0]), Y(p[0])); x.lineTo(X(p[1]), Y(p[1])); x.stroke(); }
+        x.restore(); return;
       }
-      g.restore();
+      const mid = (a, b) => [(X(a) + X(b)) / 2, (Y(a) + Y(b)) / 2];
+      if (s.t === "hl" || p.every(q => (q[2] ?? .5) === (p[0][2] ?? .5))) {      // constant width: one smooth path
+        x.lineWidth = widthAt(s, p[0]); x.beginPath(); x.moveTo(X(p[0]), Y(p[0]));
+        for (let i = 1; i < p.length - 1; i++) { const m = mid(p[i], p[i + 1]); x.quadraticCurveTo(X(p[i]), Y(p[i]), m[0], m[1]); }
+        x.lineTo(X(p[p.length - 1]), Y(p[p.length - 1])); x.stroke();
+      } else {                                                                     // pressure: smooth pieces of varying width
+        let a = [X(p[0]), Y(p[0])];
+        for (let i = 1; i < p.length - 1; i++) {
+          const m = mid(p[i], p[i + 1]); x.lineWidth = widthAt(s, p[i]);
+          x.beginPath(); x.moveTo(a[0], a[1]); x.quadraticCurveTo(X(p[i]), Y(p[i]), m[0], m[1]); x.stroke(); a = m;
+        }
+        x.lineWidth = widthAt(s, p[p.length - 1]); x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(X(p[p.length - 1]), Y(p[p.length - 1])); x.stroke();
+      }
+      x.restore();
     }
     const pos = e => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) / W, (e.clientY - r.top) / W, e.pointerType === "pen" ? (e.pressure || .5) : .5]; };
     function allowed(e) {
       if (e.pointerType === "pen") { if (!T.penSeen) { T.penSeen = true; document.dispatchEvent(new CustomEvent("al-pen")); } return true; }
       return !(T.penOnly || T.penSeen);
     }
-    function erase(p) {
-      const R = 12 / W, hit = strokes.filter(s => s.p.some(q => Math.hypot(q[0] - p[0], q[1] - p[1]) < R + s.w / W));
+    function erase(q) {
+      const R = 12 / W, hit = strokes.filter(s => s.p.some(v => Math.hypot(v[0] - q[0], v[1] - q[1]) < R + widthAt(s, v) / 2 / W));
       if (hit.length) { strokes = strokes.filter(s => !hit.includes(s)); cur.del.push(...hit); S.draw(); }
     }
-    canvas.addEventListener("pointerdown", e => {
+    const showLive = () => { raf = 0; lg.clearRect(0, 0, W, live.height); if (cur && !cur.eraser) paint(lg, cur); };
+    const target = live;                                                          // the live layer sits on top and takes the pointer
+    target.addEventListener("pointerdown", e => {
       if (!allowed(e) || e.button > 0) return;
-      e.preventDefault(); canvas.setPointerCapture(e.pointerId);
+      e.preventDefault(); target.setPointerCapture(e.pointerId);
       if (T.tool === "eraser") { cur = { eraser: true, del: [] }; erase(pos(e)); return; }
-      cur = { t: T.tool, c: COLORS[T.color], w: SIZES[T.size], p: [pos(e)] }; paint(cur);
+      cur = { t: T.tool, c: COLORS[T.color], w: SIZES[T.size], p: [pos(e)] }; showLive();
     });
-    canvas.addEventListener("pointermove", e => {
+    target.addEventListener("pointermove", e => {
       if (!cur) return;
       const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
       if (cur.eraser) { evs.forEach(ev => erase(pos(ev))); return; }
-      const n0 = cur.p.length; evs.forEach(ev => cur.p.push(pos(ev)));
-      paint({ ...cur, p: cur.p.slice(Math.max(0, n0 - 1)) });
+      const min = 1.5 / W;                                                        // drop samples closer than 1.5 px (removes the pixel staircase)
+      for (const ev of evs) { const q = pos(ev), l = cur.p[cur.p.length - 1]; if (Math.hypot(q[0] - l[0], q[1] - l[1]) >= min) cur.p.push(q); }
+      if (!raf) raf = requestAnimationFrame(showLive);
     });
     const end = () => {
       if (!cur) return;
       if (cur.eraser) { if (cur.del.length) { hist.push({ del: cur.del }); redo = []; onChange(); } }
-      else { strokes.push(cur); hist.push({ add: cur }); redo = []; onChange(); }
-      cur = null;
+      else { cur.p = cur.p.map(q => [+q[0].toFixed(5), +q[1].toFixed(5), +(q[2] ?? .5).toFixed(2)]); strokes.push(cur); paint(g, cur); hist.push({ add: cur }); redo = []; onChange(); }
+      cur = null; lg.clearRect(0, 0, W, live.height);
     };
-    canvas.addEventListener("pointerup", end); canvas.addEventListener("pointercancel", end);
+    target.addEventListener("pointerup", end); target.addEventListener("pointercancel", end);
+    S.live = live;
     return S;
   }
 
@@ -126,19 +155,39 @@
 
   // ───────────────────────── scratch paper ─────────────────────────
   const BGS = ["plain", "grid", "lined"];
-  let panel = null, sheet = null, scr = null, scrKey = null, lastQ = null, saveT = 0;
+  let panel = null, sheet = null, scr = null, scrKey = null, lastQ = null, saveT = 0, pages = [[]], page = 0;
+  const saveScratch = () => { pages[page] = scr.strokes; clearTimeout(saveT); saveT = setTimeout(() => scrKey && inkSet(scrKey, pages.some(p => p.length) ? { pages, cur: page } : null), 300); };
+  function showPage(i) {
+    pages[page] = scr.strokes; page = Math.max(0, Math.min(pages.length - 1, i)); scr.load(pages[page]);
+    $(".al-pg", panel).textContent = `Page ${page + 1} of ${pages.length}`;
+    $("[data-do=pgprev]", panel).disabled = page === 0; $("[data-do=pgnext]", panel).disabled = page === pages.length - 1;
+    $("[data-do=pgdel]", panel).disabled = pages.length === 1;
+  }
+  function addPage() { pages[page] = scr.strokes; pages.splice(page + 1, 0, []); page++; scr.load(pages[page]); showPage(page); saveScratch(); }
+  let delAt = 0;
+  function delPage(btn) {
+    if (pages.length === 1) return;
+    if (pages[page].length && Date.now() - delAt > 2500) { delAt = Date.now(); btn.textContent = "Press again"; setTimeout(() => btn.textContent = "Delete page", 2500); return; }
+    pages.splice(page, 1); page = Math.min(page, pages.length - 1); scr.load(pages[page]); showPage(page); saveScratch(); btn.textContent = "Delete page";
+  }
   function buildPanel() {
     panel = document.createElement("aside"); panel.className = "al-scratch"; panel.setAttribute("aria-hidden", "true");
-    panel.innerHTML = `<div class="al-sbar"><div class="al-stitle"><strong>Scratch paper</strong><span class="al-sq"></span></div>
+    panel.innerHTML = `<div class="al-sbar"><div class="al-stitle"><strong>Scratch paper</strong><span class="al-sq"></span>
+        <span class="al-pager"><button class="al-tb" data-do="pgprev" title="Previous page (Page Up)">‹</button><span class="al-pg">Page 1 of 1</span><button class="al-tb" data-do="pgnext" title="Next page (Page Down)">›</button>
+        <button class="al-tb" data-do="pgadd" title="New page (N)">+ Page</button><button class="al-tb" data-do="pgdel" title="Delete this page">Delete page</button></span></div>
       ${toolbarHtml(`<button class="al-tb" data-do="bg" title="Background (G)">Plain</button>`)}<button class="al-tb al-close" data-do="close" title="Close (S or Esc)">✕</button></div>
       <div class="al-sheet" data-bg="plain"><canvas></canvas></div>
-      <div class="al-shint"><kbd>S</kbd> open/close · <kbd>P</kbd> <kbd>H</kbd> <kbd>E</kbd> tools · <kbd>1</kbd>–<kbd>6</kbd> colours · <kbd>[</kbd> <kbd>]</kbd> size · <kbd>Ctrl</kbd>+<kbd>Z</kbd>/<kbd>Y</kbd> · <kbd>G</kbd> background · <kbd>Shift</kbd>+<kbd>Del</kbd> clear · <span class="al-penst">mouse and touch draw until a pen is used</span></div>`;
+      <div class="al-shint"><kbd>S</kbd> open/close · <kbd>N</kbd> new page · <kbd>PgUp</kbd>/<kbd>PgDn</kbd> pages · <kbd>P</kbd> <kbd>H</kbd> <kbd>E</kbd> tools · <kbd>1</kbd>–<kbd>6</kbd> colours · <kbd>[</kbd> <kbd>]</kbd> size · <kbd>Ctrl</kbd>+<kbd>Z</kbd>/<kbd>Y</kbd> · <kbd>G</kbd> background · <kbd>Shift</kbd>+<kbd>Del</kbd> clear · <span class="al-penst">mouse and touch draw until a pen is used</span></div>`;
     document.body.appendChild(panel);
     sheet = $(".al-sheet", panel);
-    scr = Surface($("canvas", sheet), () => { clearTimeout(saveT); saveT = setTimeout(() => scrKey && inkSet(scrKey, scr.strokes), 300); markDot(); });
+    scr = Surface($("canvas", sheet), () => { saveScratch(); markDot(); });
     panel.addEventListener("click", e => barClick(e, () => scr, b => {
       if (b.dataset.do === "close") openScratch(false);
       else if (b.dataset.do === "bg") setBg(BGS[(BGS.indexOf(sheet.dataset.bg) + 1) % 3]);
+      else if (b.dataset.do === "pgprev") showPage(page - 1);
+      else if (b.dataset.do === "pgnext") showPage(page + 1);
+      else if (b.dataset.do === "pgadd") addPage();
+      else if (b.dataset.do === "pgdel") delPage(b);
     }));
     panel.addEventListener("change", e => barClick(e, () => scr));
     new ResizeObserver(() => panel.classList.contains("open") && scr.fit()).observe(sheet);
@@ -157,7 +206,8 @@
       const lab = q.querySelector(".qlab, .qhead b"); $(".al-sq", panel).textContent = lab ? "· question " + lab.textContent.replace(/[.\s]+$/, "") : "";
       $$(".q.al-scr-on").forEach(x => x.classList.remove("al-scr-on")); q.classList.add("al-scr-on");
       panel.classList.add("open"); panel.setAttribute("aria-hidden", "false"); document.body.classList.add("al-scr-open");
-      requestAnimationFrame(async () => { scr.load(await inkGet(scrKey)); setTimeout(() => q.scrollIntoView({ block: "center", behavior: "smooth" }), 80); });
+      requestAnimationFrame(async () => { const d = await inkGet(scrKey); pages = Array.isArray(d) ? [d] : (d && d.pages && d.pages.length ? d.pages : [[]]); page = Math.min((d && d.cur) || 0, pages.length - 1);
+        scr.load(pages[page]); showPage(page); setTimeout(() => q.scrollIntoView({ block: "center", behavior: "smooth" }), 80); });
     } else {
       panel.classList.remove("open"); panel.setAttribute("aria-hidden", "true"); document.body.classList.remove("al-scr-open");
       $$(".q.al-scr-on").forEach(x => x.classList.remove("al-scr-on"));
@@ -165,10 +215,10 @@
   }
   function nearestQ() {
     const qs = $$(".q").filter(q => qKeyOf(q)); let best = null, bd = 1e9;
-    for (const q of qs) { const r = q.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - innerHeight / 2); if (r.bottom > 0 && r.top < innerHeight && d < bd) { bd = d; best = q; } }
+    for (const q of qs) { const r = q.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - innerHeight / 2); if (r.height && d < bd) { bd = d; best = q; } }
     return best;
   }
-  async function markDot() { if (lastQ) { const b = $(".al-scr-btn", lastQ); if (b) b.classList.toggle("has", !!(scr.strokes.length)); } }
+  function markDot() { if (lastQ) { const b = $(".al-scr-btn", lastQ); if (b) b.classList.toggle("has", pages.some((p, i) => (i === page ? scr.strokes : p).length)); } }
   function addButtons(rootEl) {
     const list = rootEl.nodeType === 1 ? (rootEl.matches(".q") ? [rootEl] : $$(".q", rootEl)) : $$(".q");
     for (const q of list) {
@@ -176,7 +226,7 @@
       const head = $(".qhead", q) || q;
       const b = document.createElement("button"); b.type = "button"; b.className = "al-scr-btn"; b.title = "Scratch paper (S)"; b.innerHTML = "✎ Scratch";
       head.appendChild(b);
-      inkGet(scratchKey(q)).then(s => { if (s && s.length) b.classList.add("has"); });
+      inkGet(scratchKey(q)).then(d => { if (d && (Array.isArray(d) ? d.length : d.pages && d.pages.some(p => p.length))) b.classList.add("has"); });
     }
   }
   document.addEventListener("click", e => {
@@ -280,7 +330,7 @@
   });
 
   // ───────────────────────── annotation: pen layer over lessons ─────────────────────────
-  let inkOn = false, ink = null, inkEl = null, inkKey = null, inkBar = null, inkT = 0;
+  let inkOn = false, ink = null, inkEl = null, inkBar = null;
   function lessonUnderView() {
     const ls = $$(".lesson").filter(l => l.offsetParent); let best = null, bd = 1e9;
     for (const l of ls) { const r = l.getBoundingClientRect(); const d = r.top > innerHeight ? 1e8 : Math.abs(r.top); if (r.bottom > 0 && d < bd) { bd = d; best = l; } }
@@ -291,12 +341,8 @@
     if (on) {
       const el = lessonUnderView(); if (!el) { flash("Open a module's study guide to draw on it."); return; }
       if (el.tagName === "DETAILS") el.open = true;
-      inkEl = el; inkKey = "ink:" + annKey(el); inkOn = true;
-      el.classList.add("al-inkhost");
-      let c = $("canvas.al-ink", el); if (!c) { c = document.createElement("canvas"); c.className = "al-ink"; el.appendChild(c); }
-      c.classList.add("on");
-      ink = Surface(c, () => { clearTimeout(inkT); inkT = setTimeout(() => inkSet(inkKey, ink.strokes), 300); });
-      ink.load(await inkGet(inkKey));
+      inkEl = el; inkOn = true;
+      ink = inkSurface(el); ink.live.classList.add("on");
       if (!inkBar) {
         inkBar = document.createElement("div"); inkBar.className = "al-inkbar";
         inkBar.innerHTML = `<strong>Lesson pen</strong>${toolbarHtml("")}<button class="al-tb on" data-do="done" title="Done (A)">Done</button>`;
@@ -307,18 +353,24 @@
       inkBar.hidden = false; document.body.classList.add("al-inking"); syncBars();
     } else {
       inkOn = false; document.body.classList.remove("al-inking"); if (inkBar) inkBar.hidden = true;
-      const c = inkEl && $("canvas.al-ink", inkEl); if (c) c.classList.remove("on");
+      if (inkEl && inkEl._alInk) inkEl._alInk.live.classList.remove("on");
     }
   }
   // show saved lesson drawings (read-only) whenever a lesson appears
+  // One drawing surface per lesson element: shows saved strokes, becomes editable while the lesson pen is on.
+  function inkSurface(el) {
+    if (el._alInk) return el._alInk;
+    el.classList.add("al-inkhost");
+    const c = document.createElement("canvas"); c.className = "al-ink"; el.appendChild(c);
+    let t = 0; const surf = Surface(c, () => { clearTimeout(t); t = setTimeout(() => inkSet("ink:" + annKey(el), surf.strokes), 300); });
+    el._alInk = surf; new ResizeObserver(() => surf.fit()).observe(el);
+    inkGet("ink:" + annKey(el)).then(s => surf.load(s));
+    return surf;
+  }
   async function showSavedInk(el) {
     if (el.dataset.alInk) return; el.dataset.alInk = "1";
     const key = annKey(el); if (!key) return;
-    const s = await inkGet("ink:" + key); if (!s || !s.length) return;
-    el.classList.add("al-inkhost");
-    let c = $("canvas.al-ink", el); if (!c) { c = document.createElement("canvas"); c.className = "al-ink"; el.appendChild(c); }
-    const v = Surface(c, () => {}); v.load(s);
-    new ResizeObserver(() => v.fit()).observe(el);
+    const s = await inkGet("ink:" + key); if (s && s.length) inkSurface(el);
   }
   function flash(msg) { if (window.aliveToast) window.aliveToast(msg); else { const t = document.createElement("div"); t.className = "al-toast"; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2400); } }
 
@@ -340,6 +392,9 @@
     else if (e.key >= "1" && e.key <= "6") { T.color = +e.key - 1; if (T.tool === "eraser") T.tool = "pen"; }
     else if (e.key === "[") T.size = Math.max(0, T.size - 1); else if (e.key === "]") T.size = Math.min(2, T.size + 1);
     else if (k === "g" && open) setBg(BGS[(BGS.indexOf(sheet.dataset.bg) + 1) % 3]);
+    else if (k === "n" && open) addPage();
+    else if (e.key === "PageDown" && open) showPage(page + 1);
+    else if (e.key === "PageUp" && open) showPage(page - 1);
     else if (e.key === "Delete" && e.shiftKey) { confirmAt = confirmAt && Date.now() - confirmAt < 2500 ? confirmAt : Date.now() - 1; active.clear(); }
     else if (e.key === "Escape") { if (open) openScratch(false); else toggleInk(false); }
     else used = false;

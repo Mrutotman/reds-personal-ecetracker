@@ -17,7 +17,17 @@
     if (!document.body) return;
     body().classList.add("alive");
     body().classList.toggle("al-still", !cfg().motion);
+    darkCheck();
   }
+  // Dark theme? Judge by the page's actual paper colour, so it works for every theme and custom colours.
+  function lum(c) { const m = String(c).match(/[\d.]+/g); if (!m || m.length < 3 || (m[3] !== undefined && +m[3] === 0)) return null;
+    const [r, g, b] = m.slice(0, 3).map(v => { v = +v / 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; }
+  function darkCheck() {
+    const el = document.querySelector(".paper") || document.body;
+    let L = lum(getComputedStyle(el).backgroundColor); if (L === null) L = lum(getComputedStyle(document.body).backgroundColor);
+    root.classList.toggle("al-dark", L !== null && L < 0.2);
+  }
+  setInterval(darkCheck, 1500);
 
   // ── sound: short square/triangle blips made with Web Audio (no files) ──
   let ac = null;

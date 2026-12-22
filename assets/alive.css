@@ -17,7 +17,9 @@
 
 /* ── depth ── */
 .alive .paper{box-shadow:var(--al-sh2);border-radius:14px}
-.alive .card,.alive .q,.alive details.lesson,.alive .box{box-shadow:var(--al-sh1);transition:box-shadow .35s var(--al-ease),transform .45s var(--al-spring)}
+.alive .card,.alive .q{box-shadow:var(--al-sh1);transition:box-shadow .35s var(--al-ease),transform .45s var(--al-spring)}
+/* study-guide boxes stay flat: they sit inside the paper, and a second shadow there looks like a smudge */
+.alive .lesson,.alive details.lesson,.alive .lesson .box,.alive .lesson details{box-shadow:none!important}
 .alive .q{border-radius:12px}
 .alive .card:hover,.alive .q:not(.right):not(.wrong):hover{box-shadow:var(--al-lift);transform:translateY(-2px)}
 .alive input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),.alive select,.alive textarea{box-shadow:var(--al-inset)}
@@ -73,12 +75,16 @@
 .al-scratch.open{transform:none}
 @media(max-width:760px){.al-scratch{width:100vw}}
 @media(min-width:1100px){body.al-scr-open{padding-right:min(580px,45vw)}body.al-scr-open .al-scratch{width:min(580px,45vw)}}
-.al-sbar{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border-bottom:1px solid var(--al-line)}
-.al-stitle{display:flex;flex-direction:column;padding-top:6px;white-space:nowrap;font-size:14px}.al-sq{font-size:12px;opacity:.7}
+.al-sbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--al-line)}
+.al-scratch .al-sbar>.al-tools{flex:1 1 100%;order:3}
+.al-stitle{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;flex:1 1 auto;white-space:nowrap;font-size:14px}.al-sq{font-size:12px;opacity:.7}
+.al-pager{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.al-pg{font:12px system-ui;min-width:76px;text-align:center}
+.al-tb[disabled]{opacity:.4;cursor:default}
 .al-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex:1}
 .al-tb{min-height:36px;min-width:36px;padding:4px 10px;border-radius:8px;border:1px solid var(--al-line);background:var(--al-card);color:inherit;cursor:pointer;font:13px/1 system-ui,sans-serif}
 .al-tb.on{background:var(--al-acc);border-color:var(--al-acc);color:#fff}
-.al-close{margin-left:auto}
+.al-close{position:absolute;top:10px;right:12px}
+.al-scratch .al-sbar{position:relative;padding-right:60px}
 .al-sep{width:1px;height:24px;background:var(--al-line)}
 .al-sw{width:26px;height:26px;border-radius:50%;border:2px solid var(--al-card);box-shadow:0 0 0 1px var(--al-line);cursor:pointer;padding:0}
 .al-sw.on{box-shadow:0 0 0 2px currentColor}
@@ -100,8 +106,19 @@ mark.al-hl[data-note]{border-bottom:2px dotted var(--al-acc)}
 .al-tip{position:absolute;z-index:9991;max-width:300px;padding:8px 12px;font:14px/1.4 system-ui;background:#1d1d1f;color:#fff;border-radius:8px;box-shadow:var(--al-sh2);pointer-events:none}
 .al-inkhost{position:relative}
 canvas.al-ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
-canvas.al-ink.on{pointer-events:auto;cursor:crosshair;touch-action:none}
+canvas.al-ink.al-live.on{pointer-events:auto;cursor:crosshair;touch-action:none}
+.al-sheet canvas.al-live{touch-action:none}
 .al-inking .al-inkhost{outline:2px dashed var(--al-acc);outline-offset:6px;border-radius:6px}
 .al-inkbar{position:fixed;z-index:9990;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:calc(100vw - 20px);
   padding:8px 12px;background:var(--al-card);border:1px solid var(--al-line);border-radius:14px;box-shadow:var(--al-sh2);font:14px system-ui,sans-serif}
 .al-inkbar .al-tools{flex:0 1 auto}
+
+/* ───────── dark themes: figures follow the page ─────────
+   Line art is inverted (white paper → dark, black ink → light), the hue is turned back so blue stays blue,
+   white paper lands near the dark page colour, and black ink becomes a soft light grey. */
+.al-dark .fig img,.al-dark figure img,.al-dark img.fig,.al-dark .qfig img,.al-dark .eh-fig img,
+.al-dark .fig>svg,.al-dark .qfig svg,.al-dark figure svg,.al-dark .lesson svg:not(.katex *):not(.al-keep *),.al-dark .q svg:not(.katex *):not(.al-keep *),
+.al-dark .lesson img:not(.al-keep),.al-dark .q img:not(.al-keep){
+  filter:invert(.88) hue-rotate(180deg) saturate(1.2);background:transparent!important;border-radius:6px}
+.al-dark .fig,.al-dark .qfig,.al-dark figure,.al-dark .eh-fig{background:transparent!important}
+.al-dark .fig svg rect[fill="#fff"],.al-dark .fig svg rect[fill="white"]{fill:#fff}
