@@ -32,6 +32,7 @@
   color-scheme:${theme === "auto" ? (mq.matches ? "dark" : "light") : (/^(dark|ocean|contrast)$/.test(theme) ? "dark" : "light")}}
 html,body{background:var(--bg)!important;color:var(--ink)!important}
 body{font-family:${font}!important}
+${F.lh ? `body{line-height:${F.lh}!important} body :is(p,li,a,label,span,div,td,th,dt,dd,h1,h2,h3,h4,button,select,input,textarea,b,strong,small,em,legend,summary,.btnlike):not(.katex *):not(.katex){line-height:${F.lh}!important}` : ""}
 main{zoom:${zoom}}
 .katex{font-size:${(1.05 * math).toFixed(3)}em!important}
 ${ui.width === "wide" ? ".paper{max-width:1300px!important}" : ""}

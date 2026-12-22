@@ -91,13 +91,15 @@
     const F = window.fontOf(S.ui.font || "sans");
     st.fontSize = (L.font * (F.scale || 1)).toFixed(2) + "px";
     st.setProperty("--ufont", F.stack);
+    st.setProperty("--ulh", F.lh || 1.5);
+    document.body.classList.toggle("font-tall", !!F.lh);
     document.body.classList.toggle("compact", L.density === "compact");
     for (const f of ["latex", "serif", "sans"]) document.body.classList.toggle("font-" + f, F.id === f);
     document.body.classList.toggle("font-custom", !["latex", "serif", "sans"].includes(F.id));
     document.body.classList.toggle("wide", S.ui.width === "wide");
     st.setProperty("--math", S.ui.mathScale || 1.1);
     const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = v.card;
-    try { localStorage.setItem("ecet-lookcache", JSON.stringify({ v: Object.fromEntries(THEME_VARS.map(([k]) => [k, v[k]])), f: L.font * (F.scale || 1), ff: F.stack })); } catch (e) {}
+    try { localStorage.setItem("ecet-lookcache", JSON.stringify({ v: Object.fromEntries(THEME_VARS.map(([k]) => [k, v[k]])), f: L.font * (F.scale || 1), ff: F.stack, lh: F.lh || 0 })); } catch (e) {}
   }
   mq.addEventListener("change", () => { applyLook(); });
 
@@ -426,7 +428,7 @@
     const m = q.get("m"), hash = m ? (c.kind === "drill" ? "#day" : "#m") + m : "";
     return `<div class="rv-bar"><a href="#/">← Home</a><b>${c.kind === "drill" ? "" : esc(c.code) + " · "}${esc(c.title)}</b>
       <a class="small" href="${esc(c.reviewer.path)}${hash}" target="_blank" rel="noopener">Open in new tab ↗</a></div>
-      <iframe class="rv-frame" src="${esc(c.reviewer.path)}?v=3.5.2${hash}" title="${esc(c.title)} reviewer"></iframe>`;
+      <iframe class="rv-frame" src="${esc(c.reviewer.path)}?v=3.5.3${hash}" title="${esc(c.title)} reviewer"></iframe>`;
   }
   async function drillPage(c) {
     const C = await study.course(c.content); if (!C) return `<p>Content missing.</p>`;

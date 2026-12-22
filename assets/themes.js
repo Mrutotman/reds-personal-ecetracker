@@ -27,7 +27,7 @@ window.contrast = function (a, b) {
   return (Math.max(x, y) + .05) / (Math.min(x, y) + .05);
 };
 
-// Reading fonts (Settings → Reading). scale evens out fonts that run small or large. Extra fonts live in assets/fonts.css.
+// Reading fonts (Settings → Reading). scale evens out fonts that run small or large; lh sets a roomier line height for fonts that need it. Extra fonts live in assets/fonts.css.
 window.FONT_LIST = [
   { id: "sans", name: "Sans-serif (default)", group: "Classic", stack: 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif' },
   { id: "serif", name: "Serif", group: "Classic", stack: '"Latin Modern Roman","CMU Serif",Cambria,Georgia,serif' },
@@ -37,10 +37,10 @@ window.FONT_LIST = [
   { id: "grotesk", name: "Space Grotesk", group: "Modern", stack: '"Space Grotesk",system-ui,sans-serif' },
   { id: "comic", name: "Comic Neue", group: "Fun", stack: '"Comic Neue","Comic Sans MS",cursive', scale: 1.04 },
   { id: "fredoka", name: "Fredoka (rounded)", group: "Fun", stack: 'Fredoka,system-ui,sans-serif' },
-  { id: "hand", name: "Patrick Hand (handwritten)", group: "Fun", stack: '"Patrick Hand",cursive', scale: 1.1 },
-  { id: "typewriter", name: "Special Elite (typewriter)", group: "Retro", stack: '"Special Elite","Courier New",monospace' },
+  { id: "hand", name: "Patrick Hand (handwritten)", group: "Fun", stack: '"Patrick Hand",cursive', scale: 1.1, lh: 1.5 },
+  { id: "typewriter", name: "Special Elite (typewriter)", group: "Retro", stack: '"Special Elite","Courier New",monospace', lh: 1.6 },
   { id: "plexmono", name: "IBM Plex Mono (terminal)", group: "Retro", stack: '"IBM Plex Mono",ui-monospace,monospace', scale: .92 },
-  { id: "vt323", name: "VT323 (old CRT)", group: "Retro", stack: 'VT323,ui-monospace,monospace', scale: 1.25 },
-  { id: "pixel", name: "Minecraft (blocky)", group: "Retro", stack: 'Minecraft,ui-monospace,monospace', scale: .95 }
+  { id: "vt323", name: "VT323 (old CRT)", group: "Retro", stack: 'VT323,ui-monospace,monospace', scale: 1.25, lh: 1.35 },
+  { id: "pixel", name: "Minecraft (blocky)", group: "Retro", stack: 'Minecraft,ui-monospace,monospace', scale: .82, lh: 1.75 }
 ];
 window.fontOf = id => window.FONT_LIST.find(f => f.id === id) || window.FONT_LIST[0];

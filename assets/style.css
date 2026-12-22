@@ -205,3 +205,12 @@ body.font-custom select,body.font-custom input,body.font-custom textarea,body.fo
 
 .su-cv{margin-bottom:6px}.su-cv label{display:inline-flex!important;cursor:pointer}.su-cv input{position:absolute;opacity:0;pointer-events:none}
 .su-cv span{padding:6px 14px;font-size:.85rem}.su-cv input:checked+span{background:var(--acc);color:var(--card)}.su-cv input:focus-visible+span{outline:2px solid var(--acc)}
+
+/* fonts that need more room (pixel / typewriter / handwritten) */
+body.font-tall{line-height:var(--ulh)}
+body.font-tall :is(p,li,a,label,span,div,td,th,dt,dd,h1,h2,h3,h4,button,select,input,textarea,b,strong,small,em,legend,summary,.btnlike):not(.katex *):not(.katex){line-height:var(--ulh)}
+body.font-tall select,body.font-tall input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]){padding-top:.35em;padding-bottom:.35em;height:auto}
+/* nothing in a form row may spill into the next column */
+.two>*,.form>*{min-width:0}
+.form select,.form input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),.form textarea{width:100%;max-width:100%;min-width:0;box-sizing:border-box;text-overflow:ellipsis}
+input[type=range]{accent-color:var(--acc);height:22px;min-height:22px;width:100%;background:transparent}
