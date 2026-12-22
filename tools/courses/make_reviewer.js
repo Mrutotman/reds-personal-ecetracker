@@ -70,6 +70,7 @@ function chunk(mods) {           // default study plan: blocks of 2–3 modules
 const rep = (a, b, all) => { if (!out.includes(a)) { console.error("template string not found:", a.slice(0, 60)); process.exit(1); }
   out = all ? out.split(a).join(b) : out.replace(a, b); };
 
+out = out.replace("</head>", '<style>ul.where{margin:2px 0 12px;padding-left:24px}ul.where li{margin:2px 0}.katex-display{margin:.8em 0}</style>\n</head>');
 rep("<title>Communication 2 Tracker</title>", `<title>${title} Tracker</title>`);
 out = out.replace(/<meta name="claude:search" content="[^"]*">/, `<meta name="description" content="${title} reviewer: lessons, quizzes, three final sets, formula sheet, missed-items review.">`);
 rep('const LS_KEY = "comm2-tracker-v1";', `const LS_KEY = "${slug}-tracker-v1";`);

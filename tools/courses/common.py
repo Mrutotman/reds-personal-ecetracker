@@ -252,7 +252,9 @@ def add_figs(slug, M, T):
                                      + (f'<div class="figcap">{cap}</div>' if cap else "") + "</div>")
     for n, items in lesson.items():
         block = "".join(tag(name, 520, cap) for name, cap in items)
-        L = M[n]["lesson"]; i = L.find('<div class="box')
+        L = M[n]["lesson"]
+        if "<!--FIGS-->" in L: M[n]["lesson"] = L.replace("<!--FIGS-->", block, 1); continue
+        i = L.find('<div class="box')
         M[n]["lesson"] = L + block if i < 0 else L[:i] + block + L[i:]
     used = set()
     for n in T:
@@ -262,5 +264,6 @@ def add_figs(slug, M, T):
                 def wrap(r, _f=f, _t=tag(name, w)):
                     t = _f(r); return (t[0], t[1] + _t) + tuple(t[2:])
                 T[n][k] = functools.wraps(f)(wrap)
+    for n in M: M[n]["lesson"] = M[n]["lesson"].replace("<!--FIGS-->", "")
     missing = set(quest) - used
     assert not missing, (slug, "figure templates not found", missing)

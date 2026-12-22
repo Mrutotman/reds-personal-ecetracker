@@ -481,6 +481,8 @@ def t_be(r):
 
 
 if __name__ == "__main__":
+    from phys2_lessons import L as LESSONS
+    for n, h in LESSONS.items(): M[n]["lesson"] = h
     from common import add_figs
     add_figs("phys2", M, T)
     assemble("phys2", "PHYS 107", "Physics 2", "Young & Freedman; Serway & Jewett", M, C, T, seed=107, prefix="PH2",

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AEM Reviewer</title>
-<meta name="claude:search" content="An interactive reviewer and progress tracker for Advanced Engineering Mathematics for ECE (ECEN 30024). Each of eight modules has a study guide and a 20-item multiple-choice quiz that grades itself; three 100-item final assessment sets are graded on submit. Progress bars fill as questions are answered correctly, styled like a printed lecture-notes page with a sidebar.">
+<meta name="claude:search" content="An interactive reviewer and progress tracker for Advanced Engineering Mathematics for ECE (ECEN 203). Each of eight modules has a study guide and a 20-item multiple-choice quiz that grades itself; three 100-item final assessment sets are graded on submit. Progress bars fill as questions are answered correctly, styled like a printed lecture-notes page with a sidebar.">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
 <style>
 :root{
@@ -134,7 +134,7 @@ details.lesson>summary{cursor:pointer;color:var(--blue);font-size:15px;margin:4p
 @media (max-width:600px){ .hm{display:none} .tracker td,.tracker th{padding:4px 5px} }
 </style>
 <div id="app">
-  <nav id="nav"><div class="brand">AEM Reviewer</div><div class="sub">ECEN 30024 · Advanced Engineering Mathematics for ECE</div></nav>
+  <nav id="nav"><div class="brand">AEM Reviewer</div><div class="sub">ECEN 203 · Advanced Engineering Mathematics for ECE</div></nav>
   <main><div class="paper" id="view"><h1>AEM Reviewer</h1><p class="loading">Loading the study guides and 460 questions…</p></div></main>
 </div>
 
@@ -224,7 +224,7 @@ function renderNav(){
   if (!D) return;
   const cur = location.hash.slice(1) || "home";
   const tot = totalItems(), c = correctCount();
-  let h = `<div class="brand">AEM Reviewer</div><div class="sub">ECEN 30024 · Advanced Engineering Mathematics for ECE</div>
+  let h = `<div class="brand">AEM Reviewer</div><div class="sub">ECEN 203 · Advanced Engineering Mathematics for ECE</div>
    <div class="xp">Overall progress <b>${pct(c,tot)}%</b><div class="bar thin"><div style="width:${pct(c,tot)}%"></div></div>${c} of ${tot} answered correctly</div>`;
   h += `<a href="#home" class="${cur==="home"?"on":""}"><span>Home &amp; tracker</span></a>`;
   h += `<div class="grp">Modules: study guide + 20-item quiz</div>`;
@@ -316,7 +316,7 @@ function home(){
     frows += `<tr><td><a href="#final-${f.set.toLowerCase()}"><b>Set ${f.set}</b></a><div class="bar thin"><div style="width:${r===null?0:r}%"></div></div></td><td class="c">${r===null?"—":r+"/100"}</td><td class="c">${tag}</td></tr>`;
   });
   return `<h1>Advanced Engineering Mathematics for ECE</h1>
-  <p class="lead">An interactive reviewer, study guide and progress tracker for ECEN 30024, built from your AEM lecture notes and the PUP instructional material. Eight modules each have a study guide and a 20-item quiz; three 100-item final assessment sets cover everything.</p>
+  <p class="lead">An interactive reviewer, study guide and progress tracker for ECEN 203, built from your AEM lecture notes and the PUP instructional material. Eight modules each have a study guide and a 20-item quiz; three 100-item final assessment sets cover everything.</p>
   <div class="hero">${ring(pct(c,tot))}
    <div><div class="grid4">
     <div class="stat"><div class="n">${c}</div><div class="l">answered correctly of ${tot}</div></div>
@@ -505,6 +505,6 @@ fetch("data.json").then(r => r.json()).then(d => {
 }).catch(() => { $("#view").innerHTML = `<h1>AEM Reviewer</h1><p>The question bank could not be loaded. Reload the page to try again.</p>`; });
 }
 </script>
-<script src="../../assets/themes.js"></script><script src="../../assets/reviewer-look.js"></script>
+<script src="../../assets/themes.js"></script><script src="../../assets/reviewer-look.js"></script><script src="../../assets/reviewer-home.js"></script>
 </body>
 </html>

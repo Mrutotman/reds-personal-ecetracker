@@ -184,3 +184,7 @@ body.rv .side{display:none}body.rv main{padding:10px 14px}body.rv .paper{max-wid
 .stat{text-align:center}.stat .n{font-size:1.6rem;font-weight:700;color:var(--acc);line-height:1.2}.stat .l{font-size:.82rem;color:var(--mute);margin-bottom:4px}
 body.font-latex .chip{border-radius:9px;font-family:system-ui,sans-serif;font-size:.7rem}
 body.font-latex .side .brand{font-size:1.35rem}
+
+/* lesson "where" symbol lists and wider display math */
+ul.where{margin:2px 0 12px;padding-left:24px;color:var(--ink)}ul.where li{margin:2px 0}
+.lesson .katex-display{margin:.8em 0}
