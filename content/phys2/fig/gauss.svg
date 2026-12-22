@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-22T15:35:06.816123</dc:date>
+    <dc:date>2026-12-22T15:40:28.374784</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -40,7 +40,7 @@ C 51.397753 54.586533 49.4784 59.22026 49.4784 64.0512
 C 49.4784 68.88214 51.397753 73.515867 54.813743 76.931857 
 C 58.229733 80.347847 62.86346 82.2672 67.6944 82.2672 
 z
-" clip-path="url(#p0b61626a94)" style="fill: #f6d2cf; stroke: #b8322a; stroke-linejoin: miter"/>
+" clip-path="url(#pae48776988)" style="fill: #f6d2cf; stroke: #b8322a; stroke-linejoin: miter"/>
    </g>
    <g id="patch_3">
     <path d="M 67.6944 107.7696 
@@ -54,7 +54,7 @@ C 23.976 75.645455 28.582446 86.766401 36.780823 94.964777
 C 44.979199 103.163154 56.100145 107.7696 67.6944 107.7696 
 L 67.6944 107.7696 
 z
-" clip-path="url(#p0b61626a94)" style="fill: none; stroke-dasharray: 3.7,1.6; stroke-dashoffset: 0; stroke: #9aa0a6; stroke-linejoin: miter"/>
+" clip-path="url(#pae48776988)" style="fill: none; stroke-dasharray: 3.7,1.6; stroke-dashoffset: 0; stroke: #9aa0a6; stroke-linejoin: miter"/>
    </g>
    <g id="text_1">
     <!-- sphere: $E=kQ/r^2$ -->
@@ -393,12 +393,12 @@ C 192.162918 74.679267 195.233882 84.873467 200.699466 92.388646
 C 206.165051 99.903824 213.579014 104.1264 221.308518 104.1264 
 L 221.308518 104.1264 
 z
-" clip-path="url(#p90ad1cd6c2)" style="fill: none; stroke-dasharray: 3.7,1.6; stroke-dashoffset: 0; stroke: #9aa0a6; stroke-linejoin: miter"/>
+" clip-path="url(#p0a090428e4)" style="fill: none; stroke-dasharray: 3.7,1.6; stroke-dashoffset: 0; stroke: #9aa0a6; stroke-linejoin: miter"/>
    </g>
    <g id="line2d_1">
     <path d="M 221.308518 115.056 
 L 221.308518 13.0464 
-" clip-path="url(#p90ad1cd6c2)" style="fill: none; stroke: #b8322a; stroke-width: 4; stroke-linecap: square"/>
+" clip-path="url(#p0a090428e4)" style="fill: none; stroke: #b8322a; stroke-width: 4; stroke-linecap: square"/>
    </g>
    <g id="text_2">
     <!-- line: $E=\frac{\lambda}{2\pi\varepsilon_0r}$ -->
@@ -619,7 +619,7 @@ z
    <g id="line2d_2">
     <path d="M 374.922635 115.056 
 L 374.922635 13.0464 
-" clip-path="url(#p9a59838bf0)" style="fill: none; stroke: #b8322a; stroke-width: 4; stroke-linecap: square"/>
+" clip-path="url(#pf719189067)" style="fill: none; stroke: #b8322a; stroke-width: 4; stroke-linecap: square"/>
    </g>
    <g id="text_3">
     <!-- plane: $E=\frac{\sigma}{2\varepsilon_0}$ -->
@@ -778,13 +778,13 @@ z
   </g>
  </g>
  <defs>
-  <clipPath id="p0b61626a94">
+  <clipPath id="pae48776988">
    <rect x="5.76" y="5.76" width="123.8688" height="127.512"/>
   </clipPath>
-  <clipPath id="p90ad1cd6c2">
+  <clipPath id="p0a090428e4">
    <rect x="159.374118" y="5.76" width="123.8688" height="127.512"/>
   </clipPath>
-  <clipPath id="p9a59838bf0">
+  <clipPath id="pf719189067">
    <rect x="312.988235" y="5.76" width="123.8688" height="127.512"/>
   </clipPath>
  </defs>

@@ -24,7 +24,7 @@ M[1] = dict(title="Temperature, thermal expansion and calorimetry", short="Tempe
 <p>\(T_K=T_C+273.15\), \(T_F=\tfrac95T_C+32\), \(T_R=T_F+459.67\). Expansion: \(\Delta L=\alpha L_0\Delta T\), \(\Delta A=2\alpha A_0\Delta T\), \(\Delta V=\beta V_0\Delta T\) (\(\beta=3\alpha\) for solids). Water is densest at 4 °C.</p>
 <p>Calorimetry: \(\sum Q=0\) with \(Q=mc\Delta T\) and \(Q=\pm mL\). Water: \(c=4186\,\mathrm{J/kg\,K}\), ice \(2090\), steam \(2010\); \(L_f=334\,\mathrm{kJ/kg}\), \(L_v=2256\,\mathrm{kJ/kg}\). 1 cal = 4.186 J; 1 BTU = 1055 J.</p>
 """ + box("example", "Worked example", r"""<p>0.1 kg of ice at 0 °C is dropped into 0.5 kg of water at 40 °C. Heat to melt ice: 33.4 kJ; water can give \(0.5(4186)(40)=83.7\,\mathrm{kJ}\). Final: \(0.5(4186)(40-T)=33\,400+0.1(4186)T\Rightarrow T=\)<span class="ans">20.0 °C</span>.</p>"""),
-  formulas=fgrid([("Kelvin", r"T_K=T_C+273.15"), ("Linear", r"\Delta L=\alpha L_0\Delta T"), ("Volume", r"\Delta V=\beta V_0\Delta T"), ("Heat", r"Q=mc\Delta T"), ("Latent", r"Q=mL"), ("Balance", r"\sum Q=0")]))
+  formulas=fgrid([("Kelvin", r"T_K=T_C+273.15"), ("Linear", r"\Delta L=\alpha L_0\Delta T"), ("Volume", r"\Delta V=\beta V_0\Delta T"), ("Heat", r"Q=mc\Delta T"), ("Latent", r"Q=mL"), ("Balance", r"\sum Q=0"), ("Conduction", r"H=\frac{kA\,\Delta T}{L}"), ("Series layers", r"H=\frac{\Delta T}{\sum L_i/(k_iA)}"), ("Convection", r"H=hA\,\Delta T"), ("Radiation", r"P=e\sigma AT^4"), ("Net radiation", r"P=e\sigma A(T^4-T_s^4)"), ("Wien", r"\lambda_{max}T=2.898\times10^{-3}\ \mathrm{m\,K}")]))
 C[1] = [
  (r"Water has its maximum density at", ["4 °C", "0 °C", "100 °C", "−4 °C"], r"Anomalous expansion."),
  (r"A hole in a metal plate, when the plate is heated,", ["gets larger", "gets smaller", "stays the same", "closes"], r"Expands like the material."),
@@ -70,7 +70,7 @@ M[2] = dict(title="Laws of thermodynamics and heat engines", short="Thermodynami
 <p>Ideal gas \(pV=nRT\), \(R=8.314\,\mathrm{J/mol\,K}\). First law \(\Delta U=Q-W\) (W by the gas). Work: isobaric \(p\Delta V\); isothermal \(nRT\ln(V_2/V_1)\); isochoric 0; adiabatic \(pV^\gamma=\) const, \(Q=0\).</p>
 <p>Monatomic ideal gas \(U=\tfrac32nRT\), \(\gamma=5/3\); diatomic \(\gamma=7/5\). Engine efficiency \(e=W/Q_H=1-Q_C/Q_H\). Carnot \(e_C=1-T_C/T_H\) (kelvin). Refrigerator \(COP=Q_C/W\le T_C/(T_H-T_C)\). Entropy \(\Delta S=Q/T\) (reversible, constant T).</p>
 """ + box("example", "Worked example", r"""<p>An engine between 500 K and 300 K: \(e_C=1-300/500=\)<span class="ans">40%</span>. Isothermal expansion of 1 mol at 300 K to double volume: \(W=8.314(300)\ln2=1729\,\mathrm J\).</p>"""),
-  formulas=fgrid([("Ideal gas", r"pV=nRT"), ("First law", r"\Delta U=Q-W"), ("Isothermal", r"W=nRT\ln\frac{V_2}{V_1}"), ("Adiabatic", r"pV^\gamma=c"), ("Carnot", r"e=1-\frac{T_C}{T_H}"), ("COP", r"\frac{Q_C}{W}"), ("Entropy", r"\Delta S=\frac QT")]))
+  formulas=fgrid([("Ideal gas", r"pV=nRT"), ("First law", r"\Delta U=Q-W"), ("Isothermal", r"W=nRT\ln\frac{V_2}{V_1}"), ("Adiabatic", r"pV^\gamma=c"), ("Carnot", r"e=1-\frac{T_C}{T_H}"), ("Otto", r"e=1-\frac{1}{r^{\gamma-1}}"), ("Diesel", r"e=1-\frac{1}{r^{\gamma-1}}\frac{r_c^\gamma-1}{\gamma(r_c-1)}"), ("Brayton", r"e=1-\frac{1}{r_p^{(\gamma-1)/\gamma}}"), ("COP", r"\frac{Q_C}{W}"), ("Entropy", r"\Delta S=\frac QT")]))
 C[2] = [
  (r"In an isothermal process of an ideal gas, \(\Delta U\) is", ["zero", "Q", "−W", "maximum"], r"U depends on T only."),
  (r"In an adiabatic process", [r"\(Q=0\)", r"\(W=0\)", r"\(\Delta U=0\)", r"\(\Delta T=0\)"], r"No heat exchange."),

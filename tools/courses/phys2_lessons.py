@@ -50,6 +50,30 @@ sec("4. Calorimetry: heat lost = heat gained",
   eq(r"\sum Q = 0 \quad\Longrightarrow\quad m_1 c_1 (T_f - T_1) + m_2 c_2 (T_f - T_2) + \dots = 0"),
   p(r"If ice is involved, first check whether there is enough heat to melt all of it. Compare the heat needed to melt the ice with the heat the warm water can give up "
     r"by cooling to 0 °C. If melting needs more, the final state is a mixture at 0 °C; otherwise all the ice melts and you solve for \(T_f\) above 0 °C.")),
+sec("5. Heat transfer: conduction, convection and radiation",
+  p(r"Heat moves from hot to cold in three ways. Real problems usually involve more than one at once — a house wall conducts heat through its layers, "
+    r"air carries it away from the outside surface by convection, and the sun delivers it by radiation."),
+  p(r"<b>Conduction</b> is energy passed from particle to particle inside a material, with no bulk motion. The rate through a slab is proportional to its area and the "
+    r"temperature difference, and inversely proportional to its thickness (Fourier's law):"),
+  eq(r"H = \frac{dQ}{dt} = \frac{kA\,(T_H - T_C)}{L}"),
+  where(("H", "heat current (W)"), ("k", "thermal conductivity (W/m·K): copper 385, aluminum 205, steel 50, glass 0.8, brick 0.6, wood 0.12, fiberglass 0.04, air 0.024"),
+        ("A", "area (m²)"), ("L", "thickness (m)")),
+  p(r"Each layer of a composite wall acts like a resistor in series. Its thermal resistance is \(R = L/(kA)\); the resistances add, and the same heat current flows through every layer:"),
+  eq(r"H = \frac{T_H - T_C}{R_1 + R_2 + \dots},\qquad R_i = \frac{L_i}{k_iA}"),
+  p(r"Building materials are often rated by an R-value per unit area, \(L/k\) (m²·K/W): higher R means better insulation. For a cylindrical pipe wall the area changes with radius, "
+    r"giving \(H = \dfrac{2\pi kL\,(T_1 - T_2)}{\ln(r_2/r_1)}\)."),
+  p(r"<b>Convection</b> is heat carried by a moving fluid. In <i>natural</i> convection the motion comes from density differences (warm air rises); in <i>forced</i> convection "
+    r"a fan or pump drives the flow. The rate is described by Newton's law of cooling with a convection coefficient \(h\) that depends on the fluid, its speed and the geometry:"),
+  eq(r"H = hA\,(T_s - T_\infty)"),
+  where(("h", "convection coefficient (W/m²·K): still air ≈ 5–25, moving air 10–200, water 50–10 000"), ("T_s", "surface temperature"), (r"T_\infty", "fluid temperature far from the surface")),
+  p(r"<b>Radiation</b> is energy carried by electromagnetic waves (mostly infrared at everyday temperatures). It needs no medium — it is how the sun heats the Earth through vacuum. "
+    r"The Stefan–Boltzmann law gives the power radiated by a surface:"),
+  eq(r"P = e\,\sigma A\,T^4,\qquad P_{net} = e\,\sigma A\left(T^4 - T_{surr}^4\right)"),
+  where(("e", "emissivity, 0 to 1 (1 = ideal blackbody; good emitters are also good absorbers)"), (r"\sigma", "5.67×10⁻⁸ W/m²·K⁴"), ("T", "absolute temperature in kelvin")),
+  p(r"Because of the fourth power, doubling the absolute temperature multiplies the radiated power by 16. The wavelength of peak emission shifts with temperature "
+    r"(Wien's law): \(\lambda_{max}T = 2.898\times10^{-3}\ \mathrm{m\,K}\), so hotter bodies glow bluer."),
+  tbl(["Mode", "Needs a medium?", "Driven by", "Rate law"], ["Conduction", "yes (mainly solids)", "temperature gradient", "\\(H = kA\\Delta T/L\\)"],
+      ["Convection", "yes (fluid)", "fluid motion", "\\(H = hA\\Delta T\\)"], ["Radiation", "no", "temperature of the surface", "\\(P = e\\sigma AT^4\\)"])),
 tip("Key ideas",
   r"Use kelvin (or Rankine) whenever a temperature is multiplied or divided; differences can stay in °C.",
   r"Expansion: length uses \(\alpha\), area \(2\alpha\), volume \(3\alpha\).",
@@ -71,6 +95,15 @@ ex("thermal expansion of a rail",
    r"A 25 m steel rail (\(\alpha = 12\times10^{-6}\)/K) is laid at 10 °C. How much gap is needed so it does not buckle at 45 °C?",
    [r"\Delta L &= \alpha L_0 \Delta T = (12\times10^{-6})(25)(35)", r"&= 0.0105\ \mathrm{m}"],
    r"a gap of about 10.5 mm."),
+ex("composite wall",
+   r"A wall is 0.10 m of brick (k = 0.60) plus 0.050 m of fiberglass (k = 0.040), area 10 m². Inside 22 °C, outside 32 °C. Find the heat flow.",
+   [r"R_{brick} &= \frac{0.10}{0.60(10)} = 0.0167\ \mathrm{K/W},\qquad R_{fiber} = \frac{0.050}{0.040(10)} = 0.125\ \mathrm{K/W}",
+    r"H &= \frac{32 - 22}{0.0167 + 0.125} = 70.6\ \mathrm W"],
+   r"about 71 W — almost all of the resistance is in the insulation."),
+ex("radiation",
+   r"A 0.50 m² plate (e = 0.80) at 400 K sits in a room at 300 K. Find the net radiated power.",
+   [r"P_{net} &= 0.80(5.67\times10^{-8})(0.50)\left(400^4 - 300^4\right)", r"&= 2.268\times10^{-8}(2.56\times10^{10} - 0.81\times10^{10}) = 397\ \mathrm W"],
+   r"about 400 W."),
 )
 
 # ─────────────────────────── M2 ───────────────────────────
@@ -107,7 +140,26 @@ sec("3. Heat engines, refrigerators and the second law",
   where(("T_H, T_C", "reservoir temperatures in <b>kelvin</b>")),
   p(r"A refrigerator or heat pump runs the cycle backward: work \(W\) moves heat \(Q_C\) out of the cold space. Its figure of merit is the coefficient of performance:"),
   eq(r"\mathrm{COP}_{\text{ref}} = \frac{Q_C}{W} \le \frac{T_C}{T_H - T_C},\qquad \mathrm{COP}_{\text{HP}} = \frac{Q_H}{W} \le \frac{T_H}{T_H - T_C}")),
-sec("4. Entropy",
+sec("4. Real engine cycles",
+  p(r"The Carnot cycle sets the upper limit, but practical engines follow other cycles. Each is idealized as a closed loop of simple processes on a pV diagram; "
+    r"the area enclosed by the loop is the net work per cycle."),
+  tbl(["Cycle", "Used in", "Processes", "Ideal efficiency"],
+      ["Carnot", "theoretical limit", "2 isothermal + 2 adiabatic", "\\(1 - \\dfrac{T_C}{T_H}\\)"],
+      ["Otto", "gasoline (spark-ignition) engines", "2 adiabatic + 2 isochoric", "\\(1 - \\dfrac{1}{r^{\\gamma-1}}\\)"],
+      ["Diesel", "diesel (compression-ignition) engines", "2 adiabatic + isobaric heating + isochoric cooling", "\\(1 - \\dfrac{1}{r^{\\gamma-1}}\\,\\dfrac{r_c^{\\gamma}-1}{\\gamma(r_c-1)}\\)"],
+      ["Brayton", "gas turbines, jet engines", "2 adiabatic + 2 isobaric", "\\(1 - \\dfrac{1}{r_p^{(\\gamma-1)/\\gamma}}\\)"],
+      ["Rankine", "steam power plants", "pump, boiler, turbine, condenser (with phase change)", "from steam tables"],
+      ["Stirling", "external-combustion engines, cryocoolers", "2 isothermal + 2 isochoric (with regenerator)", "Carnot value with a perfect regenerator"]),
+  where(("r", "compression ratio \\(V_{max}/V_{min}\\)"), ("r_c", "cutoff ratio (Diesel): volume at end ÷ start of heat addition"), ("r_p", "pressure ratio (Brayton)")),
+  p(r"<b>Otto cycle</b> (four-stroke gasoline engine): adiabatic compression of the fuel–air mix, heat added at constant volume when the spark fires, adiabatic power stroke, "
+    r"and heat rejected at constant volume when the exhaust valve opens. Its efficiency rises with compression ratio, which is limited by knocking (premature ignition)."),
+  p(r"<b>Diesel cycle</b>: air alone is compressed so strongly that fuel injected at the top ignites on its own; combustion continues as the piston moves, so heat is added at roughly "
+    r"constant pressure. Diesels run at higher compression ratios (14–22) than gasoline engines (8–12), so they are usually more efficient even though, at equal \(r\), the Otto cycle is more efficient."),
+  p(r"<b>Brayton cycle</b>: a compressor raises air pressure, fuel burns at constant pressure, the hot gas expands through a turbine, and exhaust is rejected at constant pressure. "
+    r"<b>Rankine cycle</b>: water is pumped to high pressure, boiled and superheated, expanded through a turbine, and condensed back to liquid — the basis of coal, geothermal and nuclear plants."),
+  p(r"Running any cycle backward gives a <b>refrigerator or heat pump</b>. The vapor-compression refrigerator uses a compressor, condenser, expansion valve and evaporator, "
+    r"moving heat \(Q_C\) from the cold space using work \(W\).")),
+sec("5. Entropy",
   p(r"Entropy \(S\) measures how spread out energy is. For heat added reversibly at a constant temperature,"),
   eq(r"\Delta S = \frac{Q}{T}"),
   p(r"For a temperature change, \(\Delta S = mc\ln(T_2/T_1)\). The second law in its most general form: the total entropy of an isolated system never decreases. "
@@ -127,6 +179,9 @@ ex("isothermal expansion",
    r"2.0 mol of an ideal gas expands isothermally at 300 K from 10 L to 30 L. Find \(W\), \(Q\) and \(\Delta U\).",
    [r"W &= nRT\ln\frac{V_2}{V_1} = 2(8.314)(300)\ln 3", r"&= 5480\ \mathrm{J}", r"\Delta U &= 0 \;\Rightarrow\; Q = W = 5480\ \mathrm{J}"],
    r"\(W = Q \approx 5.48\) kJ, \(\Delta U = 0\)."),
+ex("Otto cycle",
+   r"A gasoline engine has a compression ratio of 9.0 and uses air (\(\gamma = 1.4\)). Find its ideal Otto efficiency.",
+   [r"e &= 1 - \frac{1}{9.0^{0.4}} = 1 - \frac{1}{2.408} = 0.585"], r"about 58.5% (real engines reach roughly half of this)."),
 )
 
 # ─────────────────────────── M3 ───────────────────────────

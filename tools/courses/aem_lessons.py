@@ -1,0 +1,275 @@
+r"""Advanced Engineering Mathematics (ECEN 203) — full lesson text for the AEM reviewer (reviewers/aem/data.json).
+Run tools/courses/patch_aem.py to write these into data.json (quizzes and finals are not touched)."""
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).parent))
+from lessonkit import sec, p, eq, where, ul, ol, tbl, tip, trap, ex, lesson, FIGS
+
+L = {}
+
+L[1] = lesson(
+p(r"Complex numbers make AC circuits, signals and control systems algebraic instead of trigonometric. This module covers the four ways to write a complex number, "
+  r"how to compute with each, the complex versions of the elementary functions, and power series."),
+sec("1. The imaginary unit and the four forms",
+  p(r"Engineers write \(j\) with \(j^2 = -1\) (math texts use \(i\)). Powers of \(j\) repeat every four: \(j^0 = 1,\ j^1 = j,\ j^2 = -1,\ j^3 = -j\), so \(j^n = j^{\,n\bmod4}\)."),
+  eq(r"z = x + jy = r(\cos\theta + j\sin\theta) = r e^{j\theta} = r\angle\theta"),
+  where(("x = \\operatorname{Re}z,\\ y = \\operatorname{Im}z", "rectangular parts"), (r"r = |z| = \sqrt{x^2 + y^2}", "modulus"), (r"\theta = \arg z", "argument, from the +real axis")),
+  p(r"Converting: \(x = r\cos\theta,\ y = r\sin\theta\), and \(\theta = \tan^{-1}(y/x)\) <b>adjusted for the quadrant</b> — sketch the point first. "
+    r"The principal argument lies in \((-\pi, \pi]\). The conjugate \(\bar z = x - jy\) reflects \(z\) in the real axis, and \(z\bar z = |z|^2\).")),
+sec("2. Arithmetic",
+  tbl(["Operation", "Best form", "Rule"], ["Add / subtract", "rectangular", "add real and imaginary parts"],
+      ["Multiply", "polar", "\\(r_1r_2\\angle(\\theta_1 + \\theta_2)\\)"], ["Divide", "polar (or multiply by the conjugate)", "\\(\\frac{r_1}{r_2}\\angle(\\theta_1 - \\theta_2)\\)"],
+      ["Powers and roots", "polar", "De Moivre"]),
+  p(r"<b>De Moivre's theorem</b> raises a complex number to any power:"),
+  eq(r"\left[r(\cos\theta + j\sin\theta)\right]^n = r^n(\cos n\theta + j\sin n\theta)"),
+  p(r"Every nonzero number has exactly \(n\) distinct \(n\)-th roots, equally spaced around a circle of radius \(r^{1/n}\):"),
+  eq(r"z^{1/n} = r^{1/n}\angle\frac{\theta + 2\pi k}{n},\qquad k = 0, 1, \dots, n-1")),
+FIGS,
+sec("3. Elementary complex functions",
+  p(r"Euler's formula ties exponentials to trigonometry, and every elementary function extends to complex arguments from it:"),
+  eq(r"e^{j\theta} = \cos\theta + j\sin\theta,\qquad e^{x+jy} = e^x(\cos y + j\sin y)",
+     r"\ln z = \ln r + j(\theta + 2\pi k),\qquad z^w = e^{w\ln z}",
+     r"\cos z = \frac{e^{jz} + e^{-jz}}{2},\qquad \sin z = \frac{e^{jz} - e^{-jz}}{2j}",
+     r"\cosh z = \frac{e^{z} + e^{-z}}{2},\qquad \sinh z = \frac{e^{z} - e^{-z}}{2}"),
+  p(r"The logarithm is multivalued; its principal value uses \(k = 0\). Unlike real sines, \(|\sin z|\) and \(|\cos z|\) can exceed 1. Useful links: \(\cos(jx) = \cosh x\), \(\sin(jx) = j\sinh x\). "
+    r"A complex function \(f = u + jv\) is analytic (differentiable) where the <b>Cauchy–Riemann equations</b> \(u_x = v_y,\ u_y = -v_x\) hold.")),
+sec("4. Taylor and Maclaurin series",
+  eq(r"f(z) = \sum_{n=0}^{\infty}\frac{f^{(n)}(a)}{n!}(z - a)^n"),
+  tbl(["Function", "Maclaurin series", "Valid for"], ["\\(e^z\\)", "\\(1 + z + \\frac{z^2}{2!} + \\frac{z^3}{3!} + \\dots\\)", "all \\(z\\)"],
+      ["\\(\\sin z\\)", "\\(z - \\frac{z^3}{3!} + \\frac{z^5}{5!} - \\dots\\)", "all \\(z\\)"], ["\\(\\cos z\\)", "\\(1 - \\frac{z^2}{2!} + \\frac{z^4}{4!} - \\dots\\)", "all \\(z\\)"],
+      ["\\(\\frac{1}{1-z}\\)", "\\(1 + z + z^2 + \\dots\\)", "\\(|z| < 1\\)"], ["\\(\\ln(1+z)\\)", "\\(z - \\frac{z^2}{2} + \\frac{z^3}{3} - \\dots\\)", "\\(|z| < 1\\)"]),
+  p(r"A power series converges inside a circle whose radius is the distance to the nearest singularity; the ratio test gives it as \(R = \lim|a_n/a_{n+1}|\).")),
+tip("Calculator habits", r"Use radian mode for every complex function.", r"Sketch the point before taking \(\tan^{-1}\) — the calculator ignores the quadrant.",
+    r"Multiply and divide in polar; add in rectangular."),
+trap(r"Giving one root when \(n\) were asked for.", r"Dropping the \(2\pi k\) in \(\ln z\) when 'all values' are asked.", r"Using degrees inside \(e^{j\theta}\)."),
+ex("cube roots", r"Find all cube roots of \(z = 8j\).",
+   [r"8j &= 8\angle90^\circ", r"z^{1/3} &= 2\angle\frac{90^\circ + 360^\circ k}{3} = 2\angle30^\circ,\ 2\angle150^\circ,\ 2\angle270^\circ", r"&= \sqrt3 + j,\quad -\sqrt3 + j,\quad -2j"],
+   r"\(\sqrt3 + j,\ -\sqrt3 + j,\ -2j\)."),
+ex("complex logarithm", r"Find the principal value of \(\ln(-1 + j)\).",
+   [r"r &= \sqrt2,\qquad \theta = 135^\circ = \tfrac{3\pi}{4}", r"\ln(-1 + j) &= \ln\sqrt2 + j\tfrac{3\pi}{4} = 0.3466 + j2.356"], r"\(0.347 + j2.356\)."),
+ex("power with De Moivre", r"Evaluate \((1 + j)^8\).", [r"1 + j &= \sqrt2\angle45^\circ", r"(1+j)^8 &= (\sqrt2)^8\angle360^\circ = 16"], r"16."),
+)
+
+L[2] = lesson(
+p(r"Matrices organize systems of equations — circuit node equations, state-space models, transformations. This module covers matrix types and operations, determinants, "
+  r"inverses, solving linear systems and eigenvalues."),
+sec("1. Types of matrices",
+  tbl(["Type", "Definition"], ["Square", "same number of rows and columns"], ["Diagonal", "all off-diagonal entries zero"], ["Identity \\(I\\)", "diagonal with 1s"],
+      ["Upper / lower triangular", "zeros below / above the diagonal"], ["Symmetric", "\\(A^T = A\\)"], ["Skew-symmetric", "\\(A^T = -A\\) (diagonal is zero)"],
+      ["Singular", "\\(\\det A = 0\\) (no inverse)"], ["Orthogonal", "\\(A^TA = I\\)"])),
+sec("2. Operations",
+  p(r"Matrices add entry by entry (same size only). A product \(AB\) exists only when the number of columns of \(A\) equals the number of rows of \(B\); an \(m\times n\) times \(n\times p\) gives \(m\times p\):"),
+  eq(r"(AB)_{ij} = \sum_{k} a_{ik}\,b_{kj}"),
+  p(r"Matrix multiplication is <b>not commutative</b> (\(AB \ne BA\) in general) but is associative. Transposes reverse products: \((AB)^T = B^TA^T\).")),
+sec("3. Determinants",
+  eq(r"\begin{vmatrix} a & b\\ c & d\end{vmatrix} = ad - bc"),
+  p(r"For 3×3 use Sarrus's rule or expand along any row or column by cofactors, \(C_{ij} = (-1)^{i+j}M_{ij}\), where the minor \(M_{ij}\) deletes row \(i\) and column \(j\). "
+    r"Expand along the row with the most zeros. Key properties:"),
+  ul(r"swapping two rows changes the sign;", r"a row of zeros or two equal rows gives 0;", r"multiplying one row by \(k\) multiplies \(\det\) by \(k\); so \(\det(kA) = k^n\det A\);",
+     r"adding a multiple of one row to another leaves \(\det\) unchanged;", r"\(\det(AB) = \det A\det B\), \(\det A^T = \det A\), and a triangular matrix's determinant is the product of its diagonal.")),
+FIGS,
+sec("4. Inverse and linear systems",
+  eq(r"A^{-1} = \frac{\operatorname{adj}A}{\det A},\qquad \operatorname{adj}A = [C_{ij}]^T",
+     r"\begin{bmatrix} a & b\\ c & d\end{bmatrix}^{-1} = \frac{1}{ad - bc}\begin{bmatrix} d & -b\\ -c & a\end{bmatrix}"),
+  p(r"A system \(AX = B\) can be solved three ways:"),
+  ul(r"<b>Inverse:</b> \(X = A^{-1}B\).", r"<b>Cramer's rule:</b> \(x_i = \det A_i/\det A\), where \(A_i\) replaces column \(i\) with \(B\).",
+     r"<b>Gauss / Gauss–Jordan elimination:</b> row-reduce the augmented matrix \([A\,|\,B]\)."),
+  p(r"If \(\det A \ne 0\) the solution is unique. If \(\det A = 0\) there are either no solutions or infinitely many; the rank tells which.")),
+sec("5. Eigenvalues and eigenvectors",
+  eq(r"A\mathbf v = \lambda\mathbf v,\qquad \det(A - \lambda I) = 0"),
+  p(r"The eigenvalues satisfy \(\sum\lambda_i = \operatorname{tr}A\) and \(\prod\lambda_i = \det A\). Triangular matrices have their eigenvalues on the diagonal. "
+    r"For each \(\lambda\), solve \((A - \lambda I)\mathbf v = 0\) for the eigenvector.")),
+tip("Key ideas", r"Check dimensions before multiplying.", r"Expand determinants along the row with most zeros.", r"\(\det = 0\) ⇔ no inverse ⇔ not a unique solution."),
+trap(r"Assuming \(AB = BA\).", r"Forgetting the transpose when building the adjoint.", r"\(\det(2A) = 2\det A\) — wrong; it is \(2^n\det A\)."),
+ex("2×2 inverse", r"Find the inverse of \(A = \begin{bmatrix}4 & 3\\ 1 & 2\end{bmatrix}\).",
+   [r"\det A &= 8 - 3 = 5", r"A^{-1} &= \frac15\begin{bmatrix}2 & -3\\ -1 & 4\end{bmatrix}"], r"\(\tfrac15\begin{bmatrix}2&-3\\-1&4\end{bmatrix}\)."),
+ex("Cramer's rule", r"Solve \(2x + y = 5\), \(x - 3y = -1\).",
+   [r"\det A &= \begin{vmatrix}2&1\\1&-3\end{vmatrix} = -7", r"x &= \frac{\begin{vmatrix}5&1\\-1&-3\end{vmatrix}}{-7} = \frac{-14}{-7} = 2,\qquad y = \frac{\begin{vmatrix}2&5\\1&-1\end{vmatrix}}{-7} = \frac{-7}{-7} = 1"],
+   r"\(x = 2,\ y = 1\)."),
+ex("eigenvalues", r"Find the eigenvalues of \(\begin{bmatrix}4 & 1\\ 2 & 3\end{bmatrix}\).",
+   [r"\det\begin{bmatrix}4-\lambda & 1\\ 2 & 3-\lambda\end{bmatrix} &= \lambda^2 - 7\lambda + 10 = 0", r"\lambda &= 2,\ 5"], r"2 and 5 (sum 7 = trace, product 10 = det)."),
+)
+
+L[3] = lesson(
+p(r"The Laplace transform turns differential equations into algebra. Transform the equation, solve for the unknown in the \(s\)-domain, then transform back. "
+  r"It is the standard tool for circuit transients and control systems."),
+sec("1. Definition and convergence",
+  eq(r"F(s) = \mathcal L\{f(t)\} = \int_0^\infty f(t)\,e^{-st}\,dt"),
+  p(r"The integral converges for \(\operatorname{Re}s\) greater than some \(\sigma_0\) (the region of convergence) whenever \(f\) grows no faster than an exponential.")),
+sec("2. Table of transforms",
+  tbl(["\\(f(t)\\)", "\\(F(s)\\)", "\\(f(t)\\)", "\\(F(s)\\)"],
+      ["\\(\\delta(t)\\)", "1", "\\(\\sin\\omega t\\)", "\\(\\dfrac{\\omega}{s^2+\\omega^2}\\)"], ["\\(u(t)\\) or 1", "\\(\\dfrac1s\\)", "\\(\\cos\\omega t\\)", "\\(\\dfrac{s}{s^2+\\omega^2}\\)"],
+      ["\\(t^n\\)", "\\(\\dfrac{n!}{s^{n+1}}\\)", "\\(\\sinh at\\)", "\\(\\dfrac{a}{s^2-a^2}\\)"], ["\\(e^{at}\\)", "\\(\\dfrac{1}{s-a}\\)", "\\(\\cosh at\\)", "\\(\\dfrac{s}{s^2-a^2}\\)"])),
+sec("3. Properties",
+  tbl(["Property", "Time domain", "s-domain"], ["Linearity", "\\(af + bg\\)", "\\(aF + bG\\)"], ["s-shift", "\\(e^{at}f(t)\\)", "\\(F(s-a)\\)"],
+      ["t-shift", "\\(f(t-a)u(t-a)\\)", "\\(e^{-as}F(s)\\)"], ["Derivative", "\\(f'(t)\\)", "\\(sF(s) - f(0)\\)"], ["Second derivative", "\\(f''(t)\\)", "\\(s^2F - sf(0) - f'(0)\\)"],
+      ["Integral", "\\(\\int_0^t f\\,d\\tau\\)", "\\(F(s)/s\\)"], ["Multiply by t", "\\(tf(t)\\)", "\\(-F'(s)\\)"], ["Convolution", "\\(f*g\\)", "\\(F(s)G(s)\\)"]),
+  p(r"Two limit theorems read time behaviour straight from \(F(s)\):"),
+  eq(r"f(0^+) = \lim_{s\to\infty}sF(s),\qquad f(\infty) = \lim_{s\to0}sF(s)"),
+  p(r"The final value theorem only applies when every pole of \(sF(s)\) lies in the left half-plane.")),
+FIGS,
+sec("4. Inverse transform by partial fractions",
+  ul(r"<b>Distinct real poles:</b> \(\frac{A}{s-a}\to Ae^{at}\); find \(A\) by cover-up.",
+     r"<b>Repeated pole:</b> \(\frac{A}{(s-a)^2}\to Ate^{at}\).",
+     r"<b>Complex poles:</b> complete the square, \((s+\alpha)^2 + \beta^2\), and use \(e^{-\alpha t}\cos\beta t\) and \(e^{-\alpha t}\sin\beta t\)."),
+  p(r"Solving an initial-value problem: transform the ODE (using the derivative property, which brings in the initial conditions), solve for \(Y(s)\), split into partial fractions, invert. "
+    r"Stability: a system is stable when all poles of its transfer function have negative real parts.")),
+tip("Key ideas", r"Derivatives become multiplication by \(s\) minus initial values.", r"s-shift ↔ multiply by \(e^{at}\); t-shift ↔ multiply by \(e^{-as}\).",
+    r"Complex poles → damped sinusoids."),
+trap(r"Forgetting initial conditions in \(\mathcal L\{y''\}\).", r"Applying the final value theorem to an unstable or oscillating system.", r"Mixing up \(\mathcal L\{\sin\}\) and \(\mathcal L\{\cos\}\) numerators."),
+ex("initial-value problem", r"Solve \(y'' + 3y' + 2y = 0\), \(y(0) = 1\), \(y'(0) = 0\).",
+   [r"s^2Y - s + 3(sY - 1) + 2Y &= 0", r"Y &= \frac{s + 3}{(s+1)(s+2)} = \frac{2}{s+1} - \frac{1}{s+2}", r"y(t) &= 2e^{-t} - e^{-2t}"], r"\(y = 2e^{-t} - e^{-2t}\)."),
+ex("s-shift", r"Find \(\mathcal L\{e^{-2t}\cos3t\}\).", [r"\mathcal L\{\cos3t\} &= \frac{s}{s^2 + 9} \;\Rightarrow\; \frac{s+2}{(s+2)^2 + 9}"], r"\(\dfrac{s+2}{(s+2)^2+9}\)."),
+ex("final value", r"Find \(f(\infty)\) for \(F(s) = \dfrac{10}{s(s + 5)}\).", [r"f(\infty) &= \lim_{s\to0}s\cdot\frac{10}{s(s+5)} = 2"], r"2."),
+)
+
+L[4] = lesson(
+p(r"Fourier analysis writes a signal as a sum of sinusoids. Periodic signals become Fourier series with discrete frequencies; non-periodic signals become Fourier transforms "
+  r"with a continuous spectrum. This is the language of filters, modulation and bandwidth."),
+sec("1. Trigonometric Fourier series",
+  eq(r"f(t) = a_0 + \sum_{n=1}^{\infty}\left(a_n\cos n\omega_0t + b_n\sin n\omega_0t\right),\qquad \omega_0 = \frac{2\pi}{T}"),
+  eq(r"a_0 = \frac1T\int_T f(t)\,dt,\qquad a_n = \frac2T\int_T f(t)\cos n\omega_0t\,dt,\qquad b_n = \frac2T\int_T f(t)\sin n\omega_0t\,dt"),
+  p(r"\(a_0\) is the DC (average) value. The amplitude–phase form combines each pair: \(c_n = \sqrt{a_n^2 + b_n^2}\), \(f = a_0 + \sum c_n\cos(n\omega_0t - \phi_n)\).")),
+sec("2. Symmetry shortcuts",
+  tbl(["Symmetry", "Test", "Consequence"], ["Even", "\\(f(-t) = f(t)\\)", "\\(b_n = 0\\) (cosines only)"], ["Odd", "\\(f(-t) = -f(t)\\)", "\\(a_0 = a_n = 0\\) (sines only)"],
+      ["Half-wave", "\\(f(t + T/2) = -f(t)\\)", "odd harmonics only"]),
+  p(r"Standard results: a square wave of amplitude \(A\) (odd) has \(b_n = \frac{4A}{n\pi}\) for odd \(n\); a sawtooth has harmonics falling as \(1/n\); "
+    r"a triangle wave's fall as \(1/n^2\), so it is smoother.")),
+FIGS,
+sec("3. Exponential form and power",
+  eq(r"f(t) = \sum_{n=-\infty}^{\infty}c_ne^{jn\omega_0t},\qquad c_n = \frac1T\int_T f(t)e^{-jn\omega_0t}\,dt"),
+  p(r"For real signals \(c_{-n} = \bar c_n\) and \(|c_n| = \tfrac12\sqrt{a_n^2 + b_n^2}\). Parseval's theorem gives the average power from the coefficients: \(P = \sum|c_n|^2\).")),
+sec("4. The Fourier transform",
+  eq(r"F(\omega) = \int_{-\infty}^{\infty}f(t)e^{-j\omega t}\,dt,\qquad f(t) = \frac1{2\pi}\int_{-\infty}^{\infty}F(\omega)e^{j\omega t}\,d\omega"),
+  tbl(["Property", "Time", "Frequency"], ["Time shift", "\\(f(t - t_0)\\)", "\\(e^{-j\\omega t_0}F(\\omega)\\)"], ["Scaling", "\\(f(at)\\)", "\\(\\frac1{|a|}F(\\omega/a)\\)"],
+      ["Modulation", "\\(f(t)\\cos\\omega_0t\\)", "\\(\\tfrac12[F(\\omega-\\omega_0) + F(\\omega+\\omega_0)]\\)"], ["Differentiation", "\\(f'(t)\\)", "\\(j\\omega F(\\omega)\\)"],
+      ["Convolution", "\\(f*g\\)", "\\(F\\,G\\)"], ["Duality", "\\(F(t)\\)", "\\(2\\pi f(-\\omega)\\)"]),
+  p(r"Key pairs: \(\delta(t)\leftrightarrow1\); a rectangular pulse of width \(\tau\) ↔ \(\tau\operatorname{sinc}(\omega\tau/2)\); \(e^{-at}u(t)\leftrightarrow\frac{1}{a + j\omega}\). "
+    r"Shorter pulses have wider spectra — time width and bandwidth trade off.")),
+tip("Key ideas", r"Check symmetry before integrating — it kills half the coefficients.", r"\(a_0\) is the average value.", r"Shift in time ↔ phase factor in frequency."),
+trap(r"Using \(\frac2T\) for \(a_0\) (it is \(\frac1T\) in this form).", r"Integrating over the wrong period length.", r"Forgetting the \(\frac1{2\pi}\) in the inverse transform."),
+ex("square wave", r"A square wave is \(+1\) for \(0<t<\pi\) and \(-1\) for \(\pi<t<2\pi\). Find its series.",
+   [r"\text{odd} &\Rightarrow a_0 = a_n = 0", r"b_n &= \frac{2}{2\pi}\left[\int_0^\pi\sin nt\,dt - \int_\pi^{2\pi}\sin nt\,dt\right] = \frac{4}{n\pi}\ (n\ \text{odd})",
+    r"f(t) &= \frac4\pi\left(\sin t + \tfrac13\sin3t + \tfrac15\sin5t + \dots\right)"], r"odd sine harmonics with amplitudes \(4/(n\pi)\)."),
+ex("transform of a decaying exponential", r"Find \(F(\omega)\) for \(f(t) = e^{-3t}u(t)\).",
+   [r"F(\omega) &= \int_0^\infty e^{-3t}e^{-j\omega t}dt = \frac{1}{3 + j\omega}"], r"\(\dfrac1{3+j\omega}\)."),
+)
+
+L[5] = lesson(
+p(r"The z-transform does for discrete-time signals what the Laplace transform does for continuous ones: it turns difference equations into algebra and reveals stability from pole locations. "
+  r"The DTFT is its frequency-domain view."),
+sec("1. Definition and region of convergence",
+  eq(r"X(z) = \sum_{n=-\infty}^{\infty}x[n]\,z^{-n}\quad\text{(two-sided)},\qquad X(z) = \sum_{n=0}^{\infty}x[n]\,z^{-n}\quad\text{(one-sided)}"),
+  p(r"The region of convergence (ROC) is the set of \(z\) where the sum converges. A right-sided (causal) sequence has an ROC outside a circle, a left-sided one inside a circle. "
+    r"The ROC never contains a pole, and two different signals can share the same \(X(z)\) with different ROCs.")),
+sec("2. Pairs and properties",
+  tbl(["\\(x[n]\\)", "\\(X(z)\\)", "ROC"], ["\\(\\delta[n]\\)", "1", "all \\(z\\)"], ["\\(u[n]\\)", "\\(\\dfrac{z}{z-1}\\)", "\\(|z|>1\\)"],
+      ["\\(a^nu[n]\\)", "\\(\\dfrac{z}{z-a}\\)", "\\(|z|>|a|\\)"], ["\\(na^nu[n]\\)", "\\(\\dfrac{az}{(z-a)^2}\\)", "\\(|z|>|a|\\)"],
+      ["\\(\\cos(\\omega_0n)u[n]\\)", "\\(\\dfrac{z(z-\\cos\\omega_0)}{z^2 - 2z\\cos\\omega_0 + 1}\\)", "\\(|z|>1\\)"]),
+  tbl(["Property", "Rule"], ["Delay", "\\(x[n-k]\\to z^{-k}X(z)\\)"], ["Scaling", "\\(a^nx[n]\\to X(z/a)\\)"], ["Multiply by n", "\\(nx[n]\\to -z\\frac{dX}{dz}\\)"],
+      ["Convolution", "\\(x*h\\to XH\\)"], ["Initial value", "\\(x[0] = \\lim_{z\\to\\infty}X(z)\\)"], ["Final value", "\\(x[\\infty] = \\lim_{z\\to1}(z-1)X(z)\\)"])),
+FIGS,
+sec("3. Inverse z-transform",
+  p(r"Divide by \(z\) first, then do partial fractions on \(X(z)/z\), so each term comes back in the form \(\frac{Az}{z-a}\to Aa^nu[n]\). "
+    r"Long division gives the first few samples directly. Difference equations are solved by transforming both sides, solving for \(Y(z)\), and inverting.")),
+sec("4. Transfer function, stability and the DTFT",
+  eq(r"H(z) = \frac{Y(z)}{X(z)},\qquad X(e^{j\omega}) = \sum_n x[n]e^{-j\omega n} = X(z)\big|_{z = e^{j\omega}}"),
+  p(r"A causal system is stable when all poles of \(H(z)\) lie <b>inside the unit circle</b>. The DTFT is the z-transform on the unit circle; it is periodic in \(\omega\) with period \(2\pi\). "
+    r"The \(N\)-point DFT samples it: \(X[k] = \sum_{n=0}^{N-1}x[n]e^{-j2\pi kn/N}\).")),
+tip("Key ideas", r"Do partial fractions on \(X(z)/z\).", r"Stable causal system: poles inside \(|z| = 1\).", r"DTFT = \(X(z)\) on the unit circle."),
+trap(r"Doing partial fractions on \(X(z)\) directly and losing the \(z\) factor.", r"Ignoring the ROC when two answers are possible.", r"Applying the final value theorem with poles on or outside the unit circle."),
+ex("inverse by partial fractions", r"Find \(x[n]\) for \(X(z) = \dfrac{z}{(z - 1)(z - 0.5)}\), \(|z| > 1\).",
+   [r"\frac{X(z)}{z} &= \frac{1}{(z-1)(z-0.5)} = \frac{2}{z-1} - \frac{2}{z-0.5}", r"X(z) &= \frac{2z}{z-1} - \frac{2z}{z-0.5}", r"x[n] &= 2 - 2(0.5)^n,\quad n\ge0"],
+   r"\(x[n] = 2\left[1 - (0.5)^n\right]u[n]\)."),
+ex("stability", r"Is \(H(z) = \dfrac{z}{z^2 - 1.5z + 0.5}\) stable?", [r"z^2 - 1.5z + 0.5 &= (z - 1)(z - 0.5) = 0 \;\Rightarrow\; z = 1,\ 0.5"],
+   r"marginally stable at best — a pole sits on the unit circle, so it is not BIBO stable."),
+)
+
+L[6] = lesson(
+p(r"Most differential equations met in practice have no closed-form solution. Numerical methods march an initial-value problem forward in small steps; "
+  r"the power-series method builds an exact series solution term by term."),
+sec("1. Initial-value problems",
+  p(r"A first-order IVP is \(y' = f(x, y)\) with \(y(x_0) = y_0\). We seek approximations \(y_n\approx y(x_n)\) at \(x_n = x_0 + nh\), where \(h\) is the step size. "
+    r"Higher-order ODEs are rewritten as systems of first-order equations.")),
+sec("2. Euler's method",
+  eq(r"y_{n+1} = y_n + h\,f(x_n, y_n)"),
+  p(r"Euler's method follows the tangent line for one step. Its local error is \(O(h^2)\) and its global error \(O(h)\): halving \(h\) roughly halves the error.")),
+sec("3. Heun (improved Euler)",
+  eq(r"y^*_{n+1} = y_n + h f(x_n, y_n),\qquad y_{n+1} = y_n + \frac h2\left[f(x_n, y_n) + f(x_{n+1}, y^*_{n+1})\right]"),
+  p(r"Predict with Euler, then correct with the average of the slopes at both ends. Global error \(O(h^2)\).")),
+FIGS,
+sec("4. Classical Runge–Kutta (RK4)",
+  eq(r"k_1 &= f(x_n, y_n)", r"k_2 &= f\left(x_n + \tfrac h2,\ y_n + \tfrac h2k_1\right)", r"k_3 &= f\left(x_n + \tfrac h2,\ y_n + \tfrac h2k_2\right)",
+     r"k_4 &= f(x_n + h,\ y_n + hk_3)", r"y_{n+1} &= y_n + \frac h6\left(k_1 + 2k_2 + 2k_3 + k_4\right)"),
+  p(r"RK4 has global error \(O(h^4)\) — halving \(h\) cuts the error about sixteenfold. It is the standard default method.")),
+sec("5. Power-series solutions",
+  p(r"Assume \(y = \sum a_nx^n\), substitute into the ODE, shift indices so every sum has \(x^n\), and set each coefficient to zero. This gives a <b>recurrence</b> for \(a_n\). "
+    r"For \(y'' + y = 0\): \(a_{n+2} = -\frac{a_n}{(n+2)(n+1)}\), which rebuilds the cosine and sine series.")),
+tip("Key ideas", r"Euler \(O(h)\), Heun \(O(h^2)\), RK4 \(O(h^4)\).", r"Carry six significant figures through each step; round only the final answer.",
+    r"Each RK4 step needs four slope evaluations."),
+trap(r"Using \(y_{n+1}\) in a slope before computing it.", r"Using \(h\) instead of \(h/2\) inside \(k_2\) and \(k_3\).", r"Rounding intermediate values."),
+ex("Euler vs exact", r"Use Euler with \(h = 0.1\) for \(y' = x + y\), \(y(0) = 1\), to estimate \(y(0.2)\).",
+   [r"y_1 &= 1 + 0.1(0 + 1) = 1.1", r"y_2 &= 1.1 + 0.1(0.1 + 1.1) = 1.22", r"\text{exact: } y &= 2e^{x} - x - 1 \;\Rightarrow\; y(0.2) = 1.2428"], r"1.22 (exact 1.2428)."),
+ex("one RK4 step", r"One RK4 step, \(h = 0.1\), for \(y' = x + y\), \(y(0) = 1\).",
+   [r"k_1 &= 1,\quad k_2 = 0.05 + 1.05 = 1.1,\quad k_3 = 0.05 + 1.055 = 1.105", r"k_4 &= 0.1 + 1.1105 = 1.2105", r"y_1 &= 1 + \tfrac{0.1}{6}(1 + 2.2 + 2.21 + 1.2105) = 1.11034"],
+   r"1.11034 (exact 1.11034)."),
+)
+
+L[7] = lesson(
+p(r"Partial differential equations govern fields that vary in space and time — temperature, potential, vibration. Finite differences replace derivatives with differences on a grid, "
+  r"turning a PDE into many algebraic equations."),
+sec("1. Classification",
+  eq(r"Au_{xx} + 2Bu_{xy} + Cu_{yy} + \dots = 0"),
+  tbl(["\\(B^2 - AC\\)", "Type", "Example", "Physics"], ["< 0", "elliptic", "\\(u_{xx} + u_{yy} = 0\\) (Laplace)", "steady state"],
+      ["= 0", "parabolic", "\\(u_t = c^2u_{xx}\\) (heat)", "diffusion"], ["> 0", "hyperbolic", "\\(u_{tt} = c^2u_{xx}\\) (wave)", "vibration"]),
+  p(r"A boundary-value problem specifies \(u\) (Dirichlet) or its normal derivative (Neumann) on the boundary.")),
+sec("2. Finite differences",
+  eq(r"u_x \approx \frac{u_{i+1} - u_{i-1}}{2h},\qquad u_{xx}\approx\frac{u_{i+1} - 2u_i + u_{i-1}}{h^2},\qquad u_t\approx\frac{u^{j+1} - u^j}{k}"),
+  p(r"Central differences have \(O(h^2)\) error; forward and backward differences \(O(h)\).")),
+FIGS,
+sec("3. Laplace's and Poisson's equations",
+  p(r"With equal spacing, the five-point formula says each interior value is the average of its four neighbours:"),
+  eq(r"u_{i,j} = \tfrac14\left(u_{i+1,j} + u_{i-1,j} + u_{i,j+1} + u_{i,j-1}\right)\qquad\left(-\tfrac{h^2}{4}f_{i,j}\ \text{for Poisson } \nabla^2u = f\right)"),
+  p(r"Write one equation per interior node and solve the system, or iterate (Gauss–Seidel / Liebmann) until values settle.")),
+sec("4. Heat and wave equations",
+  eq(r"\text{heat: } u_i^{j+1} = r\,u_{i-1}^j + (1 - 2r)u_i^j + r\,u_{i+1}^j,\qquad r = \frac{c^2k}{h^2}\le\frac12",
+     r"\text{wave: } u_i^{j+1} = r^2\left(u_{i+1}^j + u_{i-1}^j\right) + 2(1 - r^2)u_i^j - u_i^{j-1},\qquad r = \frac{ck}{h}\le1"),
+  p(r"These explicit schemes are only stable when the ratio condition holds; at \(r = \frac12\) the heat scheme simplifies to the average of the two neighbours. "
+    r"Implicit schemes such as Crank–Nicolson are stable for any step but need a linear solve each time step.")),
+tip("Key ideas", r"Classify with \(B^2 - AC\).", r"Laplace node = average of four neighbours.", r"Heat: \(r\le\tfrac12\); wave: \(r\le1\)."),
+trap(r"Forgetting the factor 2 in \(2B\) when classifying.", r"Choosing time steps that break the stability limit.", r"Updating a node in an explicit scheme with values from the same new time level."),
+ex("Laplace on a grid", r"A square plate has one interior node; its neighbours are 100, 0, 50 and 50 °C. Find the node temperature.",
+   [r"u &= \tfrac14(100 + 0 + 50 + 50) = 50^\circ\mathrm C"], r"50 °C."),
+ex("heat step", r"With \(r = \tfrac12\), node values at time \(j\) are 0, 40, 80. Find the middle value at time \(j+1\).",
+   [r"u^{j+1} &= \tfrac12(0) + 0(40) + \tfrac12(80) = 40"], r"40."),
+)
+
+L[8] = lesson(
+p(r"Numerical methods give approximate answers where exact ones are hard or impossible: roots of nonlinear equations, values between data points, derivatives of tabulated data and definite integrals."),
+sec("1. Errors",
+  p(r"<b>Direct</b> methods finish in a fixed number of steps (Gaussian elimination); <b>iterative</b> methods refine a guess until it is good enough (Newton). "
+    r"<b>Round-off error</b> comes from finite digits; <b>truncation error</b> comes from cutting off an infinite process (a series, a limit). "
+    r"Absolute error \(= |\text{true} - \text{approx}|\); relative error divides by the true value.")),
+sec("2. Root finding",
+  tbl(["Method", "Iteration", "Needs", "Convergence"], ["Bisection", "\\(c = \\frac{a+b}{2}\\), keep the sign-change half", "bracket with \\(f(a)f(b)<0\\)", "slow, always works"],
+      ["Newton–Raphson", "\\(x_{n+1} = x_n - \\frac{f(x_n)}{f'(x_n)}\\)", "derivative, good start", "quadratic (fast)"],
+      ["Secant", "\\(x_{n+1} = x_n - f(x_n)\\frac{x_n - x_{n-1}}{f(x_n) - f(x_{n-1})}\\)", "two starting points", "superlinear"],
+      ["Regula falsi", "secant line kept inside a bracket", "bracket", "reliable"]),
+  p(r"Bisection halves the interval each step, so \(n\) steps shrink it by \(2^n\). Newton's method can fail near \(f' = 0\) or from a poor starting guess.")),
+FIGS,
+sec("3. Interpolation",
+  eq(r"P(x) = \sum_{i=0}^{n}y_i\,\ell_i(x),\qquad \ell_i(x) = \prod_{j\ne i}\frac{x - x_j}{x_i - x_j}"),
+  p(r"The Lagrange polynomial through \(n+1\) points has degree at most \(n\). Interpolate inside the data range; extrapolation is unreliable.")),
+sec("4. Numerical differentiation and integration",
+  eq(r"f'(x)\approx\frac{f(x+h) - f(x-h)}{2h},\qquad f''(x)\approx\frac{f(x+h) - 2f(x) + f(x-h)}{h^2}",
+     r"\text{Trapezoidal: } \int_a^b f\approx\frac h2\left[y_0 + 2(y_1 + \dots + y_{n-1}) + y_n\right]",
+     r"\text{Simpson's } \tfrac13\ (n\ \text{even}): \int_a^b f\approx\frac h3\left[y_0 + 4(y_{odd}) + 2(y_{even}) + y_n\right]",
+     r"\text{Simpson's } \tfrac38: \int_{x_0}^{x_3} f\approx\frac{3h}{8}\left[y_0 + 3y_1 + 3y_2 + y_3\right]"),
+  p(r"Trapezoidal error is \(O(h^2)\); Simpson's is \(O(h^4)\) and is exact for cubics.")),
+tip("Key ideas", r"Bisection: guaranteed; Newton: fast.", r"Simpson's 1/3 needs an even number of strips.", r"Central differences beat forward differences."),
+trap(r"Using Simpson's 1/3 with an odd number of strips.", r"Forgetting to double the interior ordinates in the trapezoidal rule.", r"Radians vs degrees in trigonometric root problems."),
+ex("Newton–Raphson", r"Find \(\sqrt2\) as the root of \(x^2 - 2 = 0\) from \(x_0 = 1\).",
+   [r"x_1 &= 1 - \frac{-1}{2} = 1.5", r"x_2 &= 1.5 - \frac{0.25}{3} = 1.41667", r"x_3 &= 1.41667 - \frac{0.00694}{2.83333} = 1.414216"], r"1.41421 after three steps."),
+ex("Simpson's rule", r"Estimate \(\int_0^1 e^{x}dx\) with Simpson's 1/3 and \(n = 2\).",
+   [r"h &= 0.5:\quad y_0 = 1,\ y_1 = 1.64872,\ y_2 = 2.71828", r"\int &\approx \frac{0.5}{3}\left[1 + 4(1.64872) + 2.71828\right] = 1.71886"], r"1.71886 (exact 1.71828)."),
+)
