@@ -134,7 +134,7 @@
   let F = null;
   if (SHEET) {
     {
-      const f = document.createElement("script"); f.src = `../../content/${slug}/formulas.js?v=3.5.8`;
+      const f = document.createElement("script"); f.src = `../../content/${slug}/formulas.js?v=3.5.9`;
       f.onload = () => { F = (window.FORMULAS || {})[slug] || null; sheet(); }; f.onerror = () => sheet();
       document.head.appendChild(f);
     }
