@@ -703,4 +703,155 @@ def build_eda():
     return lesson, quest
 
 
-BUILD = {"calc1": build_calc1, "calc2": build_calc2, "de": build_de, "phys1": build_phys1, "phys2": build_phys2, "chem": build_chem, "eda": build_eda}
+
+# ═════════════════════════ MATERIALS SCIENCE ═════════════════════════
+def build_matsci():
+    s = "matsci"
+    # bonding energy
+    fig, ax = axes(4.2, 2.8); r = np.linspace(0.2, 0.8, 300); A_, B, n = 1.436, 5.86e-6, 9
+    ax.plot(r, -A_ / r, color=BLUE, ls="--", lw=1.2, label="attractive $-A/r$"); ax.plot(r, B / r ** n, color=RED, ls="--", lw=1.2, label="repulsive $B/r^n$")
+    ax.plot(r, -A_ / r + B / r ** n, color=INK, lw=2, label="net $E_N$"); r0 = (n * B / A_) ** (1 / (n - 1)); E0 = -A_ / r0 + B / r0 ** n
+    ax.plot([r0, r0], [-8, E0], ls=":", color=GREY); ax.plot(r0, E0, "o", color=INK); ax.text(r0 + 0.01, E0 - 0.8, "$r_0$, $E_0$", fontsize=10)
+    ax.axhline(0, color="#999", lw=0.8); ax.set_ylim(-8, 6); ax.set_xlabel("separation $r$ (nm)"); ax.set_ylabel("energy (eV)"); ax.legend(fontsize=8, frameon=False, loc="upper right")
+    save(fig, s, "bond_energy")
+    # unit cells
+    fig = plt.figure(figsize=(7.8, 2.8))
+    for i, (pts, t) in enumerate([([], "SC: n = 1, APF 0.52"), ([(0.5, 0.5, 0.5)], "BCC: n = 2, APF 0.68"),
+                                  ([(0.5, 0.5, 0), (0.5, 0.5, 1), (0.5, 0, 0.5), (0.5, 1, 0.5), (0, 0.5, 0.5), (1, 0.5, 0.5)], "FCC: n = 4, APF 0.74")]):
+        cube3d(fig.add_subplot(1, 3, i + 1, projection="3d"), pts, t)
+    save(fig, s, "unit_cells")
+    # Miller planes
+    from mpl_toolkits.mplot3d.art3d import Poly3DCollection, Line3DCollection
+    fig = plt.figure(figsize=(7.8, 2.7))
+    edges = [((0,0,0),(1,0,0)),((0,0,0),(0,1,0)),((0,0,0),(0,0,1)),((1,1,0),(1,0,0)),((1,1,0),(0,1,0)),((1,1,0),(1,1,1)),((1,0,1),(1,0,0)),((1,0,1),(0,0,1)),((1,0,1),(1,1,1)),((0,1,1),(0,1,0)),((0,1,1),(0,0,1)),((0,1,1),(1,1,1))]
+    for i, (poly, t) in enumerate([([(1,0,0),(1,1,0),(1,1,1),(1,0,1)], "(100)"), ([(1,0,0),(0,1,0),(0,1,1),(1,0,1)], "(110)"), ([(1,0,0),(0,1,0),(0,0,1)], "(111)")]):
+        ax = fig.add_subplot(1, 3, i + 1, projection="3d"); ax.add_collection3d(Line3DCollection(edges, colors=GREY, linewidths=1))
+        ax.add_collection3d(Poly3DCollection([poly], facecolors="#9ec3ec", edgecolors=BLUE, alpha=0.75))
+        for (x, y, z), lab in [((1.25, 0, 0), "x"), ((0, 1.25, 0), "y"), ((0, 0, 1.25), "z")]: ax.text(x, y, z, lab, fontsize=10)
+        ax.set_title(t, fontsize=11); ax.set_axis_off(); ax.view_init(20, 30); ax.set_box_aspect((1, 1, 1))
+    save(fig, s, "miller")
+    # Bragg
+    fig, ax = blank(4.0, 2.4)
+    for yy in (0, -0.7, -1.4):
+        for xx in np.arange(0, 4.2, 0.6): ax.add_patch(P.Circle((xx, yy), 0.08, color=BLUE))
+        ax.plot([-0.2, 4.0], [yy, yy], color="#cfd8e3", lw=0.8, zorder=0)
+    th = math.radians(30)
+    for x0, yy in [(1.2, 0), (1.6, -0.7)]:
+        ax.plot([x0 - 1.4 * math.cos(th) * 1.2, x0], [yy + 1.4 * math.sin(th) * 1.2, yy], color=RED, lw=1.4)
+        ax.plot([x0, x0 + 1.4 * math.cos(th) * 1.2], [yy, yy + 1.4 * math.sin(th) * 1.2], color=RED, lw=1.4)
+    dim(ax, 3.7, 0, 3.7, -0.7, "$d$", (0.25, 0)); angle_arc(ax, 1.2, 0, 0.45, 0, 30, r"$\theta$")
+    ax.text(0.1, 1.15, "incident", color=RED, fontsize=9); ax.text(2.2, 1.15, "diffracted", color=RED, fontsize=9); ax.set_xlim(-0.5, 4.2); ax.set_ylim(-1.7, 1.4)
+    save(fig, s, "xrd")
+    # edge dislocation
+    fig, ax = blank(3.4, 2.6)
+    for i in range(7):
+        for j in range(6):
+            x = i * 0.5; y = j * 0.45
+            if i == 3 and j < 3: continue
+            dx = 0.08 * (3 - i) / 3 * (1 if j < 3 else 0) * (-1 if i > 3 else 1) if j < 3 else 0
+            ax.add_patch(P.Circle((x + dx, y), 0.09, color=BLUE if i != 3 else ORANGE))
+    ax.text(1.5, 1.0, "⊥", fontsize=20, ha="center", va="center", color=RED); ax.text(1.5, 2.55, "extra half-plane", ha="center", fontsize=9, color=ORANGE)
+    arrow(ax, 0.3, -0.45, 0.8, -0.45, c=INK, txt="b", tx=0.15, ty=0)
+    ax.set_xlim(-0.3, 3.3); ax.set_ylim(-0.7, 2.8)
+    save(fig, s, "dislocation")
+    # diffusion profiles
+    from math import erf
+    fig, ax = axes(4.2, 2.7); x = np.linspace(0, 3, 200)
+    for t, c in [(0.05, GREY), (0.25, BLUE), (1.0, RED), (4.0, GREEN)]:
+        ax.plot(x, [0.25 + 0.95 * (1 - erf(xx / (2 * math.sqrt(t)))) for xx in x], color=c, lw=1.8, label=f"$Dt$ = {t}")
+    ax.axhline(0.25, color="#999", lw=0.8, ls=":"); ax.text(2.2, 0.29, "$C_0$", fontsize=10); ax.text(0.05, 1.23, "$C_s$", fontsize=10)
+    ax.set_xlabel("depth $x$ (mm)"); ax.set_ylabel("carbon (wt%)"); ax.set_ylim(0.1, 1.35); ax.legend(fontsize=8, frameon=False)
+    save(fig, s, "diffusion_profile")
+    # Arrhenius
+    fig, ax = axes(4.2, 2.7); invT = np.linspace(0.6e-3, 1.4e-3, 50)
+    for lab, D0, Q, c in [("C in α-Fe", 1.1e-6, 87.4e3, BLUE), ("C in γ-Fe", 2.3e-5, 148e3, GREEN), ("Cu in Cu", 7.8e-5, 211e3, ORANGE), ("Fe in α-Fe", 2.8e-4, 251e3, RED)]:
+        ax.semilogy(invT * 1000, D0 * np.exp(-Q * invT / 8.314), color=c, lw=1.8, label=lab)
+    ax.set_xlabel("$1000/T$ (K$^{-1}$)"); ax.set_ylabel("$D$ (m²/s)"); ax.legend(fontsize=8, frameon=False)
+    save(fig, s, "arrhenius")
+    # stress-strain
+    fig, ax = axes(4.4, 2.9); e = np.linspace(0, 0.27, 600); ep = 0.0017
+    sig_ = np.where(e < ep, 200000 * e, 340 + 230 * (1 - np.exp(-np.clip(e - ep, 0, None) / 0.05)))
+    sig_ = sig_ - np.where(e > 0.17, 2200 * (e - 0.17) ** 2, 0)
+    ax.plot(e, sig_, color=BLUE, lw=2); ax.plot([0.002, 0.002 + 365 / 200000], [0, 365], color=RED, ls="--", lw=1)
+    imax = np.argmax(sig_); ax.plot(e[imax], sig_[imax], "o", color=INK); ax.text(e[imax], sig_[imax] + 22, "TS", ha="center", fontsize=9)
+    ax.plot(0.0037, 352, "o", color=RED); ax.text(0.015, 300, r"$\sigma_y$ (0.2 % offset)", fontsize=9, color=RED)
+    ax.plot(e[-1], sig_[-1], "x", color=INK, ms=8); ax.text(e[-1], sig_[-1] - 50, "fracture", ha="center", fontsize=9)
+    ax.annotate("necking begins", xy=(e[imax], sig_[imax]), xytext=(0.11, 420), fontsize=8, arrowprops=dict(arrowstyle="->", color=GREY))
+    ax.set_xlabel("engineering strain"); ax.set_ylabel("engineering stress (MPa)"); ax.set_ylim(0, 640)
+    save(fig, s, "stress_strain")
+    # Cu-Ni
+    fig, ax = axes(4.2, 2.9); c = np.linspace(0, 100, 200) / 100
+    Tl = 1085 + 370 * (1 - (1 - c) ** 1.5675); Ts = 1085 + 370 * c ** 0.9441
+    ax.plot(c * 100, Tl, color=RED, lw=1.8); ax.plot(c * 100, Ts, color=BLUE, lw=1.8); ax.text(12, 1420, "L", fontsize=12); ax.text(72, 1150, "α", fontsize=12); ax.text(60, 1330, "α + L", fontsize=10)
+    ax.text(55, 1425, "liquidus", color=RED, fontsize=8); ax.text(92, 1330, "solidus", color=BLUE, fontsize=8)
+    ax.plot([31.5, 42.5], [1250, 1250], color=INK, lw=1.5); ax.plot([35, 35], [1050, 1250], color=GREEN, ls=":"); ax.plot(35, 1250, "o", color=GREEN, ms=5)
+    ax.text(29.5, 1262, "$C_L$", ha="right", fontsize=9); ax.text(44, 1236, r"$C_\alpha$", ha="left", fontsize=9)
+    ax.text(36, 1065, "$C_0$", fontsize=9, color=GREEN); ax.set_xlabel("composition (wt% Ni)"); ax.set_ylabel("temperature (°C)"); ax.set_xlim(0, 100); ax.set_ylim(1050, 1500)
+    save(fig, s, "cuni")
+    # Fe-C (steel region)
+    fig, ax = axes(4.4, 2.9)
+    ax.plot([0, 0.022], [912, 727], color=INK, lw=1.5); ax.plot([0, 0.76], [912, 727], color=INK, lw=1.5); ax.plot([0.76, 2.14], [727, 1147], color=INK, lw=1.5)
+    ax.plot([0.022, 2.14], [727, 727], color=INK, lw=1.5); ax.plot([0.022, 0.0], [727, 400], color=INK, lw=1.0)
+    ax.text(0.9, 950, "γ (austenite)", fontsize=10); ax.text(0.15, 800, "α + γ", fontsize=9); ax.text(1.35, 820, "γ + Fe₃C", fontsize=9); ax.text(0.95, 480, "α + Fe₃C", fontsize=10)
+    ax.plot(0.76, 727, "o", color=RED); ax.annotate("eutectoid\n0.76 %, 727 °C", xy=(0.76, 727), xytext=(1.15, 610), fontsize=8, arrowprops=dict(arrowstyle="->"))
+    ax.plot([0.40, 0.40], [400, 850], ls=":", color=GREEN); ax.text(0.42, 420, "$C_0$", color=GREEN, fontsize=9)
+    ax.set_xlim(0, 2.2); ax.set_ylim(400, 1200); ax.set_xlabel("composition (wt% C)"); ax.set_ylabel("temperature (°C)")
+    save(fig, s, "fec")
+    # radius ratio
+    fig, axs = plt.subplots(1, 4, figsize=(8.0, 2.2))
+    for ax, (cn, rng_, pts) in zip(axs, [(3, "0.155–0.225", [(math.cos(a), math.sin(a)) for a in np.radians([90, 210, 330])]), (4, "0.225–0.414", [(math.cos(a), math.sin(a) * 0.6) for a in np.radians([90, 200, 340, 270])]),
+                                     (6, "0.414–0.732", [(1, 0), (-1, 0), (0, 1), (0, -1), (0.45, 0.35), (-0.45, -0.35)]), (8, "0.732–1.0", [(x, y) for x in (-0.7, 0.7) for y in (-0.7, 0.7)] + [(x * 0.55 + 0.2, y * 0.55 + 0.25) for x in (-0.7, 0.7) for y in (-0.7, 0.7)])]):
+        for x, y in pts: ax.add_patch(P.Circle((x, y), 0.32, color="#cfd8e3", ec=GREY))
+        ax.add_patch(P.Circle((0, 0), 0.2, color=RED)); ax.set_title(f"CN {cn}\n$r_C/r_A$ {rng_}", fontsize=9); ax.set_aspect("equal"); ax.axis("off"); ax.set_xlim(-1.5, 1.5); ax.set_ylim(-1.4, 1.4)
+    save(fig, s, "radius_ratio")
+    # polymer chains
+    fig, axs = plt.subplots(1, 4, figsize=(8.0, 2.0)); rr = np.random.default_rng(3)
+    def chain(ax, x0, y0, n=14):
+        xs, ys = [x0], [y0]
+        for _ in range(n): xs.append(xs[-1] + 0.25); ys.append(ys[-1] + rr.uniform(-0.18, 0.18))
+        ax.plot(xs, ys, color=BLUE, lw=1.6); return xs, ys
+    for k, (ax, t) in enumerate(zip(axs, ["linear", "branched", "crosslinked", "network"])):
+        chains = [chain(ax, 0, y) for y in (0.3, 1.0, 1.7)]
+        if k == 1:
+            for xs, ys in chains:
+                for j in (4, 9): ax.plot([xs[j], xs[j] + 0.25], [ys[j], ys[j] + 0.3], color=BLUE, lw=1.4)
+        if k >= 2:
+            for j in ((5, 10) if k == 2 else (2, 5, 8, 11)):
+                for a_, b_ in ((0, 1), (1, 2)): ax.plot([chains[a_][0][j]] * 2, [chains[a_][1][j], chains[b_][1][j]], color=RED, lw=1.4)
+        ax.set_title(t, fontsize=9); ax.axis("off"); ax.set_xlim(-0.2, 3.8); ax.set_ylim(-0.2, 2.2)
+    save(fig, s, "chains")
+    # composite bounds
+    fig, ax = axes(4.2, 2.7); V = np.linspace(0, 1, 100); Ef, Em = 72.5, 2.4
+    ax.plot(V, Em * (1 - V) + Ef * V, color=RED, lw=2, label="isostrain (along fibres)"); ax.plot(V, Em * Ef / ((1 - V) * Ef + V * Em), color=BLUE, lw=2, label="isostress (across)")
+    ax.set_xlabel("fibre volume fraction $V_f$"); ax.set_ylabel("$E_c$ (GPa)"); ax.legend(fontsize=8, frameon=False); ax.set_title("glass fibre in polyester", fontsize=9)
+    save(fig, s, "composite")
+    # bands
+    fig, axs = plt.subplots(1, 3, figsize=(7.6, 2.6))
+    for ax, (t, gap, fill) in zip(axs, [("metal", -0.3, 0.6), ("semiconductor ($E_g$ < 2 eV)", 0.5, 0), ("insulator ($E_g$ > 2 eV)", 1.6, 0)]):
+        lo_top = 1.0; hi_bot = lo_top + gap
+        ax.add_patch(P.Rectangle((0, 0), 1, lo_top, fc=BLUE, alpha=0.75)); ax.add_patch(P.Rectangle((0, max(hi_bot, 0.7)), 1, 1.0, fc="#dde7f3", ec=GREY))
+        if fill: ax.add_patch(P.Rectangle((0, 0.7), 1, fill * 0.5, fc=BLUE, alpha=0.75))
+        if gap > 0: dim(ax, 1.15, lo_top, 1.15, hi_bot, "$E_g$", (0.22, 0))
+        ax.set_title(t, fontsize=9); ax.set_xlim(-0.1, 1.6); ax.set_ylim(-0.1, 3.8); ax.axis("off")
+    axs[0].text(0.5, 0.5, "filled", ha="center", color="white", fontsize=9); axs[1].text(0.5, 0.5, "valence", ha="center", color="white", fontsize=9); axs[1].text(0.5, 2.0, "conduction", ha="center", fontsize=9)
+    save(fig, s, "bands")
+    # hysteresis
+    fig, ax = axes(4.2, 2.9); Hh = np.linspace(-1, 1, 300)
+    for Hc, Bs, c, lab in [(0.08, 1.0, BLUE, "soft"), (0.5, 0.9, RED, "hard")]:
+        k = 4.0 if Hc > 0.2 else 12
+        ax.plot(Hh, Bs * np.tanh(k * (Hh + Hc)), color=c, lw=1.8, label=lab); ax.plot(Hh, Bs * np.tanh(k * (Hh - Hc)), color=c, lw=1.8)
+    origin_axes(ax); ax.text(-0.3, 0.74, "$B_r$", fontsize=10, color=RED); ax.text(-0.56, -0.15, "$-H_c$", fontsize=10, color=RED)
+    ax.set_xlabel("$H$", loc="right"); ax.set_ylabel("$B$", loc="top"); ax.set_xticks([]); ax.set_yticks([]); ax.legend(fontsize=8, frameon=False, loc="lower right")
+    save(fig, s, "hysteresis")
+    # expansion: asymmetric well
+    fig, ax = axes(4.0, 2.7); r = np.linspace(0.75, 2.6, 300); U = (1 - np.exp(-2.2 * (r - 1))) ** 2 - 1
+    ax.plot(r, U, color=INK, lw=2)
+    for En, c in [(-0.85, BLUE), (-0.6, GREEN), (-0.35, RED)]:
+        rs = r[U <= En]; ax.plot([rs.min(), rs.max()], [En, En], color=c, lw=1.2); ax.plot((rs.min() + rs.max()) / 2, En, "o", color=c, ms=4)
+    ax.annotate("mean spacing grows\nas T rises", xy=(1.25, -0.4), xytext=(1.7, -0.75), fontsize=8, arrowprops=dict(arrowstyle="->"))
+    ax.set_xlabel("interatomic distance $r$"); ax.set_ylabel("energy"); ax.set_xticks([]); ax.set_yticks([]); ax.set_ylim(-1.05, 0.4)
+    save(fig, s, "expansion")
+    quest = {"t_lever": ("cuni", 340), "t_steel": ("fec", 340), "t_rho": ("unit_cells", 380)}
+    return {}, quest
+
+BUILD = {"calc1": build_calc1, "calc2": build_calc2, "de": build_de, "phys1": build_phys1, "phys2": build_phys2, "chem": build_chem, "eda": build_eda, "matsci": build_matsci}

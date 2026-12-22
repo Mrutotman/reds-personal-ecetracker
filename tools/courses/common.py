@@ -187,11 +187,13 @@ def _mcq_sym(self, base, n, q, right, wrong, sol, tag="solve", wrap=None):
 Bank.mcq_sym = _mcq_sym
 
 
-def assemble(slug, code, title, ref, M, C, T, seed, prefix, n_concept=6, n_comp=14, fin_concept=2, fin_comp=8, blurb=None):
+def assemble(slug, code, title, ref, M, C, T, seed, prefix, n_concept=6, n_comp=14, fin_concept=2, fin_comp=8, blurb=None, unique=False):
     """Standard course layout: per module quiz = n_concept + n_comp items; Finals A/B/C = per module fin_concept + fin_comp.
     T[n] = list of template functions rng -> tuple:
       ("num", q, right, wrong, unit, sol) | ("fmt", q, right, wrong, fmtfunc, sol) | ("sym", q, right, wrong, sol[, wrap]) | ("mcq", q, choices, sol)  (choices[0] right)
+    unique=True: no question text repeats within one module quiz or one final set (new courses use it; older builds keep their items).
     """
+    sets = {}
     import random
     bank = Bank(slug, seed=seed)
     modules, finals = [], {"A": [], "B": [], "C": []}
@@ -203,8 +205,12 @@ def assemble(slug, code, title, ref, M, C, T, seed, prefix, n_concept=6, n_comp=
         cidx = list(range(len(concepts))); rng.shuffle(cidx)
 
         def comp(k, base):
-            for attempt in range(8):
+            seen = sets.setdefault(base, set())
+            for attempt in range(40 if unique else 8):
                 out = temps[(k + attempt) % len(temps)](rng)
+                if unique and out[1] in seen and attempt < 39:
+                    continue
+                seen.add(out[1])
                 try:
                     kind = out[0]
                     if kind == "num":

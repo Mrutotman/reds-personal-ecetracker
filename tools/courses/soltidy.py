@@ -26,6 +26,20 @@ def _tx(t):
     return "".join("\\" + c if c in "%#&$_" else c for c in t.replace("}", ""))
 
 
+_SUP = {"²": "^2", "³": "^3", "⁻¹": "^{-1}", "⁻²": "^{-2}", "⁻³": "^{-3}"}
+
+
+def _unit_tex(u):
+    """Unit written after an answer → TeX: "%" → \\%, "g/cm³" → \\ \\mathrm{g/cm^3}, "mA" → \\ \\text{mA}."""
+    if u == "%":
+        return r"\%"
+    if re.search(r"[²³⁻¹]", u):
+        for k in sorted(_SUP, key=len, reverse=True):
+            u = u.replace(k, _SUP[k])
+        return r"\ \mathrm{" + u.replace("·", r"\cdot ").replace("Ω", r"\Omega ").replace("μ", r"\mu ").replace("°", r"^\circ ") + "}"
+    return r"\ \text{" + _tx(u) + "}"
+
+
 def _plain(tex):
     return re.sub(r"\\[a-zA-Z]+|[{}\\ ,;!]", "", tex)
 
@@ -79,8 +93,9 @@ def tidy(sol):
                 i += 2
                 if i < len(parts) and parts[i][0] == "t":            # unit written after the answer span
                     um = _UNIT.match(parts[i][1])
-                    if um and um.group(1).lower() not in _UNIT_WORDS and not re.search(r"[₱⁻¹²³]", um.group(1)):
-                        tex += (r"\%" if um.group(1) == "%" else r"\ \text{" + _tx(um.group(1)) + "}")
+                    u = um.group(1) if um else ""
+                    if um and u not in _UNIT_WORDS and not re.search(r"[₱]", u) and not (u.lower() in _UNIT_WORDS and u.islower()):
+                        tex += _unit_tex(u)
                         parts[i][1] = parts[i][1][um.end():]
                 out.append(["d", tex])
                 continue

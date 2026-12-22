@@ -88,7 +88,7 @@
     ["Inductance and AC circuits", ["GEAS-6.3"]],
     ["Geometric and wave optics", ["GEAS-6.4"]],
     ["Modern physics: atomic, nuclear, condensed matter", ["GEAS-6.1"]]]},
-  { code: "ENSC 027", title: "Materials Science & Engineering", y: 1, s: 2, units: 3, pre: ["CHEM 015"], kind: "board", modules: [
+  { code: "ENSC 027", title: "Materials Science & Engineering", y: 1, s: 2, units: 3, pre: ["CHEM 015"], kind: "board", content: "matsci", reviewer: { path: "reviewers/matsci/index.html", key: "matsci-tracker-v1" }, modules: [
     ["Atomic structure, bonding, crystal structures", ["GEAS-7.1"]],
     ["Imperfections and diffusion", ["GEAS-7.2"]],
     ["Mechanical properties; metal alloys and processing", ["GEAS-7.2"]],
