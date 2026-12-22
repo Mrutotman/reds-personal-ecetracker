@@ -244,11 +244,28 @@ window.Study = function (api) {
       const byN = {};
       if (pool !== "finals") C.modules.forEach(m => m.items.filter(pick).forEach(it => (byN[it.n] ||= []).push([slug, it.id])));
       if (pool !== "quiz") C.finals.forEach(f => f.items.filter(pick).forEach(it => (byN[it.n] ||= []).push([slug, it.id])));
-      Object.values(byN).forEach(g => groups.push(shuffle(g)));
+      const modLists = shuffle(Object.values(byN).map(g => shuffle(g)).filter(g => g.length));
+      if (modLists.length) groups.push(modLists);                            // one entry per course: its modules' item lists
     }
     let items = [];
-    if (cfg.bal) { let i = 0; while (items.length < n && groups.some(g => g.length > i)) { for (const g of groups) if (g[i] && items.length < n) items.push(g[i]); i++; } }
-    else items = shuffle(groups.flat()).slice(0, n);
+    if (cfg.bal) {
+      // Spread evenly: take turns between courses (in random order), and within each course
+      // take turns between its modules, so a small exam still draws from every ticked course.
+      const courses = shuffle(groups).map(mods => ({ mods, next: 0 }));
+      let left = courses.length;
+      while (items.length < n && left) {
+        left = 0;
+        for (const c of shuffle(courses)) {
+          if (items.length >= n) break;
+          for (let k = 0; k < c.mods.length; k++) {
+            const g = c.mods[(c.next + k) % c.mods.length];
+            if (g.length) { items.push(g.pop()); c.next = (c.next + k + 1) % c.mods.length; break; }
+          }
+          if (c.mods.some(g => g.length)) left++;
+        }
+      }
+    }
+    else items = shuffle(groups.flat(2)).slice(0, n);
     if (!items.length) { $("#ex-msg").textContent = "No items match. Pick more modules or change 'Which items'."; return; }
     if (cfg.si) items = shuffle(items); else items.sort();
     api.save(true);
