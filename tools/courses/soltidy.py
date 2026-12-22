@@ -42,8 +42,8 @@ def _ans_tex(inner):
     m = re.fullmatch(r"\\\((.*)\\\)", inner, re.S)
     if m:
         return m.group(1)
-    if "\\(" in inner or "<" in inner:
-        return None                                   # mixed markup: leave the sentence alone
+    if "\\(" in inner or "<" in inner or re.search(r"[₱⁻¹²³]", inner):
+        return None                                   # mixed markup or symbols KaTeX can't set: leave the sentence alone
     if re.fullmatch(r"[-−+]?\d[\d,]*(\.\d+)?(e[-+]?\d+)?", inner):
         return inner.replace("−", "-")
     return r"\text{" + _tx(inner) + "}"
@@ -79,7 +79,7 @@ def tidy(sol):
                 i += 2
                 if i < len(parts) and parts[i][0] == "t":            # unit written after the answer span
                     um = _UNIT.match(parts[i][1])
-                    if um and um.group(1).lower() not in _UNIT_WORDS:
+                    if um and um.group(1).lower() not in _UNIT_WORDS and not re.search(r"[₱⁻¹²³]", um.group(1)):
                         tex += (r"\%" if um.group(1) == "%" else r"\ \text{" + _tx(um.group(1)) + "}")
                         parts[i][1] = parts[i][1][um.end():]
                 out.append(["d", tex])

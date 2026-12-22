@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-22T21:48:25.791421</dc:date>
+    <dc:date>2026-12-22T21:53:07.382829</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -39,7 +39,7 @@ z
    </g>
    <g id="FillBetweenPolyCollection_1">
     <defs>
-     <path id="mf5576ed684" d="M 16.412727 -13.068 
+     <path id="meea0dc60a8" d="M 16.412727 -13.068 
 L 16.412727 -13.068 
 L 17.483353 -13.068 
 L 18.553979 -13.068 
@@ -444,8 +444,8 @@ L 16.412727 -13.068
 z
 " style="stroke: #cfe0f5"/>
     </defs>
-    <g clip-path="url(#p2ccbb1791b)">
-     <use xlink:href="#mf5576ed684" x="0" y="172.296" style="fill: #cfe0f5; stroke: #cfe0f5"/>
+    <g clip-path="url(#p4cb6e2d271)">
+     <use xlink:href="#meea0dc60a8" x="0" y="172.296" style="fill: #cfe0f5; stroke: #cfe0f5"/>
     </g>
    </g>
    <g id="matplotlib.axis_1"/>
@@ -485,11 +485,11 @@ L 205.913504 21.383758
 L 221.972892 15.661666 
 L 229.467273 13.068 
 L 229.467273 13.068 
-" clip-path="url(#p2ccbb1791b)" style="fill: none; stroke: #1d4f91; stroke-width: 2; stroke-linecap: square"/>
+" clip-path="url(#p4cb6e2d271)" style="fill: none; stroke: #1d4f91; stroke-width: 2; stroke-linecap: square"/>
    </g>
    <g id="line2d_2">
     <defs>
-     <path id="m6d8e0b62b6" d="M -1.666667 5 
+     <path id="m7011a72e2f" d="M -1.666667 5 
 L 1.666667 5 
 L 1.666667 1.666667 
 L 5 1.666667 
@@ -504,8 +504,8 @@ L -1.666667 1.666667
 z
 " style="stroke: #b8322a; stroke-linejoin: miter"/>
     </defs>
-    <g clip-path="url(#p2ccbb1791b)">
-     <use xlink:href="#m6d8e0b62b6" x="144.245455" y="104.418" style="fill: #b8322a; stroke: #b8322a; stroke-linejoin: miter"/>
+    <g clip-path="url(#p4cb6e2d271)">
+     <use xlink:href="#m7011a72e2f" x="144.245455" y="104.418" style="fill: #b8322a; stroke: #b8322a; stroke-linejoin: miter"/>
     </g>
    </g>
    <g id="patch_3">
@@ -720,7 +720,7 @@ z
   </g>
  </g>
  <defs>
-  <clipPath id="p2ccbb1791b">
+  <clipPath id="p4cb6e2d271">
    <rect x="5.76" y="5.76" width="234.36" height="160.776"/>
   </clipPath>
  </defs>

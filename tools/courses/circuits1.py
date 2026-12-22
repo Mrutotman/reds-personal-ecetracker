@@ -557,6 +557,12 @@ def t_loading(r):
 
 # ─────────── assemble ───────────
 def build():
+    from circuits1_full import L as LESSONS        # full lesson text
+    from circuits1_sheets import S as SHEETS       # formula sheet: every formula the lesson teaches
+    from common import fgrid
+    for n in LESSONS:
+        M[n]["lesson"] = LESSONS[n]
+        M[n]["formulas"] = fgrid([(k, t.replace("<", r"\lt ").replace(">", r"\gt ")) for k, t in SHEETS[n]])
     circuits1_figs.build_all()
     bank = Bank("circuits1", seed=2026)
     modules, finals = [], {"A": [], "B": [], "C": []}
