@@ -127,3 +127,14 @@ canvas.al-ink.al-live.on{pointer-events:auto;cursor:crosshair;touch-action:none}
   filter:invert(.88) hue-rotate(180deg) saturate(1.2);background:transparent!important;border-radius:6px}
 .al-dark .fig,.al-dark .qfig,.al-dark figure,.al-dark .eh-fig{background:transparent!important}
 .al-dark .fig svg rect[fill="#fff"],.al-dark .fig svg rect[fill="white"]{fill:#fff}
+
+/* ───────── watermark ───────── */
+.al-mark{position:fixed;right:14px;bottom:10px;z-index:9000;display:flex;flex-direction:column;align-items:flex-end;gap:1px;
+  font:11px/1.25 system-ui,sans-serif;color:var(--al-acc);opacity:.55;text-decoration:none!important;letter-spacing:.01em;
+  padding:6px 10px;border-radius:10px;background:color-mix(in srgb,var(--al-card) 70%,transparent);backdrop-filter:blur(4px);transition:opacity .25s}
+.al-mark b{font-size:12px;font-weight:700}
+.al-mark span{opacity:.85}
+.al-mark:hover{opacity:1}
+body.al-scr-open .al-mark,body.al-inking .al-mark{opacity:0;pointer-events:none}
+@media(max-width:600px){.al-mark{right:8px;bottom:6px;padding:4px 8px}.al-mark span{display:none}}
+@media print{.al-mark{opacity:.8;background:none}}

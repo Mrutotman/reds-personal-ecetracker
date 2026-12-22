@@ -143,8 +143,19 @@
   function enter(el) { if (!el || reduced()) return; el.classList.remove("al-enter"); void el.offsetWidth; el.classList.add("al-enter"); }
   let lastHash = location.hash;
 
+  // ── watermark: always at the bottom right of the hub and every reviewer ──
+  const OWNER = { name: "Red Colby S. Dumdum", line: "BSECE · Polytechnic University of the Philippines", link: "https://github.com/Mrutotman" };
+  function watermark() {
+    if (document.querySelector(".al-mark")) return;
+    let framed = true; try { framed = window.top !== window; } catch (e) {}
+    if (inReviewer && framed) return;                                         // inside the hub's frame, the hub already shows it
+    const m = document.createElement("a"); m.className = "al-mark"; m.href = OWNER.link; m.target = "_blank"; m.rel = "noopener";
+    m.innerHTML = `<b>${OWNER.name}</b><span>${OWNER.line}</span>`; m.setAttribute("aria-label", `Made by ${OWNER.name}`);
+    document.body.appendChild(m);
+  }
+
   function boot() {
-    applyClasses(); explainRule();
+    applyClasses(); explainRule(); watermark();
     const view = document.getElementById("view") || document.getElementById("app");
     scanQs(document);
     new MutationObserver(muts => {
