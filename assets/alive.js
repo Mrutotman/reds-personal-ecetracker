@@ -143,19 +143,33 @@
   function enter(el) { if (!el || reduced()) return; el.classList.remove("al-enter"); void el.offsetWidth; el.classList.add("al-enter"); }
   let lastHash = location.hash;
 
-  // ── watermark: always at the bottom right of the hub and every reviewer ──
-  const OWNER = { name: "Red Colby S. Dumdum", line: "BSECE · Polytechnic University of the Philippines", link: "https://github.com/Mrutotman" };
+  // ── branding: cow logo at the top left, favicon, and the RCSD signature watermark at the bottom right ──
+  const BASE = inReviewer ? "../../" : "";
+  function favicon() {
+    document.querySelectorAll('link[rel~="icon"]').forEach(l => l.remove());
+    for (const [rel, href, sizes] of [["icon", "icons/favicon-32.png", "32x32"], ["icon", "icons/favicon-64.png", "64x64"], ["apple-touch-icon", "icons/apple-touch-icon.png", "180x180"]]) {
+      const l = document.createElement("link"); l.rel = rel; l.href = BASE + href; l.sizes = sizes; document.head.appendChild(l);
+    }
+  }
+  function logo() {
+    for (const b of document.querySelectorAll(".side .brand, nav .brand")) {
+      if (b.querySelector(".al-logo")) continue;
+      const img = document.createElement("img"); img.className = "al-logo"; img.src = BASE + "icons/logo-128.png"; img.alt = ""; img.width = img.height = 34;
+      b.classList.add("al-branded"); b.prepend(img);
+    }
+  }
   function watermark() {
     if (document.querySelector(".al-mark")) return;
     let framed = true; try { framed = window.top !== window; } catch (e) {}
     if (inReviewer && framed) return;                                         // inside the hub's frame, the hub already shows it
-    const m = document.createElement("a"); m.className = "al-mark"; m.href = OWNER.link; m.target = "_blank"; m.rel = "noopener";
-    m.innerHTML = `<b>${OWNER.name}</b><span>${OWNER.line}</span>`; m.setAttribute("aria-label", `Made by ${OWNER.name}`);
+    const m = document.createElement("div"); m.className = "al-mark"; m.setAttribute("aria-label", "RCSD");
+    const sig = new URL(BASE + "icons/signature.png", location.href).href;
+    m.innerHTML = `<b>RCSD</b><i style="-webkit-mask-image:url('${sig}');mask-image:url('${sig}')"></i>`;
     document.body.appendChild(m);
   }
 
   function boot() {
-    applyClasses(); explainRule(); watermark();
+    applyClasses(); explainRule(); watermark(); favicon(); logo();
     const view = document.getElementById("view") || document.getElementById("app");
     scanQs(document);
     new MutationObserver(muts => {
@@ -168,6 +182,7 @@
         }
       }
       if (replaced && location.hash !== lastHash) { lastHash = location.hash; enter(view); }
+      logo();
       explainRule();
     }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"] });
     addEventListener("hashchange", () => { explainRule(); setTimeout(moduleCheck, 600); });
