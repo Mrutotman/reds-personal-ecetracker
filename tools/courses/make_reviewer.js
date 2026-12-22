@@ -81,6 +81,8 @@ out = out.replace(/const PLAN = \[[\s\S]*?\n\];/, "const PLAN = " + JSON.stringi
 rep("10*QN", "MOD.length*QN", true);
 rep("Module ${n} of 10", "Module ${n} of ${MOD.length}", true);
 rep("for (let m=1;m<=10;m++)", "for (let m=1;m<=MOD.length;m++)", true);
+rep("+mm[1]<=10)", "+mm[1]<=MOD.length)");
+rep("${n<10?`<a href=\"#m${n+1}\">", "${n<MOD.length?`<a href=\"#m${n+1}\">");
 rep("Thirteen items from each module, shuffled.", "Items from every module, shuffled.");
 rep("<h1>Communication 2 — Modulation &amp; Coding Techniques</h1>", `<h1>${title}${C.subtitle ? " — " + C.subtitle : ""}</h1>`);
 out = out.replace(/Reviewer, study guide and progress tracker for Communication 2, Modules 1–10: [^.]*\./,

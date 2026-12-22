@@ -28,7 +28,7 @@
     ["Related rates and rectilinear motion", ["MATH-1.2"]],
     ["Parametric equations, curvature", ["MATH-1.4"]],
     ["Partial derivatives and total differential", ["MATH-1.5"]]]},
-  { code: "CHEM 015", title: "Chemistry for Engineers", y: 1, s: 1, units: 4, pre: [], kind: "board", modules: [
+  { code: "CHEM 015", title: "Chemistry for Engineers", y: 1, s: 1, units: 4, pre: [], kind: "board", content: "chem", reviewer: { path: "reviewers/chem/index.html", key: "chem-tracker-v1" }, modules: [
     ["Matter, atomic structure and periodic properties", ["GEAS-1.2"]],
     ["Chemical bonding and intermolecular forces", ["GEAS-1.2"]],
     ["Stoichiometry and gas laws", ["GEAS-1.1"]],
@@ -77,7 +77,7 @@
     ["Plane area and volumes (disk, washer, shell)", ["MATH-2.4"]],
     ["Arc length, surface area, centroid, work", ["MATH-2.4"]],
     ["Double and triple integrals", ["MATH-2.5"]]]},
-  { code: "PHYS 106", title: "Physics for Engineers", y: 1, s: 2, units: 4, pre: [], kind: "board", modules: [
+  { code: "PHYS 106", title: "Physics for Engineers", y: 1, s: 2, units: 4, pre: [], kind: "board", content: "phys1", reviewer: { path: "reviewers/phys1/index.html", key: "phys1-tracker-v1" }, modules: [
     ["Vectors and kinematics (1D, 2D, projectile)", ["GEAS-2.1"]],
     ["Dynamics: Newton's laws, friction, circular motion", ["GEAS-2.1"]],
     ["Work, energy and power", ["GEAS-2.1"]],
@@ -90,11 +90,11 @@
     ["Electrostatics and electricity", ["GEAS-2.4"]],
     ["Magnetism", ["GEAS-2.4"]],
     ["Optics", ["GEAS-2.4"]]]},
-  { code: "PHYS 107", title: "Physics 2", y: 1, s: 2, units: 4, pre: [], kind: "board", modules: [
+  { code: "PHYS 107", title: "Physics 2", y: 1, s: 2, units: 4, pre: [], kind: "board", content: "phys2", reviewer: { path: "reviewers/phys2/index.html", key: "phys2-tracker-v1" }, modules: [
     ["Temperature, expansion and calorimetry", ["GEAS-6.1"]],
     ["Laws of thermodynamics and heat engines", ["GEAS-6.1"]],
     ["Electric charge, field and Gauss's law", ["GEAS-6.2"]],
-    ["Potential and capacitance", ["GEAS-6.2"]],
+    ["Electric potential and capacitance", ["GEAS-6.2"]],
     ["Current, resistance and DC circuits", ["GEAS-6.2"]],
     ["Magnetic fields and forces", ["GEAS-6.2"]],
     ["EM induction: Faraday and Lenz", ["GEAS-6.2"]],

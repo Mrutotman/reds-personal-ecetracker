@@ -280,7 +280,7 @@ function home(){
    <li><b>Open a module</b>, skim its reviewer, then tick <i>I've read this reviewer</i>.</li>
    <li><b>Take its 20-item quiz.</b> Clicking an option grades it at once and shows the solution. Work the “Solve” items on paper first.</li>
    <li><b>Mastery is ${MASTER}/${QN}.</b> Below that, use <i>Retry my misses</i> at the bottom of the module, then reread the matching section.</li>
-   <li><b>Finish with the final assessments</b>: three sets of 100 items (10 per module, shuffled), all different questions. Start with Set A; use B and C for more reps. Each score box shows which modules still need work. Aim for ${FMASTER}/100 (80%) on each.</li>
+   <li><b>Finish with the final assessments</b>: three sets of 100 items (about 10 per module, shuffled), all different questions. Start with Set A; use B and C for more reps. Each score box shows which modules still need work. Aim for ${FMASTER}/${FN} (80%) on each.</li>
    <li>Every miss lands in <a href="#misses">Review my misses</a> for one last pass, and the <a href="#formulas">formula sheet</a> collects every module's formulas on one page.</li>
   </ol></div></div>
   <h2>Study guide</h2>
@@ -304,7 +304,7 @@ function modView(n){
   <p class="lead">Concept and problem-solving items are mixed. Solve on paper before you click.</p>
   ${M.quiz.map(it=>card(it,false)).join("")}
   <h2>Score</h2><div id="scorebox"></div>
-  <div class="navfoot">${n>1?`<a href="#m${n-1}">← Module ${n-1}</a>`:`<a href="#home">← Home</a>`}${n<10?`<a href="#m${n+1}">Module ${n+1} →</a>`:`<a href="#final-a">Final · Set A →</a>`}</div>`;
+  <div class="navfoot">${n>1?`<a href="#m${n-1}">← Module ${n-1}</a>`:`<a href="#home">← Home</a>`}${n<MOD.length?`<a href="#m${n+1}">Module ${n+1} →</a>`:`<a href="#final-a">Final · Set A →</a>`}</div>`;
 }
 function finalView(id){
   const F = setOf(id), i = FS.indexOf(F);
@@ -361,7 +361,7 @@ function route(){
   if (curView() === "final"){ location.replace("#final-a"); return; }
   const h = curView(), v = $("#view");
   const mm = /^m(\d+)$/.exec(h);
-  if (mm && +mm[1]>=1 && +mm[1]<=10) v.innerHTML = modView(+mm[1]);
+  if (mm && +mm[1]>=1 && +mm[1]<=MOD.length) v.innerHTML = modView(+mm[1]);
   else if (/^final-[abc]$/.test(h)) v.innerHTML = finalView(h.slice(6));
   else if (h === "misses") v.innerHTML = missView();
   else if (h === "formulas") v.innerHTML = formulaView();
