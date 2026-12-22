@@ -209,7 +209,7 @@
     ["QAM, bandwidth efficiency, carrier recovery", ["EST-3.3"]],
     ["Probability of error and BER", ["EST-3.1", "EST-3.3"]],
     ["Error control and spread spectrum", ["EST-3.4", "EST-3.5", "EST-2.5"]]]},
-  { code: "ELEN 014", title: "Circuits 2", y: 2, s: 2, units: 4, pre: ["ELEN 013", "MATH 209"], kind: "board", modules: [
+  { code: "ELEN 014", title: "Circuits 2", y: 2, s: 2, units: 4, pre: ["ELEN 013", "MATH 209"], kind: "board", content: "circuits2", reviewer: { path: "reviewers/circuits2/index.html", key: "circuits2-tracker-v1" }, modules: [
     ["Sinusoids and phasors", ["ELEX-2.1"]],
     ["Impedance and admittance", ["ELEX-2.2"]],
     ["AC mesh and nodal analysis", ["ELEX-2.1"]],

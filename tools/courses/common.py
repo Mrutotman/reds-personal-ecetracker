@@ -103,3 +103,39 @@ def box(kind, title, body):
 def fgrid(rows):
     """Formula grid: rows = [(name, latex), ...]."""
     return '<div class="fgrid">' + "".join(f'<div class="fi"><div class="fn">{a}</div><div class="eq">\\[{b}\\]</div></div>' for a, b in rows) + "</div>"
+
+
+def pol(z, unit="", n=4):
+    """Phasor in polar form as inline LaTeX: \\(5\\angle 36.87^\\circ\\,\\mathrm{V}\\)."""
+    import cmath
+    r, th = abs(z), math.degrees(cmath.phase(z))
+    if abs(th) < 5e-4: th = 0.0
+    u = f"\\,\\mathrm{{{unit}}}" if unit else ""
+    return f"\\({sig(r, n)}\\angle {sig(th, n)}^\\circ{u}\\)"
+
+
+def rect(z, unit="", n=4):
+    """Complex number in rectangular form: \\((3+j4)\\,\\Omega\\)."""
+    a, b = z.real, z.imag
+    u = f"\\,\\mathrm{{{unit}}}" if unit else ""
+    if abs(b) < 1e-9 * max(1, abs(a)): return f"\\({sig(a, n)}{u}\\)"
+    if abs(a) < 1e-9 * max(1, abs(b)): return f"\\({'-' if b < 0 else ''}j{sig(abs(b), n)}{u}\\)"
+    sgn = "-" if b < 0 else "+"
+    return f"\\(({sig(a, n)}{sgn}j{sig(abs(b), n)}){u}\\)"
+
+
+def _mcq_fmt(self, base, n, q, right, wrong, fmt, sol, tag="solve"):
+    """Computed MCQ with a custom formatter (e.g. pol/rect). Duplicate strings are dropped and refilled."""
+    ch = [fmt(right)]
+    for w in wrong:
+        s = fmt(w)
+        if s not in ch: ch.append(s)
+    k = 0
+    for f in [1.5, 0.5, 2, 0.75, 3, 1.25]:
+        if len(ch) >= 4: break
+        s = fmt(right * f)
+        if s not in ch: ch.append(s)
+    return self.add(base, n, q, ch[:4], 0, sol, tag)
+
+
+Bank.mcq_fmt = _mcq_fmt
