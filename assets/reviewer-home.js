@@ -12,7 +12,7 @@
 
   const s = document.createElement("script");                     // the course's item bank (answers, module titles)
   s.src = `../../content/${slug}/course.js`;
-  s.onload = () => { C = (window.CONTENT || {})[slug] || null; draw(); };
+  s.onload = () => { C = (window.CONTENT || {})[slug] || null; draw(); sheet(); };
   document.head.appendChild(s);
 
   const isHome = () => { const h = location.hash.slice(1); return !h || h === "home"; };
@@ -103,7 +103,53 @@
     redraw();
   }
 
-  new MutationObserver(() => { if (!busy) draw(); }).observe(view, { childList: true });
+  // ───────── Formula sheet in the common format (for reviewers whose sheet differs or is missing) ─────────
+  const SHEET = { aem: "#formulas", comm1: "#formulas", elec2: "#formulas", edct: "#sheet", de1: "#sheet" }[slug];
+  let F = null;
+  if (SHEET) {
+    const f = document.createElement("script"); f.src = `../../content/${slug}/formulas.js`;
+    f.onload = () => { F = (window.FORMULAS || {})[slug] || null; sheet(); }; f.onerror = () => sheet();
+    document.head.appendChild(f);
+    if (!window.katex) {                                            // some reviewers pre-render math and don't ship KaTeX
+      const k = document.createElement("script"); k.src = "../../vendor/katex/katex.min.js"; k.onload = () => sheet(); document.head.appendChild(k);
+      const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "../../vendor/katex/katex.min.css"; document.head.appendChild(l);
+    }
+  }
+  const tex = t => { try { return window.katex.renderToString(t, { displayMode: true, throwOnError: false }); } catch (e) { return esc(t); } };
+  function sheetHtml() {
+    const parts = C.modules.map(m => {
+      let body = "";
+      if (F && F[m.n]) body = `<div class="fgrid">` + F[m.n].map(([n, t]) => `<div class="fi"><div class="fn">${n}</div><div class="eq">${tex(t)}</div></div>`).join("") + `</div>`;
+      else if (m.formulas) body = m.formulas.replace(/\\\[|\\\]/g, "");   // pre-rendered; drop leftover \[ \] markers
+      else body = `<p class="mini">No formulas listed for this module.</p>`;
+      return `<h2>Module ${m.n} <span class="secno">${m.title}</span></h2>${body}<p class="mini"><a href="#m${m.n}">Open Module ${m.n} →</a></p>`;
+    }).join("");
+    return `<div class="eh-sheet"><h1>Formula sheet</h1><p class="lead">Every module's formulas on one page. Recite them from memory before each quiz.</p>${parts}</div>`;
+  }
+  function sheet() {
+    if (!SHEET || !C) return;
+    navLink();
+    if (location.hash !== SHEET || view.querySelector(".eh-sheet")) return;
+    if (F && !window.katex) return;                                  // wait for KaTeX
+    busy = true; view.innerHTML = sheetHtml(); busy = false; window.scrollTo(0, 0);
+  }
+  function navLink() {
+    const nav = document.querySelector("nav"); if (!nav) return;
+    let a = [...nav.querySelectorAll("a")].find(x => x.getAttribute("href") === SHEET);
+    if (!a) {
+      const miss = [...nav.querySelectorAll("a")].find(x => x.getAttribute("href") === "#misses");
+      a = document.createElement("a"); a.href = SHEET; a.innerHTML = "<span>Formula sheet</span>";
+      miss ? miss.parentNode.insertBefore(a, miss) : nav.appendChild(a);
+    }
+    a.classList.toggle("on", location.hash === SHEET);
+  }
+  if (SHEET) {
+    const nav = document.querySelector("nav");
+    if (nav) new MutationObserver(() => navLink()).observe(nav, { childList: true, subtree: false });
+    window.addEventListener("hashchange", () => setTimeout(sheet, 0));
+  }
+
+  new MutationObserver(() => { if (!busy) { draw(); sheet(); } }).observe(view, { childList: true });
   window.addEventListener("hashchange", () => setTimeout(draw, 0));
   window.addEventListener("storage", e => { if (C && e.key === C.legacy.key && isHome() && view.querySelector(".eh-hero")) redraw(); });
 
@@ -120,6 +166,8 @@
 .eh-bar{height:6px;background:#e7e4da;border-radius:3px;overflow:hidden;margin:4px 0;max-width:260px}.eh-bar>div{height:100%;background:var(--green)}
 .eh-tag{font-size:12px;border-radius:9px;padding:1px 8px;white-space:nowrap;font-family:system-ui,sans-serif}
 .eh-tag.ok{background:#cfe8d8;color:#144d2a}.eh-tag.go{background:#fde7c6;color:#7a4b00}.eh-tag.no{background:#ecebe6;color:#555}
+.eh-sheet .fgrid{display:block!important;margin:4px 0 6px}.eh-sheet .fi{padding:6px 0;border-bottom:1px solid var(--rule)}.eh-sheet .fi:last-child{border-bottom:0}
+.eh-sheet .fn{font-size:15px}.eh-sheet .eq{text-align:center;overflow-x:auto}.eh-sheet .eq .katex-display{margin:.4em 0}
 @media (max-width:640px){.eh-hero{grid-template-columns:1fr;justify-items:center}.eh-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}`;
   document.head.appendChild(css);
 })();
