@@ -66,7 +66,7 @@ thead tr,tbody tr:last-child{border-color:var(--ink)!important}
 .lesson td,.lesson th{border-color:var(--rule)!important}
 .fi{border-bottom-color:var(--rule)!important}
 pre.code{background:${mix(P, 85, "var(--bg)")}!important}
-.fig img,.fig svg,.qfig svg,.sol svg{background:#fff}`;
+.fig img,.fig svg:not(.katex svg),.qfig svg:not(.katex svg),.sol svg:not(.katex svg){background:#fff}`;
   }
 
   function apply() {
