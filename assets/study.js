@@ -176,14 +176,14 @@ window.Study = function (api) {
         <div class="mods">${C.modules.map(m => `<label class="small"><input type="checkbox" data-ex="mod" data-slug="${x.slug}" value="${m.n}" ${on ? "checked" : ""}> M${m.n}. ${esc(m.short || m.title)} <span class="mute" data-excount="${x.slug}:${m.n}"></span></label>`).join("")}</div></details>`;
     }
     h += `<div class="two">
-      <label>Number of items<input type="number" min="1" max="500" id="ex-n" value="${cfg.n || 50}"><span id="ex-hint" class="small"></span></label>
+      <label>Number of items<input type="number" min="1" max="500" id="ex-n" value="${cfg.n || 50}"></label>
       <label>Time limit (minutes, 0 = none)<input type="number" min="0" max="600" id="ex-t" value="${cfg.t ?? 60}"></label>
       <label>Item pool<select id="ex-pool">${[["quiz", "Module quizzes"], ["finals", "Finals sets"], ["both", "Both"]].map(([v, l]) => `<option value="${v}" ${cfg.pool === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
       <label>Which items<select id="ex-which">${[["all", "All"], ["new", "Never answered"], ["miss", "Ones I missed"], ["newmiss", "Never answered + missed"]].map(([v, l]) => `<option value="${v}" ${cfg.which === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
       <label><span><input type="checkbox" id="ex-si" ${cfg.si !== false ? "checked" : ""}> Shuffle item order</span></label>
       <label><span><input type="checkbox" id="ex-sc" ${cfg.sc ? "checked" : ""}> Shuffle choices</span></label>
       <label><span><input type="checkbox" id="ex-bal" ${cfg.bal !== false ? "checked" : ""}> Spread evenly across modules</span></label>
-      </div><div><button class="pri" data-act="ex-start">Start exam</button> <span id="ex-msg" class="small"></span></div></div>`;
+      </div><p id="ex-hint" class="small"></p><div><button class="pri" data-act="ex-start">Start exam</button> <span id="ex-msg" class="small"></span></div></div>`;
     setTimeout(examHint, 0);
     if (S().exams.length) h += `<h2>History</h2><div class="card"><table><tbody>${S().exams.slice(-15).reverse().map(e => `<tr><td>${new Date(e.at).toLocaleString()}</td><td>${esc(e.title)}</td><td>${e.right}/${e.total}</td><td><b>${e.score}%</b></td><td>${fmtTime(e.secs)}</td></tr>`).join("")}</tbody></table></div>`;
     return h;
