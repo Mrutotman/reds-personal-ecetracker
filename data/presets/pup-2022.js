@@ -18,7 +18,7 @@
     ["Soldering, wiring and PCB basics", []],
     ["Breadboard circuits and Ohm's law in practice", ["ELEX-1.1"]],
     ["Series, parallel and divider circuits (lab)", ["ELEX-1.5"]]]},
-  { code: "MATH 101", title: "Calculus 1", y: 1, s: 1, units: 3, pre: [], kind: "board", modules: [
+  { code: "MATH 101", title: "Calculus 1", y: 1, s: 1, units: 3, pre: [], kind: "board", content: "calc1", reviewer: { path: "reviewers/calc1/index.html", key: "calc1-tracker-v1" }, modules: [
     ["Functions, graphs and inverse functions", ["MATH-1.1"]],
     ["Limits and continuity", ["MATH-1.1"]],
     ["Derivatives of algebraic functions; chain rule", ["MATH-1.2"]],
@@ -67,7 +67,7 @@
     ["Building a regulated power supply", ["ELEX-4.4"]],
     ["Op-amp basics (lab)", []],
     ["Mini project", []]]},
-  { code: "MATH 103", title: "Calculus 2", y: 1, s: 2, units: 3, pre: ["MATH 101"], kind: "board", modules: [
+  { code: "MATH 103", title: "Calculus 2", y: 1, s: 2, units: 3, pre: ["MATH 101"], kind: "board", content: "calc2", reviewer: { path: "reviewers/calc2/index.html", key: "calc2-tracker-v1" }, modules: [
     ["Antiderivatives and basic formulas", ["MATH-2.1"]],
     ["Integrals of transcendental functions", ["MATH-2.1"]],
     ["Substitution and integration by parts", ["MATH-2.2"]],
@@ -138,7 +138,7 @@
     ["FM theory", ["EST-2.3"]],
     ["Radio transmission (FM)", ["EST-2.3", "EST-2.4"]],
     ["Radio receivers: superheterodyne, image frequency, sensitivity", ["EST-2.4"], { gap: true }]]},
-  { code: "MATH 209", title: "Differential Equations", y: 2, s: 1, units: 3, pre: ["MATH 103"], kind: "board", modules: [
+  { code: "MATH 209", title: "Differential Equations", y: 2, s: 1, units: 3, pre: ["MATH 103"], kind: "board", content: "de", reviewer: { path: "reviewers/de/index.html", key: "de-tracker-v1" }, modules: [
     ["Definitions, classification, solutions", ["MATH-3.1"]],
     ["Separable and homogeneous equations", ["MATH-3.1"]],
     ["Exact equations and integrating factors", ["MATH-3.1"]],

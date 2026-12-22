@@ -73,6 +73,8 @@ const rep = (a, b, all) => { if (!out.includes(a)) { console.error("template str
 rep("<title>Communication 2 Tracker</title>", `<title>${title} Tracker</title>`);
 out = out.replace(/<meta name="claude:search" content="[^"]*">/, `<meta name="description" content="${title} reviewer: lessons, quizzes, three final sets, formula sheet, missed-items review.">`);
 rep('const LS_KEY = "comm2-tracker-v1";', `const LS_KEY = "${slug}-tracker-v1";`);
+const FNn = DATA.finals.length ? DATA.finals[0].items.length : 100;
+rep("const QN = 20, FN = 100, MASTER = 16, FMASTER = 80;", `const QN = 20, FN = ${FNn}, MASTER = 16, FMASTER = ${Math.round(FNn * 0.8)};`);
 rep('<div class="brand">Communication 2</div><div class="sub">Modulation &amp; Coding Techniques · tracker, reviewer &amp; study guide</div>',
     `<div class="brand">${title}</div><div class="sub">${sub}</div>`);
 out = out.replace(/const PLAN = \[[\s\S]*?\n\];/, "const PLAN = " + JSON.stringify(plan) + ";");
@@ -87,6 +89,9 @@ rep('app:"comm2"', `app:"${slug}"`, true);
 rep('x.app !== "comm2"', `x.app !== "${slug}"`, true);
 rep('"comm2-progress-"', `"${slug}-progress-"`, true);
 rep("a Communication 2 progress file", `a ${title} progress file`, true);
+out = out.replace(/three sets of 100 items \(10 per module, shuffled\)/g, `three sets of ${FNn} items (about ${Math.round(FNn / nMod)} per module, shuffled)`)
+  .replace(/Three 100-item final/g, `Three ${FNn}-item final`).replace(/All modules · 100 items/g, `All modules · ${FNn} items`)
+  .split("${FMASTER}/100").join("${FMASTER}/${FN}");
 out = out.replace(/Communication 2/g, title).replace(/#m10"/g, `#m${nMod}"`);
 if (/Comm(unication)? ?2|comm2/.test(out.replace(/data:[^"]+/g, ""))) console.warn("! leftover Comm 2 text — check the output");
 
