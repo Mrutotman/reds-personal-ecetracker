@@ -537,6 +537,8 @@ def t_frac(r):
 
 
 if __name__ == "__main__":
+    from eda_lessons import L as LESSONS
+    for n, h in LESSONS.items(): M[n]["lesson"] = h
     from common import add_figs
     add_figs("eda", M, T)
     assemble("eda", "STAT 012", "Engineering Data Analysis", "Montgomery & Runger; Walpole et al.", M, C, T, seed=12, prefix="EDA",
