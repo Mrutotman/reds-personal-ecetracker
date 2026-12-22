@@ -162,9 +162,9 @@
     if (document.querySelector(".al-mark")) return;
     let framed = true; try { framed = window.top !== window; } catch (e) {}
     if (inReviewer && framed) return;                                         // inside the hub's frame, the hub already shows it
-    const m = document.createElement("div"); m.className = "al-mark"; m.setAttribute("aria-label", "RCSD");
+    const m = document.createElement("div"); m.className = "al-mark"; m.setAttribute("aria-label", "Signed by Red Colby S.D");
     const sig = new URL(BASE + "icons/signature.png", location.href).href;
-    m.innerHTML = `<b>RCSD</b><i style="-webkit-mask-image:url('${sig}');mask-image:url('${sig}')"></i>`;
+    m.innerHTML = `<i style="-webkit-mask-image:url('${sig}');mask-image:url('${sig}')"></i><b>Red Colby S.D</b>`;
     document.body.appendChild(m);
   }
 
