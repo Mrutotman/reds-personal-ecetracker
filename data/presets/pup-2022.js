@@ -150,7 +150,7 @@
     ["Matrices and systems of linear equations", ["MATH-4.4"]],
     ["Laplace and inverse Laplace transforms", ["MATH-3.3", "MATH-4.2"]],
     ["Fourier series and Fourier transform", ["MATH-4.2"]],
-    ["z-transform, difference equations and DTFT", ["MATH-4.2", "MATH-7.1"]],
+    ["Difference equations, z-transform and DTFT", ["MATH-4.2", "MATH-7.1"]],
     ["Numerical methods for ODEs", ["MATH-4.3", "MATH-4.5"]],
     ["Numerical methods for PDEs", ["MATH-4.3"]],
     ["Roots, interpolation, numerical differentiation and integration", ["MATH-4.4", "MATH-4.5"]]]},

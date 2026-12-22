@@ -23,7 +23,7 @@ def item(key, q, **extra):
     return {"key": key, "q": safe(text), "ch": [safe(ch[k]) for k in order], "cor": order.index(0), "sol": safe(sol), **extra}
 
 
-TITLE = {1: "Complex Numbers, Complex Functions, Infinite Series &amp; Power Series", 5: "The z-Transform, Difference Equations and the Discrete-Time Fourier Transform"}
+TITLE = {1: "Complex Numbers, Complex Functions, Infinite Series &amp; Power Series", 5: "Difference Equations, the z-Transform and the Discrete-Time Fourier Transform"}
 GOALS = {1: ["Decide whether an infinite series converges with the nth-term, integral, comparison, alternating, ratio and root tests.", "Build Taylor and Maclaurin series and find their radius and interval of convergence."],
          5: ["Solve linear difference equations by recursion, by the classical method and by the z-transform, with initial conditions."]}
 for m in d["modules"]:
@@ -31,6 +31,7 @@ for m in d["modules"]:
     m["title"] = TITLE.get(n, m["title"])
     base = m.setdefault("orig_goals", m["goals"])
     m["goals"] = [g for g in base if not (n == 1 and g.startswith("Build and use Taylor"))] + GOALS.get(n, [])
+    if n == 5: m["goals"] = m["goals"][-1:] + [g.replace("; solve difference equations", "") for g in m["goals"][:-1]]   # difference equations come first
     m.pop("orig_lesson", None)
     m["lesson"] = L[n].replace("{{FIG}}", "../../content/aem/fig/")
     m["quiz"] = m["quiz"][:20] + [item(f"m{n}q{21 + k}", q) for k, q in enumerate(QUIZ.get(n, []))]
