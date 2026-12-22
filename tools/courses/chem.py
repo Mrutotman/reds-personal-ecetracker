@@ -503,5 +503,7 @@ def t_ewaste(r):
 
 
 if __name__ == "__main__":
+    from common import add_figs
+    add_figs("chem", M, T)
     assemble("chem", "CHEM 015", "Chemistry for Engineers", "Brown, LeMay & Bursten; Brady & Senese; Callister", M, C, T, seed=15, prefix="CH",
              blurb="atoms and bonding, stoichiometry and gases, thermochemistry and fuels, electrochemistry, nuclear chemistry, engineering materials, nanomaterials, environmental and semiconductor chemistry")

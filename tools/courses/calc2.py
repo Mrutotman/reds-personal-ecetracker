@@ -525,5 +525,7 @@ def t_vol_plane(r):
 
 
 if __name__ == "__main__":
+    from common import add_figs
+    add_figs("calc2", M, T)
     assemble("calc2", "MATH 103", "Calculus 2", "Stewart, Calculus; Love & Rainville", M, C, T, seed=103, prefix="CA2",
              blurb="integration formulas and techniques, improper integrals, areas and volumes, arc length, centroids, work and multiple integrals")

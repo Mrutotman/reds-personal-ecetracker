@@ -620,5 +620,7 @@ def t_mirror(r):
 
 
 if __name__ == "__main__":
+    from common import add_figs
+    add_figs("phys1", M, T)
     assemble("phys1", "PHYS 106", "Physics for Engineers", "Young & Freedman; Serway & Jewett", M, C, T, seed=106, prefix="PH1", fin_comp=6,
              blurb="kinematics, Newton's laws, energy, momentum, rotation, equilibrium, waves and sound, fluids, heat, electricity, magnetism and optics")

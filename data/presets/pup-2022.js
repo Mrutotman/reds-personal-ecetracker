@@ -39,7 +39,7 @@
     ["Nanomaterials", ["GEAS-1.3"]],
     ["Chemistry of water, air and soil", ["GEAS-1.4"]],
     ["Special topics: semiconductor chemistry, e-waste", ["GEAS-1.4"]]]},
-  { code: "STAT 012", title: "Engineering Data Analysis", y: 1, s: 1, units: 3, pre: [], kind: "board", modules: [
+  { code: "STAT 012", title: "Engineering Data Analysis", y: 1, s: 1, units: 3, pre: [], kind: "board", content: "eda", reviewer: { path: "reviewers/eda/index.html", key: "eda-tracker-v1" }, modules: [
     ["Obtaining data: surveys, sampling methods, experiments", ["MATH-5.1"]],
     ["Probability: rules, counting, Bayes", ["MATH-5.2"]],
     ["Discrete distributions: binomial, Poisson, hypergeometric", ["MATH-5.2"]],

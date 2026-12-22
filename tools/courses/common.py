@@ -240,3 +240,27 @@ def assemble(slug, code, title, ref, M, C, T, seed, prefix, n_concept=6, n_comp=
     if blurb: course["blurb"] = blurb
     write_course(course)
     return course
+
+
+def add_figs(slug, M, T):
+    """Draw this course's figures (tools/courses/figs.py) and wire them in:
+    lesson figures go just before the first box of the module's lesson; problem figures go under the question text."""
+    import functools
+    import figs
+    lesson, quest = figs.BUILD[slug]()
+    tag = lambda name, w, cap=None: (f'<div class="fig"><img src="content/{slug}/fig/{name}.svg" alt="{name.replace("_", " ")}" style="max-width:{w}px">'
+                                     + (f'<div class="figcap">{cap}</div>' if cap else "") + "</div>")
+    for n, items in lesson.items():
+        block = "".join(tag(name, 520, cap) for name, cap in items)
+        L = M[n]["lesson"]; i = L.find('<div class="box')
+        M[n]["lesson"] = L + block if i < 0 else L[:i] + block + L[i:]
+    used = set()
+    for n in T:
+        for k, f in enumerate(T[n]):
+            if f.__name__ in quest:
+                name, w = quest[f.__name__]; used.add(f.__name__)
+                def wrap(r, _f=f, _t=tag(name, w)):
+                    t = _f(r); return (t[0], t[1] + _t) + tuple(t[2:])
+                T[n][k] = functools.wraps(f)(wrap)
+    missing = set(quest) - used
+    assert not missing, (slug, "figure templates not found", missing)

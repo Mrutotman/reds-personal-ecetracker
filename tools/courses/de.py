@@ -628,5 +628,7 @@ def t_il_step(r):
 
 
 if __name__ == "__main__":
+    from common import add_figs
+    add_figs("de", M, T)
     assemble("de", "MATH 209", "Differential Equations", "Zill; Rainville & Bedient", M, C, T, seed=209, prefix="DE",
              blurb="classification, first-order methods and applications, higher-order linear equations, vibrations and RLC, Laplace transforms")

@@ -85,6 +85,7 @@ To try a preset without a PR, use Settings → Data → **Export current preset*
 ## Build a new course reviewer
 
 1. Write the content builder `tools/courses/<course>.py` (see `circuits1.py`): lessons, concept items, computed problems. Run it to make `content/<slug>/course.js`.
+   Figures: add a `build_<slug>()` to `tools/courses/figs.py` (matplotlib or schemdraw → `content/<slug>/fig/*.svg`) and call `add_figs("<slug>", M, T)` before `assemble`. It returns lesson figures per module and problem figures per template name.
 2. `cd tools && npm i` once, then `node tools/courses/make_reviewer.js <slug>` makes `reviewers/<slug>/index.html` from the Comm 2 reviewer template (math pre-rendered, figures inlined).
 3. In the preset, add `content: "<slug>", reviewer: { path: "reviewers/<slug>/index.html", key: "<slug>-tracker-v1" }` to the course.
 
