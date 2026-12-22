@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-22T14:36:44.967363</dc:date>
+    <dc:date>2026-12-22T15:32:40.850921</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -41,7 +41,7 @@ z
     <path d="M 33.34194 71.44776 
 C 33.34194 69.291251 32.917155 67.155711 32.091894 65.163356 
 C 31.266634 63.171001 30.056948 61.360577 28.532065 59.835695 
-" clip-path="url(#p4230984ed7)" style="fill: none; stroke: #555555; stroke-linejoin: miter"/>
+" clip-path="url(#p5278c9b34b)" style="fill: none; stroke: #555555; stroke-linejoin: miter"/>
    </g>
    <g id="matplotlib.axis_1"/>
    <g id="matplotlib.axis_2"/>
@@ -90,12 +90,12 @@ L 232.268744 63.872679
 L 237.876784 69.227089 
 L 240.12 71.44776 
 L 240.12 71.44776 
-" clip-path="url(#p4230984ed7)" style="fill: none; stroke: #1d4f91; stroke-width: 2; stroke-linecap: square"/>
+" clip-path="url(#p5278c9b34b)" style="fill: none; stroke: #1d4f91; stroke-width: 2; stroke-linecap: square"/>
    </g>
    <g id="line2d_2">
     <path d="M 128.52 71.44776 
 L 128.52 15.649169 
-" clip-path="url(#p4230984ed7)" style="fill: none; stroke-dasharray: 1.5,2.475; stroke-dashoffset: 0; stroke: #9aa0a6; stroke-width: 1.5"/>
+" clip-path="url(#p5278c9b34b)" style="fill: none; stroke-dasharray: 1.5,2.475; stroke-dashoffset: 0; stroke: #9aa0a6; stroke-width: 1.5"/>
    </g>
    <g id="patch_4">
     <path d="M 16.92 82.39572 
@@ -252,7 +252,7 @@ z
   </g>
  </g>
  <defs>
-  <clipPath id="p4230984ed7">
+  <clipPath id="p5278c9b34b">
    <rect x="5.76" y="5.76" width="245.52" height="76.63572"/>
   </clipPath>
  </defs>

@@ -12,8 +12,26 @@
 
   const s = document.createElement("script");                     // the course's item bank (answers, module titles)
   s.src = `../../content/${slug}/course.js`;
-  s.onload = () => { C = (window.CONTENT || {})[slug] || null; draw(); sheet(); };
+  s.onload = () => { C = (window.CONTENT || {})[slug] || null; navNames(); draw(); sheet(); };
   document.head.appendChild(s);
+
+  // Short sidebar names for reviewers whose sidebar only says "Module N".
+  const SHORT = {
+    de1: ["Number Systems & Codes", "Logic Gates & Families", "Boolean Algebra", "Karnaugh Maps", "Combinational Logic", "Arithmetic Circuits",
+          "Decoders, Encoders, MUX", "Latches & Flip-Flops", "Counters", "Shift Registers & Sequential"],
+    edct: ["Semiconductor Diode", "Diode Equivalent Circuit", "Wave Shaping Circuits", "Special Purpose Diodes", "Power Supply",
+           "Bipolar Junction Transistor", "BJT Small-Signal Analysis", "Field Effect Transistor", "FET Small-Signal Analysis"]
+  }[slug];
+  const shortName = m => (SHORT && SHORT[m.n - 1]) || m.short || m.title;
+  function navNames() {
+    if (!C) return;
+    for (const a of document.querySelectorAll('nav a[href^="#m"]')) {
+      const n = +a.getAttribute("href").slice(2), m = C.modules.find(x => x.n === n); if (!m) continue;
+      const span = a.querySelector("span") || a;
+      if (/^\s*Module\s*\d+\s*$/.test(span.textContent)) span.textContent = `${n}. ${shortName(m)}`;
+    }
+  }
+  { const nav = document.querySelector("nav"); if (nav) new MutationObserver(() => navNames()).observe(nav, { childList: true }); }
 
   const isHome = () => { const h = location.hash.slice(1); return !h || h === "home"; };
   const pct = (a, b) => (b ? Math.round((100 * a) / b) : 0);
@@ -55,7 +73,7 @@
       all += n; right += r;
       const mastered = r >= Math.ceil(MASTER * n); if (mastered) nm++; if (read(m.n)) nr++;
       const st = mastered ? tag("ok", "Mastered") : done ? tag("go", "In progress") : tag("no", "Not started");
-      rows += `<tr><td><a href="#m${m.n}"><b>${m.n}.</b> ${m.short || m.title}</a><div class="eh-bar"><div style="width:${pct(r, n)}%"></div></div></td>
+      rows += `<tr><td><a href="#m${m.n}"><b>${m.n}.</b> ${shortName(m)}</a><div class="eh-bar"><div style="width:${pct(r, n)}%"></div></div></td>
         <td class="c">${read(m.n) ? "✓" : ""}</td><td class="c">${done}/${n}</td><td class="c">${done ? r : "—"}</td><td class="c">${st}</td></tr>`;
     }
     C.finals.forEach((f, k) => {

@@ -620,6 +620,8 @@ def t_mirror(r):
 
 
 if __name__ == "__main__":
+    from phys1_lessons import L as LESSONS
+    for n, h in LESSONS.items(): M[n]["lesson"] = h
     from common import add_figs
     add_figs("phys1", M, T)
     assemble("phys1", "PHYS 106", "Physics for Engineers", "Young & Freedman; Serway & Jewett", M, C, T, seed=106, prefix="PH1", fin_comp=6,
