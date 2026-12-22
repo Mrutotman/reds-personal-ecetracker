@@ -58,3 +58,9 @@ Every course reviewer in this tracker follows these rules. New courses must meet
 - Every figure sits in `<div class="fig">`; `assets/alive.css` draws the frame. Don't add a border in the drawing itself.
 - A wire that feeds several parts gets a dot at each joint. Lines never run through a gate or a box.
 - After editing: edct_figs.py, comm1_figs.py, comm2_figs.py, tidy_svg.py then de1_gates.py; swap_figs.py for the figs.py courses. Look at a contact sheet before shipping.
+
+## 7. Phones and tablets
+
+- `assets/mobile.js` + `assets/mobile.css` handle small screens for the hub and every reviewer (make_reviewer.js copies the tags with the template). Don't add per-course mobile rules.
+- Keep `<nav id="nav">` with `a.on` on the current page and `#view` as the content box: the top bar, menu and tabs read them.
+- Tap targets at least 42px, form fields 16px, no page wider than the screen. Check at 320, 390, 820 and 844x390 before shipping.

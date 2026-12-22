@@ -426,9 +426,11 @@
   function viewReviewer(code, q) {
     const c = byCode[code]; if (!c || !c.reviewer) return `<p>No reviewer for this course.</p>`;
     const m = q.get("m"), hash = m ? (c.kind === "drill" ? "#day" : "#m") + m : "";
+    // phones and tablets: open the course itself, full screen, instead of a page inside a page (Back returns here)
+    if (document.documentElement.classList.contains("mb") || matchMedia("(pointer:coarse) and (max-width:1250px)").matches) { location.replace(c.reviewer.path + hash); return `<p class="mute">Opening ${esc(c.title)}…</p>`; }
     return `<div class="rv-bar"><a href="#/">← Home</a><b>${c.kind === "drill" ? "" : esc(c.code) + " · "}${esc(c.title)}</b>
       <a class="small" href="${esc(c.reviewer.path)}${hash}" target="_blank" rel="noopener">Open in new tab ↗</a></div>
-      <iframe class="rv-frame" src="${esc(c.reviewer.path)}?v=3.5.21${hash}" title="${esc(c.title)} reviewer"></iframe>`;
+      <iframe class="rv-frame" src="${esc(c.reviewer.path)}?v=3.6.0${hash}" title="${esc(c.title)} reviewer"></iframe>`;
   }
   async function drillPage(c) {
     const C = await study.course(c.content); if (!C) return `<p>Content missing.</p>`;

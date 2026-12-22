@@ -42,7 +42,7 @@
   function say(t) { const m = pop && pop.querySelector(".sd-msg"); if (m) { m.textContent = t; m.hidden = false; } }
   function paint() {
     const on = synced();
-    btn.innerHTML = `<span aria-hidden="true">${on ? "☁" : "💾"}</span> ${on ? "Synced" : "Save & sync"}`;
+    btn.innerHTML = `<span aria-hidden="true">${on ? "☁" : "💾"}</span> <span class="sd-t">${on ? "Synced" : "Save & sync"}</span>`;
     btn.classList.toggle("on", on);
     pop.innerHTML = `
       <b class="sd-h">Your progress</b>

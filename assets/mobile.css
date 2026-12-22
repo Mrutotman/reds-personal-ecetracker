@@ -1,0 +1,127 @@
+/* Phones and tablets. Everything here applies only when assets/mobile.js puts "mb" (small screen) or "mb-touch" (finger or stylus) on <html>. */
+.mb-top,.mb-tabs,.mb-back,.mb-grab{display:none}
+html.mb{--mbt:calc(50px + env(safe-area-inset-top));--mbb:calc(56px + env(safe-area-inset-bottom));scroll-padding-top:calc(var(--mbt) + 8px);-webkit-text-size-adjust:100%}
+html.mb-embed.mb{--mbb:0px}
+.mb body{overflow-x:clip;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.mb #shell,.mb body>#app{display:block;padding-top:var(--mbt)}
+
+/* top bar */
+.mb .mb-top{display:flex;align-items:center;gap:4px;position:fixed;inset:0 0 auto 0;height:var(--mbt);padding:env(safe-area-inset-top) calc(56px + env(safe-area-inset-right)) 0 calc(4px + env(safe-area-inset-left));z-index:9400;background:var(--al-card);border-bottom:1px solid var(--al-line)}
+.mb-menu{flex:none;width:46px;height:46px;display:grid;place-items:center;border:0!important;background:none!important;color:var(--al-acc)!important;box-shadow:none!important;padding:0!important;border-radius:10px;cursor:pointer}
+.mb-title{font-weight:700;font-size:16px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.mb .sd-btn-top{top:calc(env(safe-area-inset-top) + 4px);right:calc(6px + env(safe-area-inset-right));width:42px;height:42px;padding:0;justify-content:center;font-size:19px;border:0;background:none;box-shadow:none;transform:none!important}
+.mb .sd-btn-top .sd-t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.mb .sd-pop{top:calc(var(--mbt) + 6px);right:8px;max-height:calc(100dvh - var(--mbt) - 20px)}
+.mb .sd-pop button,.mb .sd-pop .sd-btn{min-height:42px;padding:12px 14px}
+
+/* slide-in menu */
+.mb .mb-back{display:block;position:fixed;inset:0;z-index:9600;background:rgb(0 0 0/.42);opacity:0;pointer-events:none;transition:opacity .2s}
+.mb.mb-open .mb-back{opacity:1;pointer-events:auto}
+.mb .mb-drawer.mb-drawer{display:block;position:fixed;top:0;bottom:0;left:0;z-index:9610;width:min(330px,86vw);height:100dvh;max-height:none;overflow-y:auto;overscroll-behavior:contain;margin:0;padding:calc(14px + env(safe-area-inset-top)) 10px calc(24px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));border:0;border-right:1px solid var(--al-line);background:var(--al-card);transform:translateX(-102%);visibility:hidden;transition:transform .24s ease,visibility 0s .24s}
+.mb.mb-open .mb-drawer.mb-drawer{transform:none;visibility:visible;transition:transform .24s ease;box-shadow:8px 0 30px rgb(0 0 0/.22)}
+.mb .mb-drawer .brand.brand{display:flex}.mb .mb-drawer .sub,.mb .mb-drawer .grp,.mb .mb-drawer .xp,.mb .mb-drawer .sync,.mb .mb-drawer .overall,.mb .mb-drawer #side-links{display:block!important}
+.mb .mb-drawer .menu{display:none!important}
+.mb .mb-drawer a:not(.brand){display:flex;min-height:46px;padding:8px 10px;font-size:16px;line-height:1.25;border-radius:10px}
+.mb.mb-open,.mb-lock{overflow:hidden}
+
+/* tabs */
+.mb:not(.mb-embed) .mb-tabs{display:flex;position:fixed;inset:auto 0 0 0;height:var(--mbb);padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);z-index:9300;background:var(--al-card);border-top:1px solid var(--al-line);transition:transform .22s ease}
+.mb.mb-down .mb-tabs{transform:translateY(102%)}
+.mb-tabs>*{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:600 11px/1 system-ui,sans-serif!important;color:var(--mute,var(--muted,#667))!important;text-decoration:none!important;border:0!important;background:none!important;box-shadow:none!important;padding:0!important;cursor:pointer}
+.mb-tabs .on{color:var(--al-acc)!important}
+.mb-tabs .on svg{stroke-width:2.4}
+@media (prefers-reduced-motion:reduce){.mb .mb-tabs,.mb .mb-drawer.mb-drawer,.mb .mb-back{transition:none!important}}
+
+/* page */
+.mb main{padding:10px 8px 16px!important}
+.mb .paper{padding:18px 14px;max-width:100%}
+.mb body{padding-bottom:calc(var(--mbb) + 12px)}
+.mb body.rv{padding-bottom:0}
+.mb h1{font-size:1.5rem;line-height:1.2;overflow-wrap:anywhere}.mb h2{font-size:1.22rem;margin-top:26px}
+.mb footer{padding:14px 10px}
+/* the stamp signs the end of the page instead of covering the text */
+.mb .al-mark{position:static;width:max-content;margin:14px auto 6px;opacity:.62!important;backdrop-filter:none}
+.mb .fbar{top:var(--mbt);z-index:20;margin-inline:-14px;padding:6px 14px}
+.mb .fbar .btn{min-height:38px;padding:6px 12px}.mb .fbar::after{display:none}.mb .fb-go{order:0}.mb .fb-reset{order:0}.mb .fb-n{order:0;flex:1 1 auto;font-size:13px}.mb .fb-clock{font-size:17px;min-width:4em}
+.mb .exam-bar{top:var(--mbt)}
+.mb .rv-bar{padding-right:0}
+.mb .navfoot{gap:10px;flex-wrap:wrap}.mb .navfoot>*{flex:1 1 40%}.mb .navfoot a,.mb .navfoot button{display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;padding:10px 12px;border:1px solid var(--al-line);border-radius:10px;text-decoration:none}
+.mb .navfoot>span:empty{display:none}
+
+/* fingers: comfortable targets, and 16px fields so iPhones do not zoom in when you tap one */
+:is(.mb,.mb-touch) .opt{min-height:48px;padding:11px 12px;font-size:16px;line-height:1.35}
+:is(.mb,.mb-touch) .opts,:is(.mb,.mb-touch) .ch{gap:8px}
+:is(.mb,.mb-touch) :is(#view,#app) :is(button,.btn,.btnlike):not(.opt):not(.link){min-height:42px;padding:9px 14px}
+:is(.mb,.mb-touch) :is(#view,#app) .btnlike{display:inline-flex;align-items:center}
+:is(.mb,.mb-touch) .al-scr-btn.al-scr-btn{min-height:40px;padding:8px 12px;opacity:1}
+:is(.mb,.mb-touch) input[type=checkbox],:is(.mb,.mb-touch) input[type=radio]{width:22px;height:22px;flex:none;vertical-align:-5px;margin:0 6px 0 0}
+:is(.mb,.mb-touch) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea){font-size:16px;min-height:44px}
+:is(.mb,.mb-touch) input[type=range]{min-height:36px}
+:is(.mb,.mb-touch) .var input[type=color]{width:44px;height:40px}
+:is(.mb,.mb-touch) .pick summary{min-height:44px;padding:8px 0}
+:is(.mb,.mb-touch) .pick .mods{padding-left:4px;gap:0 12px}:is(.mb,.mb-touch) .pick .mods label{display:flex;align-items:center;min-height:42px}
+:is(.mb,.mb-touch) .eh-tracker td{padding-block:9px}
+:is(.mb,.mb-touch) .mini[href]{display:inline-block;padding:9px 2px}
+:is(.mb,.mb-touch) .readrow{min-height:44px}
+@media (hover:none){.q:hover,.course:hover,.btn:hover,.opt:hover{transform:none!important}}
+
+/* tracker tables fit the width instead of scrolling sideways */
+.mb #view table.eh-tracker{display:table;overflow:visible;table-layout:auto;font-size:14.5px}
+.mb .eh-tracker td,.mb .eh-tracker th{padding-inline:4px}.mb .eh-tracker a{display:inline-block;padding:4px 0}
+@media (max-width:480px){.mb .eh-tracker:has(th:nth-child(5)) :is(td,th):nth-child(4){display:none}}
+
+/* figures */
+.mb .fig.mb-zoom{position:relative;cursor:zoom-in}
+.mb .fig.mb-zoom::after{content:"⤢ Tap to enlarge";display:block;font:600 12px/1 system-ui,sans-serif;color:var(--al-acc);margin-top:7px}
+.mb-view{position:fixed;inset:0;z-index:9800;display:flex;flex-direction:column;background:var(--al-card);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.mb-vbar{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--al-line)}.mb-vbar span{flex:1;font-size:14px;line-height:1.3;max-height:2.6em;overflow:hidden}
+.mb-vbar button{flex:none;width:44px;height:44px;font-size:20px;border:1px solid var(--al-line);border-radius:10px;background:none;color:inherit}
+.mb-vport{flex:1;overflow:auto;display:flex;margin:0!important;overscroll-behavior:contain}
+html .mb-view .mb-vport.fig>*{margin:auto;flex:none;max-width:none!important;height:auto;background:#fff}
+
+/* scratch paper as a bottom sheet */
+.mb-sheet .al-scratch{top:auto;left:0;right:0;width:100%!important;min-width:0;height:var(--mb-scr-h,52dvh);max-height:94dvh;transform:translateY(105%);border-radius:16px 16px 0 0;box-shadow:0 -8px 34px rgb(0 0 0/.25);padding-bottom:env(safe-area-inset-bottom)}
+.mb-sheet .al-scratch.open{transform:none}
+.mb-sheet .al-grip,.mb-sheet .al-shint,.mb-touch .al-shint{display:none}
+.mb-sheet .mb-grab{display:block;flex:none;height:22px;cursor:ns-resize;touch-action:none}
+.mb-sheet .mb-grab::after{content:"";display:block;width:46px;height:5px;border-radius:3px;margin:8px auto;background:var(--al-line)}
+.mb-sheet .al-sbar{padding:0 52px 8px 10px;gap:6px}
+.mb-sheet .al-close{top:0;right:8px}
+.mb-sheet .al-scratch .al-sbar>.al-tools{flex-wrap:nowrap;overflow-x:auto;margin-right:-52px;padding:3px 10px 3px 2px;scrollbar-width:none}
+.mb-sheet .al-tools>*{flex:none}
+.mb-sheet .al-stitle strong,.mb-sheet .al-stitle>b{display:none}
+.mb-sheet .al-sheet{margin:0 8px 8px}
+:is(.mb-sheet,.mb-touch) .al-tb{min-height:40px;min-width:40px}:is(.mb-sheet,.mb-touch) .al-sw{width:32px;height:32px}:is(.mb-sheet,.mb-touch) .al-po{min-height:40px;white-space:nowrap}
+.mb-sheet body.al-scr-open{padding-bottom:calc(var(--mb-scr-h,52dvh) + 20px)}
+.mb-sheet body.al-scr-open .mb-tabs{display:none}
+.mb-touch .al-annpop button{min-height:44px;padding:6px 16px}
+/* tablets lying down: the module list makes room for scratch paper beside the question */
+@media (min-width:901px) and (max-width:1250px){body.al-scr-open :is(#nav,#side,nav.mb-drawer){display:none}html:not(.mb-sheet) .al-scratch{width:min(var(--al-scr-w,460px),46vw)}}
+
+/* hub */
+.mb .g4{grid-template-columns:repeat(2,minmax(0,1fr))}.mb .g4 .card{padding:12px 10px}
+.mb .g3{grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
+.mb .course{padding:14px}
+.mb .seg button{min-width:52px}
+.mb .hrow button{min-width:44px;padding:8px 10px!important}
+.mb .rv-frame{height:calc(100dvh - var(--mbt) - 60px)}
+@media print{.mb-top,.mb-tabs,.mb-back{display:none!important}}
+
+@media (max-width:520px){.mb .fb-reset{font-size:0!important;min-width:42px;padding:0!important}.mb .fb-reset::after{content:"↺";font-size:19px;line-height:1}
+.mb-sheet .al-sq{display:none}.mb-sheet .al-stitle,.mb-sheet .al-pager{flex-wrap:nowrap}.mb-sheet .al-pg{min-width:70px}.mb-sheet .al-pager .al-tb{padding:4px 8px}}
+:is(.mb,.mb-touch) #view td a,:is(.mb,.mb-touch) #app td a{display:inline-block;padding:8px 2px}
+:is(.mb,.mb-touch) a.chip{min-height:36px;padding:4px 14px;font-size:.85rem}
+
+.mb .fbar{flex-wrap:nowrap;gap:8px}.mb .fbar .btn{flex:none}.mb .fb-n{flex:1 1 0;min-width:0;line-height:1.2}
+@media (max-width:360px){.mb .fb-clock{font-size:15px}.mb .fb-n{font-size:12px}}
+/* scratch paper beside the question: tablets and phones held sideways */
+@media (min-width:901px) and (max-width:1250px){html:not(.mb-sheet) body.al-scr-push{padding-right:min(var(--al-scr-w,460px),46vw)}}
+.mb:not(.mb-sheet) .al-scratch{width:52vw!important;min-width:0;top:var(--mbt)}
+.mb:not(.mb-sheet) body.al-scr-open{padding-right:52vw}.mb:not(.mb-sheet) body.al-scr-open .mb-tabs{display:none}
+.mb:not(.mb-sheet) .al-scratch .al-sbar>.al-tools{flex-wrap:nowrap;overflow-x:auto;margin-right:-52px}.mb:not(.mb-sheet) .al-sheet{margin:6px}
+.mb:not(.mb-sheet) .al-sbar{padding:4px 52px 4px 8px}.mb:not(.mb-sheet) .al-close{top:2px;right:8px}.mb:not(.mb-sheet) .al-stitle strong,.mb:not(.mb-sheet) .al-sq{display:none}
+.mb .al-scratch .al-tools>*{flex:none}
+/* long equations scroll inside their own question or choice */
+.mb .q,.mb .ch,.mb .opt,.mb .qq,.mb .card{min-width:0;max-width:100%}.mb .ch{grid-template-columns:minmax(0,1fr)}
+.mb #app .opt>:last-child{min-width:0;overflow-x:auto;overflow-y:hidden}.mb #app .katex-display{overflow-x:auto;overflow-y:hidden}
+@media (max-width:379px){.mb #view table.eh-tracker{font-size:13.5px}.mb .eh-tracker:has(th:nth-child(5)) :is(td,th):nth-child(2){display:none}.mb .eh-tag{padding:1px 5px;font-size:11px}.mb .eh-tracker :is(td,th){padding-inline:2px}}

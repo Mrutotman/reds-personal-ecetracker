@@ -24,7 +24,7 @@
     if (!bar || !cur) return;
     const t = T(cur), c = count(), put = (k, v) => { const e = bar.querySelector(k); if (e.textContent !== v) e.textContent = v; };
     put(".fb-clock", fmt(elapsed(t)));
-    put(".fb-n", `${c.done}/${c.n} answered · ${c.r} right`);
+    put(".fb-n", document.documentElement.classList.contains("mb") && innerWidth < 520 ? `${c.done}/${c.n} · ${c.r} right` : `${c.done}/${c.n} answered · ${c.r} right`);
     const full = c.n > 0 && c.done === c.n;
     put(".fb-go", full ? "Finished" : t.run ? "Pause" : t.el ? "Resume" : "Start"); bar.querySelector(".fb-go").disabled = full;
   }

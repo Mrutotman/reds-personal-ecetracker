@@ -186,3 +186,5 @@ nav .brand,.side .brand{overflow-wrap:anywhere;min-width:0}nav .brand>*,.side .b
 /* phones: long equations and wide tables scroll inside themselves, not the page */
 @media (max-width:820px){#view .katex-display,#view .eq{overflow-x:auto;overflow-y:hidden;max-width:100%;padding-block:3px}
 #view .lesson table,#view table.eh-tracker,#view table{display:block;max-width:100%;overflow-x:auto}}
+
+#nav .brand.al-branded{font-size:18px}   /* long course names fit without breaking a word */
