@@ -49,6 +49,14 @@
     const read = n => !!(o.read && (o.read[n] || o.read["m" + n] || o.read[String(n)]));
     return { ok, read };
   }
+  // For assets/alive.js: one module's progress (guide read, answered, right, total), or null before the bank loads.
+  window.ehModuleState = n => {
+    if (!C) return null;
+    const m = C.modules.find(x => x.n === +n); if (!m) return null;
+    const { ok, read } = answers(); let done = 0, right = 0;
+    for (const it of m.items) if (it.id in ok) { done++; if (ok[it.id]) right++; }
+    return { read: read(m.n), done, right, total: m.items.length };
+  };
 
   function ring(p) {
     const R = 62, L = 2 * Math.PI * R;
@@ -126,7 +134,7 @@
   let F = null;
   if (SHEET) {
     {
-      const f = document.createElement("script"); f.src = `../../content/${slug}/formulas.js?v=3.3.1`;
+      const f = document.createElement("script"); f.src = `../../content/${slug}/formulas.js?v=3.4.0`;
       f.onload = () => { F = (window.FORMULAS || {})[slug] || null; sheet(); }; f.onerror = () => sheet();
       document.head.appendChild(f);
     }

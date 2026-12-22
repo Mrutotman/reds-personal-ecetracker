@@ -1,0 +1,62 @@
+/* "Alive" layer (look B — lively paper): depth, motion and feedback, shared by the hub and every reviewer.
+   Works on both variable sets: hub (--card, --acc, --line) and reviewers (--paper, --blue, --rule). */
+:root{
+  --al-acc:var(--acc,var(--blue,#1f4e94));
+  --al-card:var(--card,var(--paper,#fff));
+  --al-line:var(--line,var(--rule,#d9d5cc));
+  --al-ok:var(--ok,var(--green,#22794a));
+  --al-bad:var(--bad,var(--red,#b3261e));
+  --al-tint:color-mix(in srgb,var(--al-acc) 14%,transparent);
+  --al-sh1:0 1px 2px rgb(0 0 0/.06),0 6px 18px var(--al-tint);
+  --al-sh2:0 2px 4px rgb(0 0 0/.05),0 12px 32px color-mix(in srgb,var(--al-acc) 16%,transparent);
+  --al-lift:0 4px 8px rgb(0 0 0/.06),0 16px 36px color-mix(in srgb,var(--al-acc) 20%,transparent);
+  --al-inset:inset 0 1px 3px rgb(0 0 0/.12);
+  --al-spring:cubic-bezier(.34,1.56,.64,1);
+  --al-ease:cubic-bezier(.2,.7,.2,1);
+}
+
+/* ── depth ── */
+.alive .paper{box-shadow:var(--al-sh2);border-radius:14px}
+.alive .card,.alive .q,.alive details.lesson,.alive .box{box-shadow:var(--al-sh1);transition:box-shadow .35s var(--al-ease),transform .45s var(--al-spring)}
+.alive .q{border-radius:12px}
+.alive .card:hover,.alive .q:not(.right):not(.wrong):hover{box-shadow:var(--al-lift);transform:translateY(-2px)}
+.alive input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),.alive select,.alive textarea{box-shadow:var(--al-inset)}
+.alive button,.alive .btn,.alive .btnlike,.alive .opt{transition:transform .4s var(--al-spring),box-shadow .3s var(--al-ease),background-color .3s,border-color .3s}
+.alive .opt:not([disabled]):hover,.alive button:not([disabled]):not(.opt):hover,.alive .btnlike:hover{transform:translateY(-1px);box-shadow:var(--al-lift)}
+.alive button:not([disabled]):active,.alive .opt:not([disabled]):active,.alive .btnlike:active{transform:translateY(1px) scale(.99);box-shadow:var(--al-inset)}
+.alive nav a,.alive .side a{transition:background-color .25s,transform .35s var(--al-spring)}
+.alive nav a:hover,.alive .side a:not(.brand):hover{transform:translateX(3px)}
+
+/* ── page and view transitions ── */
+@keyframes al-rise{from{opacity:0;transform:translateY(12px)}}
+@keyframes al-fade{from{opacity:0}}
+.alive .al-enter{animation:al-rise .55s var(--al-ease) both}
+.alive .al-enter>*{animation:al-rise .5s var(--al-ease) both}
+.alive .al-enter>*:nth-child(2){animation-delay:.04s}.alive .al-enter>*:nth-child(3){animation-delay:.08s}
+.alive .al-enter>*:nth-child(4){animation-delay:.12s}.alive .al-enter>*:nth-child(n+5){animation-delay:.16s}
+.alive .reveal,.alive details[open]>*:not(summary){animation:al-rise .45s var(--al-ease) both}
+
+/* ── answer feedback ── */
+@keyframes al-pop{30%{transform:scale(1.05)}60%{transform:scale(.985)}}
+@keyframes al-shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@keyframes al-glow{from{box-shadow:0 0 0 0 color-mix(in srgb,var(--al-ok) 55%,transparent)}to{box-shadow:0 0 0 14px transparent}}
+.alive .opt.al-pop{animation:al-pop .7s var(--al-spring),al-glow .8s ease-out}
+.alive .opt.al-shake{animation:al-shake .45s}
+.alive .q.al-flash-ok{box-shadow:0 0 0 2px color-mix(in srgb,var(--al-ok) 45%,transparent),var(--al-sh1)}
+.alive .q.al-flash-bad{box-shadow:0 0 0 2px color-mix(in srgb,var(--al-bad) 40%,transparent),var(--al-sh1)}
+
+/* ── explanations: hidden in finals; optionally held until the module quiz is finished ── */
+.al-final .reveal .sol,.al-final .reveal .solution,.al-final .reveal details{display:none!important}
+.al-sol-wait .q .reveal .sol,.al-sol-wait .q .reveal .solution{display:none!important}
+.al-sol-wait .q .reveal::after{content:"Explanation appears when you finish this quiz.";display:block;font-size:.85em;opacity:.7;margin-top:4px}
+
+/* ── toast and celebration ── */
+.al-toast{position:fixed;z-index:9999;left:50%;top:18px;transform:translateX(-50%);padding:12px 20px;border-radius:12px;background:var(--al-card);color:inherit;
+  box-shadow:var(--al-sh2);border:1px solid var(--al-line);font-weight:600;max-width:calc(100vw - 24px);animation:al-drop .55s var(--al-spring) both}
+.al-toast.warn{border-color:var(--al-bad);color:var(--al-bad)}
+@keyframes al-drop{from{opacity:0;transform:translate(-50%,-16px)}}
+.al-fx{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9998}
+
+/* motion off (setting or device) */
+.al-still *,.al-still *::before,.al-still *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){.alive *,.alive *::before,.alive *::after{animation:none!important;transition:none!important}}

@@ -7,7 +7,7 @@
   const SECTIONS = { summary: "Overall progress", thissem: "This semester", due: "Due for review", curriculum: "Curriculum" };
 
   // ───────── state ─────────
-  const blankUI = () => ({ theme: "latex", font: "latex", look: 2, vars: {}, status: DEF_STATUS.slice(), cview: "cards",
+  const blankUI = () => ({ aliveMotion: true, aliveSound: false, aliveVol: 60, aliveExplain: "now", theme: "latex", font: "latex", look: 2, vars: {}, status: DEF_STATUS.slice(), cview: "cards",
     home: Object.keys(SECTIONS).map(k => [k, 1]),
     lessonFont: "sans", mathScale: 1.1, width: "normal", solOpen: false,
     examShuffle: { items: false, choices: false }, finalMinutes: 0, examCfg: {} });
@@ -279,6 +279,13 @@
         <span><input type="checkbox" data-act="exsh" data-k="choices" ${S.ui.examShuffle.choices ? "checked" : ""}> Shuffle choices in finals</span></label>
     </div><p class="small mute">Custom exams have their own options on the Exam page.</p></div>
 
+    <h2>Motion, sound & explanations</h2><div class="card form"><div class="two">
+      <label><span><input type="checkbox" data-act="ui" data-k="aliveMotion" ${S.ui.aliveMotion !== false ? "checked" : ""}> Animations (page transitions, answer feedback, celebrations)</span></label>
+      <label><span><input type="checkbox" data-act="ui" data-k="aliveSound" ${S.ui.aliveSound ? "checked" : ""}> Sounds (correct, wrong, module complete, exam finished, 5-minute warning)</span></label>
+      <label>Volume <input type="range" min="0" max="100" step="5" value="${S.ui.aliveVol ?? 60}" data-act="ui" data-k="aliveVol"> <button type="button" data-act="alive-test">Test sound</button></label>
+      <label>Explanations in module quizzes<select data-act="ui" data-k="aliveExplain">${[["now", "Right after each answer"], ["end", "After I finish the module quiz"]].map(([v, l]) => `<option value="${v}" ${(S.ui.aliveExplain || "now") === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+    </div><p class="small mute">Applies here and inside every course reviewer. Explanations never show in finals or custom exams. Animations also stop when your device asks for reduced motion.</p></div>
+
     <h2>Home layout</h2><div class="card">${S.ui.home.map(([id, on], k) => `<div class="hrow"><label><input type="checkbox" data-act="home-on" data-k="${k}" ${on ? "checked" : ""}> ${SECTIONS[id]}</label>
       <span><button data-act="home-up" data-k="${k}" ${k === 0 ? "disabled" : ""}>↑</button><button data-act="home-dn" data-k="${k}" ${k === S.ui.home.length - 1 ? "disabled" : ""}>↓</button></span></div>`).join("")}</div>
 
@@ -376,7 +383,7 @@
     return `<div class="rv-bar"><a href="#/">← Home</a><b>${c.kind === "drill" ? "" : esc(c.code) + " · "}${esc(c.title)}</b>
       <a class="small" href="${link(c)}?status">${c.kind === "drill" ? "Day-by-day scores" : "Status, notes &amp; grade"}</a>
       <a class="small" href="${esc(c.reviewer.path)}${hash}" target="_blank" rel="noopener">Open in new tab ↗</a></div>
-      <iframe class="rv-frame" src="${esc(c.reviewer.path)}?v=3.3.2${hash}" title="${esc(c.title)} reviewer"></iframe>`;
+      <iframe class="rv-frame" src="${esc(c.reviewer.path)}?v=3.4.0${hash}" title="${esc(c.title)} reviewer"></iframe>`;
   }
   async function drillPage(c) {
     const C = await study.course(c.content); if (!C) return `<p>Content missing.</p>`;
@@ -422,6 +429,7 @@
     const el = e.target.closest("[data-act]"); if (!el || el.tagName === "INPUT" || el.tagName === "SELECT" || el.tagName === "TEXTAREA") return;
     const act = el.dataset.act, c = curCourse(), k = el.dataset.k;
     if (act === "jump") e.preventDefault();
+    if (act === "alive-test") { save(); window.aliveSound && window.aliveSound("ok", true); setTimeout(() => window.aliveSound && window.aliveSound("done", true), 450); return; }
     if (await study.onClick(el, act)) return;
     if (act === "c" && c) { const i = +el.closest("tr").dataset.i, v = +el.dataset.v; setMod(c, i, { c: mod(c, i).c === v ? 0 : v }); render(); }
     else if (act === "unlock" && c) { S.unlock[c.code] = !S.unlock[c.code]; save(); render(); }

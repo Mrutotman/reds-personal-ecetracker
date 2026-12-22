@@ -142,6 +142,7 @@ window.Study = function (api) {
     if (R.kind === "final") ((S().fin[R.slug] ||= {})[R.set] ||= []).push(rec);
     else S().exams.push(rec);
     api.save();
+    setTimeout(() => window.aliveCelebrate && window.aliveCelebrate(`${R.title} finished — ${right}/${R.items.length} (${score}%)`, true), 400);
   }
   function resultView(R, Cs, it) {
     const r = R.result;
@@ -154,7 +155,7 @@ window.Study = function (api) {
       const q = it(ref); if (!q) return; const p = R.ans[key(...ref)], ok = p === q.cor;
       h += `<div class="q ${ok ? "right" : "wrong"}"><div class="qhead"><b>${i + 1}.</b><span class="qst ${ok ? "right" : "wrong"}">${ok ? "correct" : p === undefined ? "blank" : "wrong"}</span></div>
         <div class="qq">${q.q}</div>${figHtml(q)}<div class="ch">${q.ch.map((c, j) => `<div class="opt ${j === q.cor ? "cor" : j === p ? "bad" : ""}"><span class="let">${LETTERS[j]}</span><span>${c}</span></div>`).join("")}</div>
-        <details class="sol" ${ok ? "" : "open"}><summary>Solution</summary><div>${q.sol || ""}</div></details></div>`;
+        ${R.kind === "final" || R.kind === "custom" ? "" : `<details class="sol" ${ok ? "" : "open"}><summary>Solution</summary><div>${q.sol || ""}</div></details>`}</div>`;
     });
     return h;
   }
