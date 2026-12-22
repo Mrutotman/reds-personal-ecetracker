@@ -503,6 +503,8 @@ def t_ewaste(r):
 
 
 if __name__ == "__main__":
+    from chem_lessons import L as LESSONS
+    for n, h in LESSONS.items(): M[n]["lesson"] = h
     from common import add_figs
     add_figs("chem", M, T)
     assemble("chem", "CHEM 015", "Chemistry for Engineers", "Brown, LeMay & Bursten; Brady & Senese; Callister", M, C, T, seed=15, prefix="CH",
