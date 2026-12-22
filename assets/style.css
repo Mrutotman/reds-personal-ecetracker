@@ -189,3 +189,9 @@ body.font-latex .side .brand{font-size:1.35rem}
 ul.where{margin:2px 0 12px;padding-left:24px;color:var(--ink)}ul.where li{margin:2px 0}
 .lesson .katex-display{margin:.8em 0}
 #ex-hint{margin:.2rem 0 .8rem;line-height:1.45}#ex-hint.warn{color:var(--bad)}
+.elx{border:1px solid var(--line);border-radius:10px;padding:10px 14px;display:grid;gap:6px}
+.elx legend{font-weight:600;padding:0 6px}
+.form label.elx-row{display:flex;gap:10px;align-items:flex-start;padding:6px 4px;border-radius:8px;cursor:pointer}
+.elx-row:hover{background:color-mix(in srgb,var(--acc) 8%,transparent)}
+.elx-row input{margin-top:4px}.elx-row>span{display:grid;gap:2px}
+.elx-row:has(input:disabled){opacity:.5;cursor:not-allowed}

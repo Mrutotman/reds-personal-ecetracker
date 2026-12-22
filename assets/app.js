@@ -32,9 +32,16 @@
   // ───────── preset + indexes ─────────
   const presets = () => Object.assign({}, window.PRESETS, S.customPresets);
   let P, C, byCode;
+  // Electives come in strict pairs (3xx → 4xx); the student picks up to P.maxElectivePairs of them.
+  function chosenPairs(p) {
+    p = p || P; if (!p.electivePairs) return [];
+    const ids = p.electivePairs.map(x => x.id), own = S.setup && Array.isArray(S.setup.electives) ? S.setup.electives : (p.defaultElectives || []);
+    return own.filter(x => ids.includes(x)).slice(0, p.maxElectivePairs || 2);
+  }
   function index() {
     P = presets()[S.setup && S.setup.preset] || window.PRESETS["pup-2022"];
-    C = P.courses; byCode = Object.fromEntries(C.map(c => [c.code, c]));
+    const pick = chosenPairs();
+    C = P.courses.filter(c => !c.elective || !c.pair || pick.includes(c.pair)); byCode = Object.fromEntries(C.map(c => [c.code, c]));
     for (const d of P.drills || []) byCode["drill:" + d.content] = { code: "drill:" + d.content, title: d.subject + " drill", content: d.content, reviewer: d.reviewer, kind: "drill", modules: [], pre: [], y: 0, s: 1, units: 0 };
   }
   index();
@@ -81,6 +88,7 @@
     document.body.classList.toggle("wide", S.ui.width === "wide");
     st.setProperty("--math", S.ui.mathScale || 1.1);
     const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = v.card;
+    try { localStorage.setItem("ecet-lookcache", JSON.stringify({ v: Object.fromEntries(THEME_VARS.map(([k]) => [k, v[k]])), f: L.font })); } catch (e) {}
   }
   mq.addEventListener("change", () => { applyLook(); });
 
@@ -97,13 +105,23 @@
   function viewSetup(first) {
     const ps = presets(), st = S.setup || { preset: "pup-2022", year: 2, sem: 2 };
     return `<h1>${first ? "Welcome" : "Setup"}</h1>
-      <p class="mute">${first ? "Three quick answers. You can change these any time in Settings." : ""}</p>
+      <p class="mute">${first ? "A few quick answers. You can change these any time in Settings." : ""}</p>
       <div class="card form">
         <label>School / curriculum<select id="su-p">${Object.values(ps).map(p => `<option value="${esc(p.id)}" ${p.id === st.preset ? "selected" : ""}>${esc(p.name)} — ${esc(p.school)}</option>`).join("")}</select></label>
         <label>Current year level<select id="su-y">${[1, 2, 3, 4, 5].map(y => `<option ${y === st.year ? "selected" : ""}>${y}</option>`).join("")}</select></label>
         <label>Current term<select id="su-s">${[1, 2, 3].map(s => `<option value="${s}" ${s === st.sem ? "selected" : ""}>${["", "1st semester", "2nd semester", "Summer"][s]}</option>`).join("")}</select></label>
+        ${electivePicker(ps[st.preset] || P)}
         <div><button class="pri" data-act="setup-save">Save</button></div>
       </div>`;
+  }
+  function electivePicker(p) {
+    if (!p.electivePairs) return "";
+    const max = p.maxElectivePairs || 2, on = chosenPairs(p), name = c => (p.courses.find(x => x.code === c) || {}).title || c;
+    return `<fieldset class="elx" id="su-e" data-max="${max}"><legend>ECE electives <span class="small mute">· pick up to ${max} pairs</span></legend>
+      <p class="small mute">Each pair is fixed: the 3rd-year course leads to its 4th-year course.</p>
+      ${p.electivePairs.map(x => `<label class="elx-row"><input type="checkbox" value="${esc(x.id)}" ${on.includes(x.id) ? "checked" : ""} ${!on.includes(x.id) && on.length >= max ? "disabled" : ""}>
+        <span><b>${esc(x.name)}</b><span class="small mute">${x.codes.map(c => esc(c) + " " + esc(name(c))).join(" → ")}</span></span></label>`).join("")}
+      <p class="small mute elx-n">${on.length} of ${max} chosen</p></fieldset>`;
   }
 
   function viewHome() {
@@ -246,7 +264,7 @@
       .map(([a, b, min]) => ({ a, b, min, r: cr(a, b) })).filter(x => x.r < x.min);
     const st = S.setup;
     return `<h1>Settings</h1>
-    <h2>Setup</h2><div class="card row"><span>${esc(P.name)} · Year ${st ? st.year : "?"}, ${esc(termName(st ? st.sem : 1))}</span>
+    <h2>Setup</h2><div class="card row"><span>${esc(P.name)} · Year ${st ? st.year : "?"}, ${esc(termName(st ? st.sem : 1))}${P.electivePairs ? ` · Electives: ${esc(chosenPairs().map(id => P.electivePairs.find(x => x.id === id).name).join(", ") || "none")}` : ""}</span>
       <a class="chip rev" href="#/setup">Change</a></div>
 
     <h2>Appearance</h2><p class="small mute">Theme, colors, font, sizes, page width and density also apply inside every course reviewer.</p><div class="card form">
@@ -384,7 +402,7 @@
     return `<div class="rv-bar"><a href="#/">← Home</a><b>${c.kind === "drill" ? "" : esc(c.code) + " · "}${esc(c.title)}</b>
       <a class="small" href="${link(c)}?status">${c.kind === "drill" ? "Day-by-day scores" : "Status, notes &amp; grade"}</a>
       <a class="small" href="${esc(c.reviewer.path)}${hash}" target="_blank" rel="noopener">Open in new tab ↗</a></div>
-      <iframe class="rv-frame" src="${esc(c.reviewer.path)}?v=3.4.8${hash}" title="${esc(c.title)} reviewer"></iframe>`;
+      <iframe class="rv-frame" src="${esc(c.reviewer.path)}?v=3.4.9${hash}" title="${esc(c.title)} reviewer"></iframe>`;
   }
   async function drillPage(c) {
     const C = await study.course(c.content); if (!C) return `<p>Content missing.</p>`;
@@ -425,6 +443,12 @@
       msg.innerHTML = `<div class="banner"><b>Imported ${esc(o.name)}.</b> Pick it in Setup.${r.warns.length ? "<br>" + r.warns.map(esc).join("<br>") : ""}</div>`;
     });
   });
+  document.addEventListener("change", e => {
+    const box = e.target.closest && e.target.closest("#su-e"); if (!box) return;
+    const max = +box.dataset.max, all = [...box.querySelectorAll("input")], n = all.filter(i => i.checked).length;
+    all.forEach(i => { i.disabled = !i.checked && n >= max; });
+    box.querySelector(".elx-n").textContent = `${n} of ${max} chosen`;
+  });
   document.addEventListener("input", e => { if (e.target.dataset.act === "font") { L.font = +e.target.value; applyLook(); } });
 
   document.addEventListener("click", async e => {
@@ -438,6 +462,7 @@
     else if (act === "cview") { S.ui.cview = el.dataset.v; save(); render(); }
     else if (act === "setup-save") {
       S.setup = { preset: $("#su-p").value, year: +$("#su-y").value, sem: +$("#su-s").value };
+      const ex = $("#su-e"); if (ex) S.setup.electives = [...ex.querySelectorAll("input:checked")].map(i => i.value);
       save(); index(); location.hash = "#/"; render();
     }
     else if (act === "varclear") { delete S.ui.vars[k]; save(); render(); }

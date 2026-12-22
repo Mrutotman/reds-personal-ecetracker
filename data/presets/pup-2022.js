@@ -9,6 +9,15 @@
   name: "PUP BSECE 2022",
   school: "Polytechnic University of the Philippines",
   terms: { 1: "1st semester", 2: "2nd semester", 3: "Summer" },
+  electivePairs: [
+    { id: "ic", name: "IC Design", codes: ["ECEN 351", "ECEN 451"] },
+    { id: "power", name: "Power", codes: ["ECEN 352", "ECEN 452"] },
+    { id: "instr", name: "Instrumentation & Robotics", codes: ["ECEN 353", "ECEN 453"] },
+    { id: "net", name: "Networking & Communication", codes: ["ECEN 361", "ECEN 461"] },
+    { id: "arch", name: "Computer Systems & Ancillary", codes: ["ECEN 362", "ECEN 462"] },
+    { id: "broadcast", name: "Broadcast", codes: ["ECEN 363", "ECEN 463"] }],
+  maxElectivePairs: 2,
+  defaultElectives: ["power", "broadcast"],
   courses: [
   // ───────── YEAR 1 · SEM 1 ─────────
   { code: "MATH 101", title: "Calculus 1", y: 1, s: 1, units: 3, pre: [], kind: "board", content: "calc1", reviewer: { path: "reviewers/calc1/index.html", key: "calc1-tracker-v1" }, modules: [
@@ -279,8 +288,17 @@
     ["Programmable logic controllers", ["ELEX-6.4", "EST-5.2"]],
     ["BMS, HVAC and SCADA", ["ELEX-6.5", "EST-5.3"]],
     ["Security / surveillance, AV, lighting, fire and life safety", ["ELEX-6.5", "EST-5.3"]]]},
-  // Electives for our section: Power (352 → 452) and Broadcast (363 → 463).
-  { code: "ECEN 352", title: "Advanced Power Supply System", y: 3, s: 2, units: 4, pre: [], kind: "board", elective: true, modules: [
+  // Electives: six strict pairs (3xx in Y3 S2 → 4xx in Y4 S1). Pick up to two pairs in Setup.
+  { code: "ECEN 351", title: "Analog IC Design", y: 3, s: 2, units: 4, pre: [], kind: "board", elective: true, pair: "ic", modules: [
+    ["IC fabrication and CMOS process", []],
+    ["MOSFET models for IC design", []],
+    ["Current mirrors and active loads", []],
+    ["Single-stage and differential amplifiers", []],
+    ["Frequency response and noise", []],
+    ["Operational amplifier design", []],
+    ["Bandgap references and regulators", []],
+    ["Layout, matching and simulation", []]]},
+  { code: "ECEN 352", title: "Advanced Power Supply System", y: 3, s: 2, units: 4, pre: [], kind: "board", elective: true, pair: "power", modules: [
     ["Power supply fundamentals and specifications", []],
     ["Linear regulators and LDOs", []],
     ["Non-isolated switching converters: buck, boost, buck-boost", []],
@@ -289,7 +307,34 @@
     ["Control loops and compensation", []],
     ["Power factor correction and EMI", []],
     ["Batteries, UPS and protection", []]]},
-  { code: "ECEN 363", title: "Broadcast Production Engineering", y: 3, s: 2, units: 4, pre: [], kind: "board", elective: true, modules: [
+  { code: "ECEN 353", title: "Advanced Instrumentation and Control System", y: 3, s: 2, units: 4, pre: [], kind: "board", elective: true, pair: "instr", modules: [
+    ["Measurement systems and sensors", []],
+    ["Signal conditioning and data acquisition", []],
+    ["Transducers for process variables", []],
+    ["Control system components", []],
+    ["PID control and tuning", []],
+    ["PLCs and ladder logic", []],
+    ["SCADA and DCS", []],
+    ["Industrial networks and safety", []]]},
+  { code: "ECEN 361", title: "Advanced Networking", y: 3, s: 2, units: 4, pre: [], kind: "board", elective: true, pair: "net", modules: [
+    ["Network architecture review: OSI and TCP/IP", []],
+    ["IP addressing, subnetting and IPv6", []],
+    ["Switching and VLANs", []],
+    ["Routing protocols: OSPF, EIGRP, BGP", []],
+    ["WAN technologies and MPLS", []],
+    ["Wireless LANs", []],
+    ["Network security and firewalls", []],
+    ["QoS, management and troubleshooting", []]]},
+  { code: "ECEN 362", title: "Computer Systems Architecture", y: 3, s: 2, units: 4, pre: [], kind: "board", elective: true, pair: "arch", modules: [
+    ["Computer organization and performance", []],
+    ["Instruction set architecture", []],
+    ["Arithmetic and the datapath", []],
+    ["Pipelining and hazards", []],
+    ["Memory hierarchy and caches", []],
+    ["Virtual memory", []],
+    ["I/O, buses and interrupts", []],
+    ["Parallel processors and multicore", []]]},
+  { code: "ECEN 363", title: "Broadcast Production Engineering", y: 3, s: 2, units: 4, pre: [], kind: "board", elective: true, pair: "broadcast", modules: [
     ["Broadcast systems and standards", []],
     ["Audio production: microphones, consoles, acoustics", []],
     ["Video fundamentals: cameras, lighting, signals", []],
@@ -306,7 +351,16 @@
     ["Environmental concerns and crises", ["GEAS-9.2"]],
     ["Environmental laws and impact assessment", ["GEAS-9.3"]],
     ["Sustainable development", ["GEAS-9.4"]]]},
-  { code: "ECEN 452", title: "Renewable Energy Systems", y: 4, s: 1, units: 4, pre: ["ECEN 352"], kind: "board", elective: true, modules: [
+  { code: "ECEN 451", title: "Digital IC Design", y: 4, s: 1, units: 4, pre: ["ECEN 351"], kind: "board", elective: true, pair: "ic", modules: [
+    ["CMOS inverter and static characteristics", []],
+    ["Combinational logic gates and sizing", []],
+    ["Sequential circuits and timing", []],
+    ["Interconnect and delay", []],
+    ["Memory arrays", []],
+    ["HDL design flow (Verilog/VHDL)", []],
+    ["Synthesis, place and route", []],
+    ["Testing and design for testability", []]]},
+  { code: "ECEN 452", title: "Renewable Energy Systems", y: 4, s: 1, units: 4, pre: ["ECEN 352"], kind: "board", elective: true, pair: "power", modules: [
     ["Energy resources and sustainability", []],
     ["Solar PV cells and modules", []],
     ["PV system design: off-grid and grid-tied", []],
@@ -315,7 +369,34 @@
     ["Energy storage", []],
     ["Power electronics and grid integration", []],
     ["Economics and the Renewable Energy Act (RA 9513)", []]]},
-  { code: "ECEN 463", title: "Broadcast Transmission and Distribution", y: 4, s: 1, units: 4, pre: ["ECEN 363"], kind: "board", elective: true, modules: [
+  { code: "ECEN 453", title: "Robotics Technology", y: 4, s: 1, units: 4, pre: ["ECEN 353"], kind: "board", elective: true, pair: "instr", modules: [
+    ["Robot types, anatomy and specifications", []],
+    ["Coordinate frames and transformations", []],
+    ["Forward and inverse kinematics", []],
+    ["Actuators and drives", []],
+    ["Robot sensors and vision", []],
+    ["Trajectory planning", []],
+    ["Robot control and programming", []],
+    ["Industrial applications and safety", []]]},
+  { code: "ECEN 461", title: "Advanced Communication System and Design", y: 4, s: 1, units: 4, pre: ["ECEN 361"], kind: "board", elective: true, pair: "net", modules: [
+    ["Communication system design overview", []],
+    ["Link budget and propagation", []],
+    ["Digital modulation and coding design", []],
+    ["Multiple access and cellular design", []],
+    ["Microwave and satellite link design", []],
+    ["Optical fiber system design", []],
+    ["Network planning and traffic", []],
+    ["Standards, regulation and project design", []]]},
+  { code: "ECEN 462", title: "Electronic Ancillary System", y: 4, s: 1, units: 4, pre: ["ECEN 362"], kind: "board", elective: true, pair: "arch", modules: [
+    ["Ancillary systems and building codes", []],
+    ["Fire detection and alarm systems", []],
+    ["CCTV and security systems", []],
+    ["Access control and intercom", []],
+    ["Public address and sound systems", []],
+    ["Structured cabling", []],
+    ["Building automation and BMS", []],
+    ["Design, estimate and documentation", []]]},
+  { code: "ECEN 463", title: "Broadcast Transmission and Distribution", y: 4, s: 1, units: 4, pre: ["ECEN 363"], kind: "board", elective: true, pair: "broadcast", modules: [
     ["AM and FM transmitters", []],
     ["TV transmission: analog to ISDB-T", []],
     ["Broadcast antennas and towers", []],
