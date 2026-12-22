@@ -22,7 +22,7 @@ def p(text):
 
 def eq(*lines, tag=None):
     """Display equation. Several lines → aligned (use & for alignment)."""
-    if len(lines) == 1:
+    if len(lines) == 1 and "&" not in lines[0].replace(r"\&", ""):
         body = lines[0]
     else:
         body = r"\begin{aligned}" + r"\\[4pt] ".join(lines) + r"\end{aligned}"
