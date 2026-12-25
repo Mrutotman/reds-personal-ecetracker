@@ -48,8 +48,9 @@ def fill(s, g=None, l=None):
         if v == "1" and m.string[m.end():m.end() + 1] == "(" and m.string[:m.start()][-1:] in ("=", "+", "-", "{"): v = ""
         return v
     s = re.sub(r"‹(.+?)›", f, s)
+    s = re.sub(r"(?<=\{)(-?)1(?=[a-z](?![a-z]))", r"\1", s)                                                                       # e^{-1t} → e^{-t}
     s = re.sub(r"(?<=\d)(?:[a-z]|\\rho|\\omega)\^\{0\}", "", s)                                                            # 27r^{0} → 27
-    return re.sub(r"([a-z]|\\rho)\^\{?1\}?(?![\d.}])", r"\1", s)
+    return re.sub(r"([a-z]|\\rho)\^\{1\}(?![\d.}])", r"\1", s)
 
 
 _U = re.compile(r"\\\)\s+((?:[kmMnpGT]|\\mu )?(?:m|V|A|N|F|H|C|W|J|T|S|s|Hz|Wb|rad|dB|Np|kg)(?:/(?:m|s|km|m²|m³|A|rad|Wb))?|rad/sample|bits?|turns)(?=[\s.,;)])")

@@ -67,11 +67,11 @@ As with Gauss's law, pick a path on which H is constant and along the path, or e
 @Solenoid and toroid
 !coils | Field inside a solenoid and inside a toroid. | 520
 ex: field inside a coaxial cable
-a = 2 mm, b = 7 mm, c = 8 mm, I = 10 A. Find H at ρ = 1 mm, 5 mm and 7.5 mm.
-$ H(1\ \mathrm{mm})&=\frac{10(0.001)}{2\pi(0.002)^2}=‹10*.001/(2*pi*4e-6)›\ \mathrm{A/m}
-$ H(5\ \mathrm{mm})&=\frac{10}{2\pi(0.005)}=‹10/(2*pi*.005)›\ \mathrm{A/m}
-$ H(7.5\ \mathrm{mm})&=\frac{10}{2\pi(0.0075)}\cdot\frac{8^2-7.5^2}{8^2-7^2}=‹10/(2*pi*.0075)*(64-56.25)/15›\ \mathrm{A/m}
-ans: about ‹sci(10*.001/(2*pi*4e-6),3)›, ‹sci(10/(2*pi*.005),3)› and ‹sci(10/(2*pi*.0075)*(64-56.25)/15,3)› A/m
+a = 3 mm, b = 8 mm, c = 10 mm, I = 12 A. Find H at ρ = 1.5 mm, 5 mm and 9 mm.
+$ H(1.5\ \mathrm{mm})&=\frac{12(0.0015)}{2\pi(0.003)^2}=‹12*.0015/(2*pi*9e-6)›\ \mathrm{A/m}
+$ H(5\ \mathrm{mm})&=\frac{12}{2\pi(0.005)}=‹12/(2*pi*.005)›\ \mathrm{A/m}
+$ H(9\ \mathrm{mm})&=\frac{12}{2\pi(0.009)}\cdot\frac{10^2-9^2}{10^2-8^2}=‹12/(2*pi*.009)*19/36›\ \mathrm{A/m}
+ans: about ‹sci(12*.0015/(2*pi*9e-6),3)›, ‹sci(12/(2*pi*.005),3)› and ‹sci(12/(2*pi*.009)*19/36,3)› A/m
 
 # 7.3 Flux density and magnetic flux
 In free space the flux density is proportional to H.
@@ -203,11 +203,11 @@ where: \mathbf v = velocity of the charge (m/s) ; \mathbf B = magnetic flux dens
 Because the magnetic force is perpendicular to the motion, it does no work. It turns the charge but never speeds it up. In a uniform field the path is a circle.
 @Radius of a charge's path
 ex: magnetic force on a charge
-Q = 18 nC moves at 5×10⁶ m/s in the direction 0.6a_x + 0.75a_y + 0.3a_z in B = −3a_x + 4a_y + 6a_z mT. Find the magnetic force.
-$ \mathbf a_v\times\mathbf B&=(0.75\cdot6-0.3\cdot4)\mathbf a_x+(0.3\cdot(-3)-0.6\cdot6)\mathbf a_y+(0.6\cdot4-0.75\cdot(-3))\mathbf a_z
-$ &=3.3\mathbf a_x-4.5\mathbf a_y+4.65\mathbf a_z\ \mathrm{mT},\qquad\text{length }‹sqrt(3.3**2+4.5**2+4.65**2)›
-$ F&=(18\times10^{-9})(5\times10^6)(‹sqrt(3.3**2+4.5**2+4.65**2)›\times10^{-3})=‹.09*sqrt(3.3**2+4.5**2+4.65**2)*1e-3›\ \mathrm N
-ans: ‹sci(.09*sqrt(3.3**2+4.5**2+4.65**2)*1e3)› μN
+Q = 10 nC moves at 4×10⁶ m/s in the direction (2a_x + 2a_y + a_z)/3 in B = 3a_x − 2a_y + 6a_z mT. Find the magnetic force.
+$ \mathbf a_v\times\mathbf B&=\tfrac13\left[(12+2)\mathbf a_x+(3-12)\mathbf a_y+(-4-6)\mathbf a_z\right]
+$ &=4.667\mathbf a_x-3\mathbf a_y-3.333\mathbf a_z\ \mathrm{mT},\quad\text{length }‹sqrt(377)/3›
+$ F&=(10\times10^{-9})(4\times10^6)(‹sqrt(377)/3›\times10^{-3})=‹.04*sqrt(377)/3*1e-3›\ \mathrm N
+ans: ‹sci(.04*sqrt(377)/3*1e3)› μN
 
 # 8.2 Force on wires and loops
 A current is moving charge, so a wire in a field also feels a force.
@@ -220,9 +220,9 @@ A loop in a uniform field feels no net force, but it does feel a torque. Its str
 @Torque on a loop
 !torque | The forces on opposite sides of a loop form a couple that turns its moment m toward B. | 400
 ex: power line
-A line carries 2100 A at 60° to the earth's field of 7.5×10⁻⁵ T. Find the force on 120 m.
-$ F&=BIL\sin\theta=(7.5\times10^{-5})(2100)(120)\sin60^\circ=‹7.5e-5*2100*120*sin(pi/3)›\ \mathrm N
-ans: ‹sci(7.5e-5*2100*120*sin(pi/3))› N
+A line carries 1500 A at 45° to the earth's field of 5×10⁻⁵ T. Find the force on 200 m.
+$ F&=BIL\sin\theta=(5\times10^{-5})(1500)(200)\sin45^\circ=‹15*sin(pi/4)›\ \mathrm N
+ans: ‹sci(15*sin(pi/4))› N
 
 # 8.3 Magnetic materials
 Electrons orbit and spin, so each atom is a tiny current loop with a magnetic moment. The **magnetization** M is the total moment per unit volume.
@@ -265,9 +265,9 @@ where: S = cross-section area (m²) ; l = length of the magnetic path; for a tor
 These leave out the small flux inside the wires, which adds \(\mu_0/8\pi=0.05\ \mathrm{\mu H/m}\) for each wire at low frequency.
 @Magnetic energy
 ex: iron ring
-A ring has a mean radius of 20 cm, a 3 cm × 3 cm section, μ_r = 800 and 350 turns. Find L.
-$ L&=\frac{\mu_0\mu_rN^2S}{2\pi\rho_0}=\frac{(4\pi\times10^{-7})(800)(350)^2(9\times10^{-4})}{2\pi(0.20)}=‹mu0*800*350**2*9e-4/(2*pi*.2)›\ \mathrm H
-ans: ‹sci(mu0*800*350**2*9e-4/(2*pi*.2)*1e3)› mH
+A ring has a mean radius of 15 cm, a 2 cm × 2 cm section, μ_r = 1000 and 400 turns. Find L.
+$ L&=\frac{\mu_0\mu_rN^2S}{2\pi\rho_0}=\frac{(4\pi\times10^{-7})(1000)(400)^2(4\times10^{-4})}{2\pi(0.15)}=‹mu0*1000*400**2*4e-4/(2*pi*.15)›\ \mathrm H
+ans: ‹sci(mu0*1000*400**2*4e-4/(2*pi*.15)*1e3)› mH
 
 tip: Key ideas
 - The magnetic force is perpendicular to both v and B, and does no work.
@@ -460,10 +460,10 @@ A real transformer loses power in the iron (constant) and in the copper (grows w
 @Transformer efficiency
 An **autotransformer** uses one winding for both sides. It is smaller and cheaper, but gives no isolation.
 ex: ratings
-A 9.6 kVA, 2400/120 V ideal transformer has 50 secondary turns. Find n, N1 and the rated currents.
-$ n&=\frac{120}{2400}=0.05,\qquad N_1=\frac{50}{0.05}=1000
-$ I_1&=\frac{9600}{2400}=4\ \mathrm A,\qquad I_2=\frac{9600}{120}=80\ \mathrm A
-ans: n = 0.05, 1000 turns, 4 A and 80 A
+A 6 kVA, 1200/240 V ideal transformer has 80 secondary turns. Find n, N1 and the rated currents.
+$ n&=\frac{240}{1200}=0.2,\qquad N_1=\frac{80}{0.2}=400
+$ I_1&=\frac{6000}{1200}=5\ \mathrm A,\qquad I_2=\frac{6000}{240}=25\ \mathrm A
+ans: n = 0.2, 400 turns, 5 A and 25 A
 
 tip: Key ideas
 - mmf = flux × reluctance, just like V = IR.

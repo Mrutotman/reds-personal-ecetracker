@@ -87,10 +87,10 @@ Two parallel sheets with \(+\rho_S\) and \(-\rho_S\) are a good model of a paral
 | Infinite line | \(1/\rho\)
 | Infinite sheet | constant
 ex: line charge that is not on an axis
-A line charge of 16 nC/m lies along y = −2, z = 5 m. Find E at P(1, 2, 3).
-$ \boldsymbol\rho&=(2+2)\mathbf a_y+(3-5)\mathbf a_z=4\mathbf a_y-2\mathbf a_z,\qquad \rho=\sqrt{20}
-$ \mathbf E&=\frac{\rho_L}{2\pi\varepsilon_0\rho^2}\,\boldsymbol\rho=\frac{16\times10^{-9}}{2\pi\varepsilon_0(20)}(4\mathbf a_y-2\mathbf a_z)
-ans: \(\mathbf E=‹vec(0,4*16e-9/(2*pi*e0*20),-2*16e-9/(2*pi*e0*20))›\) V/m. The x coordinate of P does not matter, because the line is parallel to x.
+A line charge of 20 nC/m lies along y = −1, z = 4 m. Find E at P(3, 2, 2).
+$ \boldsymbol\rho&=(2+1)\mathbf a_y+(2-4)\mathbf a_z=3\mathbf a_y-2\mathbf a_z,\qquad \rho=\sqrt{13}
+$ \mathbf E&=\frac{\rho_L}{2\pi\varepsilon_0\rho^2}\,\boldsymbol\rho=\frac{20\times10^{-9}}{2\pi\varepsilon_0(13)}(3\mathbf a_y-2\mathbf a_z)
+ans: \(\mathbf E=‹vec(0,3*20e-9/(2*pi*e0*13),-2*20e-9/(2*pi*e0*13))›\) V/m. The x coordinate of P does not matter, because the line is parallel to x.
 
 # 4.5 Flux density and Gauss's law
 **Electric flux** Ψ is measured in coulombs: a charge Q sends out exactly Q coulombs of flux. The flux density **D** is the flux per square metre. In free space it is proportional to **E**, but unlike **E** it does not depend on the material.
@@ -101,10 +101,10 @@ where: \Psi = net flux leaving the surface (C) ; Q_{enc} = total charge inside t
 Shrink the surface to a point and divide by the volume. The result is the point form, one of Maxwell's equations.
 @Maxwell's first equation
 ex: flux through part of a sphere
-A 60 μC charge is at the origin. Find the flux through (a) the part of r = 26 cm with 0 ≤ θ ≤ 90° and 0 ≤ φ ≤ 90°, and (b) the whole plane z = 26 cm.
-$ \Psi_a&=\frac18(60)=7.5\ \mu\mathrm C
-$ \Psi_b&=\frac12(60)=30\ \mu\mathrm C
-ans: 7.5 μC (one eighth of a sphere) and 30 μC (half of all the lines go up)
+A 48 μC charge is at the origin. Find the flux through (a) the part of r = 20 cm with 0 ≤ θ ≤ 90° and 0 ≤ φ ≤ 90°, and (b) the whole plane z = 20 cm.
+$ \Psi_a&=\frac18(48)=6\ \mu\mathrm C
+$ \Psi_b&=\frac12(48)=24\ \mu\mathrm C
+ans: 6 μC (one eighth of a sphere) and 24 μC (half of all the lines go up)
 
 # 4.6 Finding fields with Gauss's law
 Gauss's law finds a field quickly when you can choose a surface on which **D** is either constant and normal, or parallel to the surface (no flux). Follow the same steps each time.
@@ -119,10 +119,10 @@ Gauss's law finds a field quickly when you can choose a surface on which **D** i
 @Coaxial cable
 !sphereD | Flux density of a uniformly charged ball: it rises linearly inside and falls as 1/r² outside. | 420
 ex: shells of charge
-A 0.25 μC point charge is at the centre of a sphere of radius 1 cm that carries 2 mC/m². Find D at r = 1.5 cm.
-$ Q_{enc}&=0.25\times10^{-6}+(2\times10^{-3})(4\pi)(0.01)^2=‹.25e-6+2e-3*4*pi*1e-4›\ \mathrm C
-$ D_r&=\frac{Q_{enc}}{4\pi(0.015)^2}=‹(.25e-6+2e-3*4*pi*1e-4)/(4*pi*.015**2)›\ \mathrm{C/m^2}
-ans: ‹sci((.25e-6+2e-3*4*pi*1e-4)/(4*pi*.015**2)*1e6)› μC/m² outward
+A 0.4 μC point charge is at the centre of a sphere of radius 1 cm that carries 3 mC/m². Find D at r = 2 cm.
+$ Q_{enc}&=0.4\times10^{-6}+(3\times10^{-3})(4\pi)(0.01)^2=‹.4e-6+3e-3*4*pi*1e-4›\ \mathrm C
+$ D_r&=\frac{Q_{enc}}{4\pi(0.02)^2}=‹(.4e-6+3e-3*4*pi*1e-4)/(4*pi*4e-4)›\ \mathrm{C/m^2}
+ans: ‹sci((.4e-6+3e-3*4*pi*1e-4)/(4*pi*4e-4)*1e6)› μC/m² outward
 
 tip: Key ideas
 - \(\mathbf E\) is force per unit charge. Fields of several charges add as vectors.
@@ -246,24 +246,24 @@ Potentials are scalars. The potential of many charges is the ordinary sum of the
 @Conservative property
 This is Kirchhoff's voltage law written for fields: going around any closed path costs no work. Surfaces of constant potential are **equipotential surfaces**. Field lines cross them at 90°, and moving along one takes no work.
 ex: work through a field
-E = 5x a_x + 5y a_y V/m. Find the work to move 4 C from B(1, 0, 0) to A(0, 2, 0).
-$ W&=-4\left[\int_1^05x\,dx+\int_0^25y\,dy\right]
-$ &=-4\left[-2.5+10\right]=-30\ \mathrm J
-ans: −30 J; the field does the work. The path does not matter here, because the curl of E is zero.
+E = 6x a_x + 4y a_y V/m. Find the work to move 3 C from B(2, 0, 0) to A(0, 3, 0).
+$ W&=-3\left[\int_2^06x\,dx+\int_0^34y\,dy\right]
+$ &=-3\left[-12+18\right]=-18\ \mathrm J
+ans: −18 J; the field does the work. The path does not matter here, because the curl of E is zero.
 ex: potential difference
-Find V_AB for a 2 nC point charge, with A at 10 cm and B at 20 cm.
-$ V_{AB}&=\frac{2\times10^{-9}}{4\pi\varepsilon_0}\left(\frac{1}{0.1}-\frac1{0.2}\right)=‹2e-9*kc*5›\ \mathrm V
-ans: ‹sci(2e-9*kc*5)› V
+Find V_AB for a 5 nC point charge, with A at 12 cm and B at 30 cm.
+$ V_{AB}&=\frac{5\times10^{-9}}{4\pi\varepsilon_0}\left(\frac{1}{0.12}-\frac1{0.3}\right)=‹5e-9*kc*5›\ \mathrm V
+ans: ‹sci(5e-9*kc*5)› V
 
 # 5.2 Getting the field from the potential
 The field points from high potential to low potential, opposite to the gradient.
 @Field from potential
 !equi | Equipotentials (dashed) and field lines (solid) of a dipole cross at right angles. | 430
 ex: E from V
-V = 50x²yz + 20y² V. Find E at P(1, 2, 3).
-$ \mathbf E&=-(100xyz)\mathbf a_x-(50x^2z+40y)\mathbf a_y-(50x^2y)\mathbf a_z
-$ \mathbf E_P&=-600\mathbf a_x-230\mathbf a_y-100\mathbf a_z\ \mathrm{V/m}
-ans: the magnitude is ‹sci(sqrt(600**2+230**2+100**2))› V/m
+V = 30x²yz + 10y² V. Find E at P(1, 2, 3).
+$ \mathbf E&=-(60xyz)\mathbf a_x-(30x^2z+20y)\mathbf a_y-(30x^2y)\mathbf a_z
+$ \mathbf E_P&=-360\mathbf a_x-130\mathbf a_y-60\mathbf a_z\ \mathrm{V/m}
+ans: the magnitude is ‹sci(sqrt(360**2+130**2+60**2))› V/m
 
 # 5.3 The electric dipole
 Two equal and opposite charges a small distance d apart form a dipole. The **dipole moment** points from the negative charge to the positive charge.
@@ -271,9 +271,9 @@ Two equal and opposite charges a small distance d apart form a dipole. The **dip
 @Dipole field
 The total charge is zero, so the fields almost cancel far away. V falls as \(1/r^2\) and E falls as \(1/r^3\), one power faster than for a single charge.
 ex: potential of a dipole
-p = 6 a_z nC·m is at the origin. Find V at r = 4 m, θ = 20°.
-$ V&=\frac{(6\times10^{-9})\cos20^\circ}{4\pi\varepsilon_0(4)^2}=‹6e-9*cos(radians(20))*kc/16›\ \mathrm V
-ans: ‹sci(6e-9*cos(radians(20))*kc/16)› V
+p = 8 a_z nC·m is at the origin. Find V at r = 2 m, θ = 40°.
+$ V&=\frac{(8\times10^{-9})\cos40^\circ}{4\pi\varepsilon_0(2)^2}=‹8e-9*cos(radians(40))*kc/4›\ \mathrm V
+ans: ‹sci(8e-9*cos(radians(40))*kc/4)› V
 
 # 5.4 Energy in the electrostatic field
 Bringing charges together takes work, and that work is stored. For a set of charges, each \(V_m\) is the potential at charge m due to all the **others**.
@@ -313,10 +313,10 @@ Two conductors with +Q and −Q have a voltage V between them. Their ratio depen
 @Energy in a capacitor
 The formulas for parallel plates, coaxial cables and spheres are in module 6, because they include the dielectric.
 ex: charged capacitor
-A 6 μF capacitor is charged with 7 mC. Find the voltage and the stored energy.
-$ V&=\frac QC=\frac{7\times10^{-3}}{6\times10^{-6}}=‹7000/6›\ \mathrm V
-$ W&=\tfrac12QV=\tfrac12(7\times10^{-3})(‹7000/6›)=‹.5*7e-3*7000/6›\ \mathrm J
-ans: ‹sci(7000/6)› V and ‹sci(.5*7e-3*7000/6)› J
+An 8 μF capacitor is charged with 4 mC. Find the voltage and the stored energy.
+$ V&=\frac QC=\frac{4\times10^{-3}}{8\times10^{-6}}=500\ \mathrm V
+$ W&=\tfrac12QV=\tfrac12(4\times10^{-3})(500)=1\ \mathrm J
+ans: 500 V and 1 J
 
 # 5.7 Poisson's and Laplace's equations
 Usually you know the voltages on the conductors, not the charges. Combine \(\nabla\cdot\mathbf D=\rho_v\) with \(\mathbf E=-\nabla V\) to get an equation for V alone.
@@ -458,10 +458,10 @@ A dipole in a uniform field feels no net force, but it feels a torque that turns
 | Barium titanate | about 1200
 The **dielectric strength** is the largest field a material can take before it breaks down. For air it is about 3 MV/m.
 ex: D, E and P
-In a material with ε_r = 3.6, D = 285 nC/m². Find E and P.
-$ E&=\frac{D}{\varepsilon_r\varepsilon_0}=\frac{285\times10^{-9}}{3.6(8.854\times10^{-12})}=‹285e-9/3.6/e0›\ \mathrm{V/m}
-$ P&=\left(1-\frac{1}{3.6}\right)(285)=‹285*(1-1/3.6)›\ \mathrm{nC/m^2}
-ans: ‹sci(285e-9/3.6/e0)› V/m and ‹sci(285*(1-1/3.6))› nC/m²
+In a material with ε_r = 4.5, D = 360 nC/m². Find E and P.
+$ E&=\frac{D}{\varepsilon_r\varepsilon_0}=\frac{360\times10^{-9}}{4.5(8.854\times10^{-12})}=‹360e-9/4.5/e0›\ \mathrm{V/m}
+$ P&=\left(1-\frac{1}{4.5}\right)(360)=280\ \mathrm{nC/m^2}
+ans: ‹sci(360e-9/4.5/e0)› V/m and 280 nC/m²
 
 # 6.2 Boundary conditions
 At the surface between two dielectrics, split each field into a part along the surface (t) and a part normal to it (N). A small closed loop gives the first rule; a small pillbox gives the second.
@@ -497,9 +497,9 @@ For two parallel wires of radius a with centres D apart:
 The simple form is good when D is much larger than a.
 !caps | Parallel-plate, coaxial and spherical capacitors. | 620
 ex: coaxial cable
-RG-59 cable has a = 0.292 mm, b = 1.855 mm and ε_r = 2.25. Find the capacitance of 5 m.
-$ C&=\frac{2\pi(2.25)(8.854\times10^{-12})(5)}{\ln(1.855/0.292)}=‹2*pi*2.25*e0*5/log(1.855/.292)›\ \mathrm F
-ans: ‹sci(2*pi*2.25*e0*5/log(1.855/.292)*1e12)› pF
+A cable has a = 0.4 mm, b = 2.4 mm and ε_r = 2.1. Find the capacitance of 8 m.
+$ C&=\frac{2\pi(2.1)(8.854\times10^{-12})(8)}{\ln(2.4/0.4)}=‹2*pi*2.1*e0*8/log(6)›\ \mathrm F
+ans: ‹sci(2*pi*2.1*e0*8/log(6)*1e12)› pF
 
 # 6.4 Capacitors with more than one dielectric
 If the layers are **stacked between the plates** (the boundary is parallel to the plates), D is the same in each layer. They act like capacitors in series.
@@ -507,10 +507,10 @@ If the layers are **stacked between the plates** (the boundary is parallel to th
 If the materials sit **side by side** (the boundary is normal to the plates), E is the same in each. They act like capacitors in parallel.
 @Dielectrics in parallel
 ex: three layers
-S = 0.40 m². The layers are ε_r = 3, 1 mm; ε_r = 4, 2 mm; ε_r = 6, 2.5 mm. Find C.
-$ \sum\frac{d_i}{\varepsilon_{ri}}&=\frac{1}{3}+\frac24+\frac{2.5}{6}=1.25\ \mathrm{mm}
-$ C&=\frac{\varepsilon_0S}{\sum d_i/\varepsilon_{ri}}=\frac{(8.854\times10^{-12})(0.40)}{1.25\times10^{-3}}=‹e0*.4/1.25e-3›\ \mathrm F
-ans: ‹sci(e0*.4/1.25e-3*1e9)› nF
+S = 0.30 m². The layers are ε_r = 2, 1 mm; ε_r = 5, 2 mm; ε_r = 4, 3 mm. Find C.
+$ \sum\frac{d_i}{\varepsilon_{ri}}&=\frac12+\frac25+\frac34=1.65\ \mathrm{mm}
+$ C&=\frac{\varepsilon_0S}{\sum d_i/\varepsilon_{ri}}=\frac{(8.854\times10^{-12})(0.30)}{1.65\times10^{-3}}=‹e0*.3/1.65e-3›\ \mathrm F
+ans: ‹sci(e0*.3/1.65e-3*1e9)› nF
 
 trap: 
 - Assuming E is the same in stacked layers. D is the same; E is larger where \(\varepsilon_r\) is smaller.

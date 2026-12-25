@@ -32,10 +32,10 @@ The minus sign is **Lenz's law**: the induced current flows in the direction who
 @Faraday's law, integral form
 In statics \(\oint\mathbf E\cdot d\mathbf L\) is zero. Here it is not, so an induced electric field is **not** conservative.
 ex: emf from a changing flux
-The flux through each turn of a 100-turn coil is (t³ − 2t) mWb. Find the emf at t = 2 s.
-$ V_{emf}&=-N\frac{d\Psi}{dt}=-100(3t^2-2)\times10^{-3}
-$ &=-100(10)\times10^{-3}=-1\ \mathrm V
-ans: −1 V
+The flux through each turn of a 50-turn coil is (2t³ − 5t) mWb. Find the emf at t = 2 s.
+$ V_{emf}&=-N\frac{d\Psi}{dt}=-50(6t^2-5)\times10^{-3}
+$ &=-50(19)\times10^{-3}=-0.95\ \mathrm V
+ans: −0.95 V
 
 # 10.2 Three ways to change the flux
 1. A still loop in a changing field: **transformer emf**.
@@ -48,14 +48,14 @@ where: l = length of the moving conductor (m) ; v = its speed (m/s) ; \theta = a
 Turning a coil in a steady field changes the angle between the coil and the field. This is the ac generator.
 @Rotating coil
 ex: sliding bar
-A bar 6 cm long slides at 20 m/s across B = 4 mWb/m², perpendicular to it. Find the emf.
-$ V&=Blv=(4\times10^{-3})(0.06)(20)=4.8\times10^{-3}\ \mathrm V
-ans: 4.8 mV
+A bar 10 cm long slides at 12 m/s across B = 5 mWb/m², perpendicular to it. Find the emf.
+$ V&=Blv=(5\times10^{-3})(0.10)(12)=6\times10^{-3}\ \mathrm V
+ans: 6 mV
 ex: both effects together
-The same bar, now in B = 4cos(10⁶t) mWb/m², is held still 8 cm from the end of the rails. Find the emf.
-$ \Psi&=BS=(4\times10^{-3}\cos10^6t)(0.06)(0.08)
-$ V_{emf}&=-\frac{d\Psi}{dt}=(4\times10^{-3})(0.0048)(10^6)\sin10^6t=19.2\sin10^6t\ \mathrm V
-ans: 19.2 sin(10⁶t) V
+The same bar, now in B = 5cos(10⁵t) mWb/m², is held still 20 cm from the end of the rails. Find the emf.
+$ \Psi&=BS=(5\times10^{-3}\cos10^5t)(0.10)(0.20)
+$ V_{emf}&=-\frac{d\Psi}{dt}=(5\times10^{-3})(0.02)(10^5)\sin10^5t=10\sin10^5t\ \mathrm V
+ans: 10 sin(10⁵t) V
 
 # 10.3 Displacement current
 Take the divergence of the static law \(\nabla\times\mathbf H=\mathbf J\). The left side is always zero, which would force \(\nabla\cdot\mathbf J=0\). But when a capacitor charges, charge builds up on its plates and \(\nabla\cdot\mathbf J\ne0\). Maxwell fixed this by adding one more term.
@@ -69,10 +69,10 @@ In a real material both currents exist. Their ratio decides how the material beh
 | much smaller than 1 | a good dielectric
 The same ground can be a conductor at low frequency and a dielectric at high frequency.
 ex: displacement current
-A capacitor has S = 5 cm², d = 3 mm, ε = 2ε₀ and v = 50 sin(10³t) V. Find the displacement current.
-$ I_d&=\frac{\varepsilon S}{d}\frac{dv}{dt}=\frac{2(8.854\times10^{-12})(5\times10^{-4})}{3\times10^{-3}}(50)(10^3)\cos10^3t
-$ &=‹2*e0*5e-4/3e-3*5e4›\cos10^3t\ \mathrm A
-ans: ‹sci(2*e0*5e-4/3e-3*5e4*1e9)› cos(10³t) nA
+A capacitor has S = 8 cm², d = 2 mm, ε = 3ε₀ and v = 40 sin(10⁴t) V. Find the displacement current.
+$ I_d&=\frac{\varepsilon S}{d}\frac{dv}{dt}=\frac{3(8.854\times10^{-12})(8\times10^{-4})}{2\times10^{-3}}(40)(10^4)\cos10^4t
+$ &=‹3*e0*8e-4/2e-3*4e5›\cos10^4t\ \mathrm A
+ans: ‹sci(3*e0*8e-4/2e-3*4e5*1e6)› cos(10⁴t) μA
 
 # 10.4 Maxwell's equations
 These four equations, with the Lorentz force, describe all of classical electromagnetics.
@@ -94,10 +94,10 @@ For a field that varies as \(\cos\omega t\), drop the time factor and work with 
 @Phasor form
 To return to time, multiply by \(e^{j\omega t}\) and take the real part.
 ex: H from E
-In free space E = 10 sin(ωt − βy) a_z V/m. Find H.
-$ \nabla\times\mathbf E&=\frac{\partial E_z}{\partial y}\mathbf a_x=-10\beta\cos(\omega t-\beta y)\,\mathbf a_x=-\mu_0\frac{\partial\mathbf H}{\partial t}
-$ \mathbf H&=\frac{10\beta}{\omega\mu_0}\sin(\omega t-\beta y)\,\mathbf a_x=\frac{10}{120\pi}\sin(\omega t-\beta y)\,\mathbf a_x
-ans: \(\mathbf H=‹10/(120*pi)›\sin(\omega t-\beta y)\,\mathbf a_x\) A/m, using \(\omega/\beta=c\)
+In free space E = 15 sin(ωt − βy) a_z V/m. Find H.
+$ \nabla\times\mathbf E&=\frac{\partial E_z}{\partial y}\mathbf a_x=15(-\beta)\cos(\omega t-\beta y)\,\mathbf a_x=-\mu_0\frac{\partial\mathbf H}{\partial t}
+$ \mathbf H&=\frac{15\beta}{\omega\mu_0}\sin(\omega t-\beta y)\,\mathbf a_x=\frac{15}{120\pi}\sin(\omega t-\beta y)\,\mathbf a_x
+ans: \(\mathbf H=‹15/(120*pi)›\sin(\omega t-\beta y)\,\mathbf a_x\) A/m, using \(\omega/\beta=c\)
 
 tip: Key ideas
 - A changing flux induces an emf that opposes the change.
@@ -394,11 +394,11 @@ where: \alpha = attenuation coefficient (Np/m) ; \beta = phase-shift coefficient
 | Coaxial cable | \(\dfrac{60}{\sqrt{\varepsilon_r}}\ln\dfrac ba\) Ω
 | Two parallel wires | \(\dfrac{120}{\sqrt{\varepsilon_r}}\ln\dfrac Da\) Ω
 ex: characteristic impedance
-R = 15 Ω, L = 3.4 mH, G = 3 μS and C = 10 nF per km. Find Z_0 at 2 kHz.
-$ \omega&=2\pi(2000)=‹4000*pi›\ \mathrm{rad/s}
-$ Z&=15+j‹4000*pi*3.4e-3›=‹hypot(15,4000*pi*3.4e-3)›\angle‹degrees(atan(4000*pi*3.4e-3/15))›^\circ\ \Omega
-$ Y&=(3+j‹4000*pi*10e-3›)\ \mathrm{\mu S}=‹hypot(3,4000*pi*10e-3)›\angle‹degrees(atan(4000*pi*10e-3/3))›^\circ\ \mathrm{\mu S}
-$ Z_0&=\sqrt{Z/Y}=‹sqrt(hypot(15,4000*pi*3.4e-3)/hypot(3,4000*pi*10e-3)*1e6)›\angle‹(degrees(atan(4000*pi*3.4e-3/15))-degrees(atan(4000*pi*10e-3/3)))/2›^\circ\ \Omega
+R = 20 Ω, L = 4 mH, G = 2 μS and C = 8 nF per km. Find Z_0 at 1.5 kHz.
+$ \omega&=2\pi(1500)=‹3000*pi›\ \mathrm{rad/s}
+$ Z&=20+j‹3000*pi*4e-3›=‹hypot(20,3000*pi*4e-3)›\angle‹degrees(atan(3000*pi*4e-3/20))›^\circ\ \Omega
+$ Y&=(2+j‹3000*pi*8e-3›)\ \mathrm{\mu S}=‹hypot(2,3000*pi*8e-3)›\angle‹degrees(atan(3000*pi*8e-3/2))›^\circ\ \mathrm{\mu S}
+$ Z_0&=\sqrt{Z/Y}=‹sqrt(hypot(20,3000*pi*4e-3)/hypot(2,3000*pi*8e-3)*1e6)›\angle‹(degrees(atan(3000*pi*4e-3/20))-degrees(atan(3000*pi*8e-3/2)))/2›^\circ\ \Omega
 ans: take the square root of the magnitude and **half** of the angle
 
 # 12.2 Phase delay, wavelength and velocity
@@ -406,10 +406,10 @@ For low losses the phase shift per metre depends only on L and C.
 @Phase delay, wavelength, velocity
 @Lossless line
 ex: phase delay
-L = 4 μH/m and C = 9 pF/m at 6 kHz. Find β, λ and u.
-$ \beta&=2\pi(6000)\sqrt{(4\times10^{-6})(9\times10^{-12})}=‹12000*pi*6e-9›\ \mathrm{rad/m}
-$ \lambda&=\frac{2\pi}{\beta}=‹2*pi/(12000*pi*6e-9)›\ \mathrm m,\qquad u=\frac{1}{\sqrt{LC}}=‹1/6e-9›\ \mathrm{m/s}
-ans: β = ‹sci(12000*pi*6e-9*1e3)› mrad/m, λ = ‹sci(1/36e-6/1e3)› km, u = 1.667×10⁸ m/s
+L = 2.5 μH/m and C = 10 pF/m at 8 kHz. Find β, λ and u.
+$ \beta&=2\pi(8000)\sqrt{(2.5\times10^{-6})(10\times10^{-12})}=‹16000*pi*5e-9›\ \mathrm{rad/m}
+$ \lambda&=\frac{2\pi}{\beta}=‹2*pi/(16000*pi*5e-9)›\ \mathrm m,\qquad u=\frac{1}{\sqrt{LC}}=‹1/5e-9›\ \mathrm{m/s}
+ans: β = ‹sci(16000*pi*5e-9*1e3)› mrad/m, λ = 25 km, u = 2×10⁸ m/s
 
 # 12.3 Voltage and current on a matched line
 A line that ends in its own \(Z_0\) is **matched**. Nothing reflects, and the voltage and current simply fall and turn as they travel n units along the line.
@@ -418,10 +418,10 @@ A line that ends in its own \(Z_0\) is **matched**. Nothing reflects, and the vo
 The current at any point is \(V/Z_0\). To change nepers to decibels, multiply by 8.686. If the losses matter, use the full expressions.
 @Coefficients from the primary constants
 ex: matched line
-A matched line has α = 0.4 Np/km and β = 0.25 rad/km. The sending voltage is 8∠0° V. Find the voltage 5 km away.
-$ \lvert V_R\rvert&=8e^{-5(0.4)}=8e^{-2}=‹8*exp(-2)›\ \mathrm V
-$ \text{phase}&=-5(0.25)=-1.25\ \mathrm{rad}=‹-degrees(1.25)›^\circ
-ans: ‹sci(8*exp(-2))›∠‹sci(-degrees(1.25))›° V
+A matched line has α = 0.3 Np/km and β = 0.2 rad/km. The sending voltage is 10∠0° V. Find the voltage 6 km away.
+$ \lvert V_R\rvert&=10e^{-6(0.3)}=10e^{-1.8}=‹10*exp(-1.8)›\ \mathrm V
+$ \text{phase}&=-6(0.2)=-1.2\ \mathrm{rad}=‹-degrees(1.2)›^\circ
+ans: ‹sci(10*exp(-1.8))›∠‹sci(-degrees(1.2))›° V
 
 # 12.4 Distortion
 A signal contains many frequencies. It is distorted if:

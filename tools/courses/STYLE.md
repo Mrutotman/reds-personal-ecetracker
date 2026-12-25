@@ -64,3 +64,6 @@ Every course reviewer in this tracker follows these rules. New courses must meet
 - `assets/mobile.js` + `assets/mobile.css` handle small screens for the hub and every reviewer (make_reviewer.js copies the tags with the template). Don't add per-course mobile rules.
 - Keep `<nav id="nav">` with `a.on` on the current page and `#view` as the content box: the top bar, menu and tabs read them.
 - Tap targets at least 42px, form fields 16px, no page wider than the screen. Check at 320, 390, 820 and 844x390 before shipping.
+
+## Starting a new course
+Use `authoring.py` (examples: `em_*.py`, `sssp_*.py`, `fcs_*.py`): write the sheet, lesson and concepts as plain text and the computed questions as `@c.t(n)` templates. It stops the build if a sheet formula is not used in the lesson.

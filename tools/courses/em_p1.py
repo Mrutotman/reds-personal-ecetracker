@@ -256,11 +256,11 @@ In the other systems an angle must be turned into a length first, which gives th
 Because the gradient is perpendicular to the surface \(f=\text{constant}\), it also gives the normal of any surface.
 @Unit normal to a surface
 ex: gradient at a point
-Find the gradient of V = 2x²y − 5z at P(−4, 3, 6).
-$ \nabla V&=4xy\,\mathbf a_x+2x^2\,\mathbf a_y-5\,\mathbf a_z
-$ \nabla V\big|_P&=4(-4)(3)\mathbf a_x+2(16)\mathbf a_y-5\mathbf a_z=-48\mathbf a_x+32\mathbf a_y-5\mathbf a_z
-$ \lvert\nabla V\rvert&=\sqrt{48^2+32^2+5^2}=‹sqrt(48**2+32**2+25)›
-ans: V rises fastest along −48a_x + 32a_y − 5a_z, at ‹sci(sqrt(48**2+32**2+25))› units per metre
+Find the gradient of V = 3x²y − 4z at P(−2, 1, 5).
+$ \nabla V&=6xy\,\mathbf a_x+3x^2\,\mathbf a_y-4\,\mathbf a_z
+$ \nabla V\big|_P&=6(-2)(1)\mathbf a_x+3(4)\mathbf a_y-4\mathbf a_z=-12\mathbf a_x+12\mathbf a_y-4\mathbf a_z
+$ \lvert\nabla V\rvert&=\sqrt{12^2+12^2+4^2}=‹sqrt(304)›
+ans: V rises fastest along −12a_x + 12a_y − 4a_z, at ‹sci(sqrt(304))› units per metre
 
 # 2.2 Directional derivative
 Often you need the rate of change in a direction that is **not** the steepest one. Project the gradient on the unit vector of that direction.
@@ -270,10 +270,10 @@ where: \mathbf a_L = unit vector of the chosen direction ; \alpha = angle betwee
 - It is zero when you move along a level surface (\(\alpha=90^\circ\)).
 - It is most negative when you move against the gradient.
 ex: directional derivative
-For the same V = 2x²y − 5z at P(−4, 3, 6), find the rate of change in the direction of 2a_x + a_y − 2a_z.
+For the same V = 3x²y − 4z at P(−2, 1, 5), find the rate of change in the direction of 2a_x + a_y − 2a_z.
 $ \mathbf a_L&=\frac{2\mathbf a_x+\mathbf a_y-2\mathbf a_z}{3}
-$ \frac{dV}{dL}&=\frac{-48(2)+32(1)-5(-2)}{3}=\frac{-54}{3}=-18
-ans: −18 units per metre; V falls in this direction
+$ \frac{dV}{dL}&=\frac{-12(2)+12(1)-4(-2)}{3}=\frac{-4}{3}=-1.333
+ans: −1.333 units per metre; V falls in this direction
 
 # 2.3 Divergence
 Draw a tiny closed surface around a point and add up the field leaving it. The net outflow per unit volume, as the volume shrinks to zero, is the divergence.

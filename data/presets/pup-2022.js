@@ -252,7 +252,7 @@
     ["Antenna types and arrays", ["EST-4.3"]],
     ["Waveguides", ["EST-4.4"]],
     ["Fiber optics", ["EST-4.4"]]]},
-  { code: "ECEN 305", title: "Feedback and Control Systems", y: 3, s: 1, units: 4, pre: ["ECEN 203"], kind: "board", modules: [
+  { code: "ECEN 305", title: "Feedback and Control Systems", y: 3, s: 1, units: 4, pre: ["ECEN 203"], kind: "board", content: "fcs", reviewer: { path: "reviewers/fcs/index.html", key: "fcs-tracker-v1" }, modules: [
     ["Intro to control; LTI systems", ["ELEX-9.2"]],
     ["System modeling: electrical and mechanical transfer functions", ["ELEX-9.3"]],
     ["Block diagram reduction", ["MATH-8.3", "ELEX-9.1"]],
