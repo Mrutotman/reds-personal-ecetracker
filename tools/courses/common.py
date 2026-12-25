@@ -207,7 +207,8 @@ def assemble(slug, code, title, ref, M, C, T, seed, prefix, n_concept=6, n_comp=
         def comp(k, base):
             seen = sets.setdefault(base, set())
             for attempt in range(40 if unique else 8):
-                out = temps[(k + attempt) % len(temps)](rng)
+                try: out = temps[(k + attempt) % len(temps)](rng)
+                except AssertionError: continue
                 if unique and out[1] in seen and attempt < 39:
                     continue
                 seen.add(out[1])

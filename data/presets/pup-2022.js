@@ -217,7 +217,7 @@
     ["Time-varying fields and Maxwell's equations", ["ELEX-3.4"]],
     ["Uniform plane waves", ["ELEX-3.4"]],
     ["Transmission lines", ["EST-4.1"]]]},
-  { code: "ECEN 302", title: "Signals, Spectra, Signal Processing", y: 3, s: 1, units: 4, pre: ["ECEN 203", "ECEN 202"], kind: "board", modules: [
+  { code: "ECEN 302", title: "Signals, Spectra, Signal Processing", y: 3, s: 1, units: 4, pre: ["ECEN 203", "ECEN 202"], kind: "board", content: "sssp", reviewer: { path: "reviewers/sssp/index.html", key: "sssp-tracker-v1" }, modules: [
     ["Classification of signals and systems", ["EST-1.1"]],
     ["Fourier series, Fourier transform, spectra", ["EST-1.4"]],
     ["Sampling theorem and aliasing", ["EST-1.2"]],
@@ -227,7 +227,9 @@
     ["Z-transform and pole-zero-gain", ["MATH-7.1", "EST-1.4"]],
     ["DFT and FFT", ["EST-1.4"]],
     ["Difference equations; FIR filter design", ["EST-1.3"]],
-    ["IIR filter design", ["EST-1.3"]]]},
+    ["IIR filter design", ["EST-1.3"]],
+    ["Random signals and power spectral density", ["EST-1.4"]],
+    ["Practical DSP applications", ["EST-1.3"]]]},
   { code: "ECEN 303", title: "Communications 3: Data Communications", y: 3, s: 1, units: 4, pre: ["ECEN 206"], kind: "board", modules: [
     ["Intro, categories, configurations, topology", ["EST-6.1"]],
     ["Transmission modes; 2-wire vs 4-wire circuits", ["EST-6.2"]],

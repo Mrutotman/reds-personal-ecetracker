@@ -37,7 +37,7 @@ ENV = {k: getattr(math, k) for k in ("pi", "sin", "cos", "tan", "atan", "atan2",
 ENV.update(e0=8.854e-12, mu0=4e-7 * math.pi, kc=1 / (4 * math.pi * 8.854e-12), c0=3e8, eta0=120 * math.pi, abs=abs, sum=sum, range=range, round=round, max=max, min=min, sci=sci)
 
 
-_VAR = re.compile(r"[a-zA-Z](?![a-zA-Z])|\\(?:rho|mathbf|cos|sin|omega|delta|pi)\b")
+_VAR = re.compile(r"[a-zA-Z](?![a-zA-Z])|\\(?:rho|lvert|mathbf|cos|sin|omega|delta|pi)\b")
 
 
 def fill(s, g=None, l=None):
@@ -45,6 +45,7 @@ def fill(s, g=None, l=None):
     def f(m):
         v = eval(m[1], g, l or {}); v = v if isinstance(v, str) else sci(v)
         if v in ("1", "-1") and _VAR.match(m.string, m.end()) and not re.search(r"[\d.}^_]$", m.string[:m.start()]): v = v[:-1]   # 1xy → xy
+        if v == "1" and m.string[m.end():m.end() + 1] == "(" and m.string[:m.start()][-1:] in ("=", "+", "-", "{"): v = ""
         return v
     s = re.sub(r"‹(.+?)›", f, s)
     s = re.sub(r"(?<=\d)(?:[a-z]|\\rho|\\omega)\^\{0\}", "", s)                                                            # 27r^{0} → 27
@@ -59,6 +60,9 @@ def usol(s):
     return _U.sub(lambda m: r"\ \mathrm{" + m[1].replace("²", "^2").replace("³", "^3") + r"}\)", s)
 
 
+_big = lambda s: re.sub(r"\\frac(?![a-z])", lambda m: r"\dfrac", s)      # full-size fractions in questions and choices
+
+
 def N(q, v, wrong, unit, sol, n=4):
     """Computed item. unit is LaTeX text for \\mathrm ('' for a pure number). ‹…› in q and sol sees the caller's variables."""
     fr = sys._getframe(1); u = unit if unit in (r"^\circ", r"\%") else f"\\ \\mathrm{{{unit}}}" if unit else ""; fmt = lambda x: f"\\({sci(x, n)}{u}\\)"
@@ -70,7 +74,7 @@ def N(q, v, wrong, unit, sol, n=4):
         if v and all(abs(v * m - x) > .03 * max(abs(v * m), abs(x)) for x in ok): ok.append(v * m)
     wrong = ok
     loc = {**fr.f_locals, "ANS": f"<span class='ans'>{fmt(v)}</span>"}
-    return ("fmt", fill(q, fr.f_globals, loc), v, wrong, fmt, usol(fill(sol, fr.f_globals, loc)))
+    return ("fmt", _big(fill(q, fr.f_globals, loc)), v, wrong, fmt, usol(fill(sol, fr.f_globals, loc)))
 
 
 def Mc(q, ch, sol):
@@ -79,7 +83,7 @@ def Mc(q, ch, sol):
     for x in map(f, ch):
         if x not in out: out.append(x)
     assert len(out) >= 4, "needs 4 distinct choices"
-    return ("mcq", f(q), out[:4], usol(f(sol)))
+    return ("mcq", _big(f(q)), [_big(x) for x in out[:4]], usol(f(sol)))
 
 
 def vec(*c, u=("x", "y", "z"), n=4):
@@ -112,9 +116,17 @@ def _subs(s):
 
 def _split(t):
     """A long sheet entry that holds two formulas (joined by ,\\qquad) is stacked in the lesson, so it fits a phone."""
-    n = len(re.sub(r"\\[a-zA-Z]+|[{}\\ ,;!^_]", "", t)); q = [x for x in re.split(r",?\\qquad\s*", t) if x.strip()]
-    if n < 30 or len(q) < 2 or t.count("{") - t.count("}") or any(x.count("{") != x.count("}") or x.lstrip().startswith((r"\text", "(")) for x in q): return eq(t)
+    n = len(re.sub(r"\\[a-zA-Z]+|[{}\\ ,;!^_]", "", t)); q = [x for x in re.split(r",?\\q?quad\s*(?!\\text)", t) if x.strip()]
+    if n < 21 or len(q) < 2 or t.count("{") - t.count("}") or any(x.count("{") != x.count("}") or x.lstrip().startswith((r"\text", "(")) for x in q): return eq(t)
     return r"\[\begin{gathered}" + r"\\[6pt] ".join(q) + r"\end{gathered}\]"
+
+
+
+def _rows(t):
+    """A long working line that holds two results (A=…,\\qquad B=…) becomes two aligned rows."""
+    n = len(re.sub(r"\\[a-zA-Z]+|[{}\\ ,;!^_&]", "", t)); q = [x.strip() for x in re.split(r",\\qquad\s*", t)]
+    if n < 24 or len(q) < 2 or any("=" not in x or x.count("{") != x.count("}") or r"\text" in x for x in q): return [t]
+    return [x if "&" in x else x.replace("=", "&=", 1) for x in q] if "&" in t else q
 
 
 class Course:
@@ -145,14 +157,14 @@ class Course:
         b = lambda s: _subs(re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", s))
         def eqs(j):
             r = []
-            while j < len(L) and L[j].startswith("$ "): r.append(L[j][2:].strip()); j += 1
+            while j < len(L) and L[j].startswith("$ "): r += _rows(L[j][2:].strip()); j += 1
             return eq(*r), j
         def block(j, stop=()):
             """One element starting at line j → (html, next line)."""
             s = L[j].strip()
             if s.startswith("@"): used.add(s[1:].strip()); return _split(S[s[1:].strip()]), j + 1
             if s.startswith("$ "): return eqs(j)
-            if s.startswith("where:"): return where(*[tuple(x.strip() for x in b(p).split(" = ", 1)) for p in s[6:].split(" ; ")]), j + 1
+            if s.startswith("where:"): return where(*[(q[0].strip(), b(q[1].strip())) for q in (p.split(" = ", 1) for p in s[6:].split(" ; "))]), j + 1
             if s.startswith("- ") or re.match(r"\d+\. ", s):
                 r, o = [], not s.startswith("- ")
                 while j < len(L) and (L[j].startswith("- ") if not o else re.match(r"\d+\. ", L[j])): r.append(b(re.sub(r"^(- |\d+\. )", "", L[j]))); j += 1
@@ -162,7 +174,7 @@ class Course:
                 while j < len(L) and L[j].startswith("|"): r.append([b(x.strip()) for x in L[j].strip().strip("|").split(" | ")]); j += 1
                 assert len({len(x) for x in r}) == 1, (n, "table", r[0]); return tbl(r[0], *r[1:]), j
             if s.startswith("!"):
-                p = [x.strip() for x in s[1:].split("|")]; return self.fig(p[0], int(p[2]) if len(p) > 2 else 520, p[1] if len(p) > 1 else ""), j + 1
+                p = [x.strip() for x in s[1:].split("|")]; return self.fig(p[0], int(p[2]) if len(p) > 2 else 520, b(p[1]) if len(p) > 1 else ""), j + 1
             return f"<p>{b(s)}</p>", j + 1
         while i < len(L):
             s = L[i].strip()
