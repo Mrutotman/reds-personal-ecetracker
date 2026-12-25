@@ -187,7 +187,7 @@ def _mcq_sym(self, base, n, q, right, wrong, sol, tag="solve", wrap=None):
 Bank.mcq_sym = _mcq_sym
 
 
-def assemble(slug, code, title, ref, M, C, T, seed, prefix, n_concept=6, n_comp=14, fin_concept=2, fin_comp=8, blurb=None, unique=False):
+def assemble(slug, code, title, ref, M, C, T, seed, prefix, n_concept=6, n_comp=14, fin_concept=2, fin_comp=8, blurb=None, unique=False, extra=None):
     """Standard course layout: per module quiz = n_concept + n_comp items; Finals A/B/C = per module fin_concept + fin_comp.
     T[n] = list of template functions rng -> tuple:
       ("num", q, right, wrong, unit, sol) | ("fmt", q, right, wrong, fmtfunc, sol) | ("sym", q, right, wrong, sol[, wrap]) | ("mcq", q, choices, sol)  (choices[0] right)
@@ -239,7 +239,7 @@ def assemble(slug, code, title, ref, M, C, T, seed, prefix, n_concept=6, n_comp=
         for s, F in enumerate("ABC"):
             for i in rest[s * fin_concept:(s + 1) * fin_concept]:
                 finals[F].append(bank.add(f"{prefix}-F{F}", n, concepts[i][0], concepts[i][1], 0, concepts[i][2]))
-            for k in range(fin_comp):
+            for k in range(fin_comp + (extra or {}).get(n, 0)):
                 finals[F].append(comp(k + 3 * s, f"{prefix}-F{F}"))
     sheet = "".join(f'<h3>M{m["n"]}. {m["title"]}</h3>{m["formulas"]}' for m in modules)
     course = {"slug": slug, "code": code, "title": title, "ref": ref, "kind": "course", "sheet": sheet, "modules": modules,

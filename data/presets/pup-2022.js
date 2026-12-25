@@ -204,7 +204,7 @@
     ["Two-port networks: z, y, h, ABCD", ["ELEX-2.5"]]]},
 
   // ───────── YEAR 3 · SEM 1 ─────────
-  { code: "ECEN 301", title: "Electromagnetics", y: 3, s: 1, units: 4, pre: ["MATH 209"], kind: "board", modules: [
+  { code: "ECEN 301", title: "Electromagnetics", y: 3, s: 1, units: 4, pre: ["MATH 209"], kind: "board", content: "em", reviewer: { path: "reviewers/em/index.html", key: "em-tracker-v1" }, modules: [
     ["Vector analysis and coordinate systems", ["MATH-6.1"]],
     ["Directional derivative, gradient, divergence, curl", ["MATH-6.2"]],
     ["Integral theorems: Green, divergence, Stokes", ["MATH-6.3"]],
@@ -215,7 +215,8 @@
     ["Magnetic materials, forces, inductance", ["ELEX-3.2"]],
     ["Magnetic and coupled circuits", ["ELEX-3.3"]],
     ["Time-varying fields and Maxwell's equations", ["ELEX-3.4"]],
-    ["Uniform plane waves", ["ELEX-3.4"]]]},
+    ["Uniform plane waves", ["ELEX-3.4"]],
+    ["Transmission lines", ["EST-4.1"]]]},
   { code: "ECEN 302", title: "Signals, Spectra, Signal Processing", y: 3, s: 1, units: 4, pre: ["ECEN 203", "ECEN 202"], kind: "board", modules: [
     ["Classification of signals and systems", ["EST-1.1"]],
     ["Fourier series, Fourier transform, spectra", ["EST-1.4"]],

@@ -22,7 +22,7 @@ plt.rcParams.update({"font.family": ["Inter", "DejaVu Sans"], "mathtext.fontset"
 
 def T(s, b=False):
     f = "bf" if b else "rm"
-    return re.sub(r"([A-Za-zω]+)_(\{[^}]+\}|[A-Za-z0-9]+)", lambda m: r"$\math%s{%s_{%s}}$" % (f, m[1], m[2].strip("{}").replace(" ", r"\ ").replace("-", "{-}")), s)
+    return re.sub(r"([A-Za-zα-ωΩΦΨ]+)_(\{[^}]+\}|[A-Za-z0-9]+)", lambda m: r"$\math%s{%s_{%s}}$" % (f, m[1], m[2].strip("{}").replace(" ", r"\ ").replace("-", "{-}")), s)
 
 
 def save(fig, slug, name):
