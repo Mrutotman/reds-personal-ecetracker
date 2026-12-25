@@ -67,3 +67,4 @@ Every course reviewer in this tracker follows these rules. New courses must meet
 
 ## Starting a new course
 Use `authoring.py` (examples: `em_*.py`, `sssp_*.py`, `fcs_*.py`): write the sheet, lesson and concepts as plain text and the computed questions as `@c.t(n)` templates. It stops the build if a sheet formula is not used in the lesson.
+Problem diagrams: `<slug>_draw.py` with `qfig.py`. One small inline SVG per question, drawn from that question's own numbers (`v.a`, `v.K` …), never showing the answer. Aim for a diagram in every template where a sketch helps. Look at a gallery of every template before shipping.

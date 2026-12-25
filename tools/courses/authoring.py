@@ -64,9 +64,12 @@ def usol(s):
 _big = lambda s: re.sub(r"\\frac(?![a-z])", lambda m: r"\dfrac", s)      # full-size fractions in questions and choices
 
 
+LAST = {}                                                             # local variables of the last template that made an item (for its diagram)
+
+
 def N(q, v, wrong, unit, sol, n=4):
     """Computed item. unit is LaTeX text for \\mathrm ('' for a pure number). ‹…› in q and sol sees the caller's variables."""
-    fr = sys._getframe(1); u = unit if unit in (r"^\circ", r"\%") else f"\\ \\mathrm{{{unit}}}" if unit else ""; fmt = lambda x: f"\\({sci(x, n)}{u}\\)"
+    fr = sys._getframe(1); LAST["v"] = dict(fr.f_locals); u = unit if unit in (r"^\circ", r"\%") else f"\\ \\mathrm{{{unit}}}" if unit else ""; fmt = lambda x: f"\\({sci(x, n)}{u}\\)"
     ok = []                                                           # a choice within 3% of another would only test rounding
     for w in wrong:
         if all(abs(w - x) > .03 * max(abs(w), abs(x)) for x in [v, *ok]): ok.append(w)
@@ -80,7 +83,7 @@ def N(q, v, wrong, unit, sol, n=4):
 
 def Mc(q, ch, sol):
     """Computed item whose choices are written out (vectors, polynomials, words). ch[0] is right; repeats are dropped."""
-    fr = sys._getframe(1); f = lambda s: fill(s, fr.f_globals, fr.f_locals); out = []
+    fr = sys._getframe(1); LAST["v"] = dict(fr.f_locals); f = lambda s: fill(s, fr.f_globals, fr.f_locals); out = []
     for x in map(f, ch):
         if x not in out: out.append(x)
     assert len(out) >= 4, "needs 4 distinct choices"
@@ -191,6 +194,19 @@ class Course:
             h, i = block(i); out.append(h)
         miss = set(S) - used; assert not miss, (self.a["slug"], n, "on the sheet but not in the lesson", miss)
         return _MATH.sub(_safe, "\n".join(out))
+
+    def draw(self, D):
+        """Put a diagram under the question of every template named in D (see qfig.py). Numbers and answers do not change."""
+        from qfig import ns
+        used = set()
+        for n in self.T:
+            for i, f in enumerate(self.T[n]):
+                k = f.__name__
+                if k in D:
+                    used.add(k)
+                    def g(r, _f=f, _d=D[k]): t = _f(r); q = _d(ns(LAST["v"])); return (t[0], t[1] + q.svg(), *t[2:]) if q else t
+                    g.__name__ = k; self.T[n][i] = g
+        assert not set(D) - used, (self.a["slug"], "no template for", set(D) - used)
 
     def build(self, fin_concept=2, fin_comp=8, extra=None):
         from pathlib import Path

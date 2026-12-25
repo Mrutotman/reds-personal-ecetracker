@@ -6,4 +6,5 @@ for m in ("em_p1", "em_p2", "em_p3", "em_p4"):
     except ModuleNotFoundError as e:
         if e.name != m: raise
 if __name__ == "__main__":
-    n = len(c.M); print(n, "modules"); c.build(2, 6, {4: 1, 5: 1, 10: 1, 12: 1})
+    from em_draw import DRAW
+    n = len(c.M); print(n, "modules"); c.draw(DRAW); c.build(2, 6, {4: 1, 5: 1, 10: 1, 12: 1})
