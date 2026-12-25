@@ -230,7 +230,7 @@
     ["IIR filter design", ["EST-1.3"]],
     ["Random signals and power spectral density", ["EST-1.4"]],
     ["Practical DSP applications", ["EST-1.3"]]]},
-  { code: "ECEN 303", title: "Communications 3: Data Communications", y: 3, s: 1, units: 4, pre: ["ECEN 206"], kind: "board", modules: [
+  { code: "ECEN 303", title: "Communications 3: Data Communications", y: 3, s: 1, units: 4, pre: ["ECEN 206"], kind: "board", content: "comm3", reviewer: { path: "reviewers/comm3/index.html", key: "comm3-tracker-v1" }, modules: [
     ["Intro, categories, configurations, topology", ["EST-6.1"]],
     ["Transmission modes; 2-wire vs 4-wire circuits", ["EST-6.2"]],
     ["Data codes, error detection and correction", ["EST-3.4", "EST-6.3"]],
