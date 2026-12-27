@@ -1,0 +1,370 @@
+options:
+  parameters:
+    author: ECE Personal Tracker
+    catch_exceptions: 'True'
+    category: ''
+    cmake_opt: ''
+    comment: ''
+    copyright: ''
+    description: ''
+    gen_cmake: 'On'
+    gen_linking: dynamic
+    generate_options: qt_gui
+    hier_block_src_path: '.:'
+    id: fm_solution
+    max_nouts: '0'
+    output_language: python
+    placement: (0,0)
+    qt_qss_theme: ''
+    realtime_scheduling: ''
+    run: 'True'
+    run_command: '{python} -u {filename}'
+    run_options: run
+    sizing_mode: fixed
+    thread_safe_setters: ''
+    title: 'Lab 1: FM stereo transmitter'
+    window_size: (1200,900)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 8
+    - 8
+    rotation: 0
+    state: enabled
+blocks:
+- name: samp_rate
+  id: variable
+  parameters:
+    comment: ''
+    value: '384000'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 200
+    - 12
+    rotation: 0
+    state: enabled
+- name: left
+  id: analog_sig_source_x
+  parameters:
+    type: float
+    samp_rate: samp_rate
+    waveform: analog.GR_SIN_WAVE
+    freq: '1000'
+    amp: '0.45'
+    offset: '0'
+    phase: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 16
+    - 150
+    rotation: 0
+    state: enabled
+- name: right
+  id: analog_sig_source_x
+  parameters:
+    type: float
+    samp_rate: samp_rate
+    waveform: analog.GR_SIN_WAVE
+    freq: '400'
+    amp: '0.45'
+    offset: '0'
+    phase: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 16
+    - 260
+    rotation: 0
+    state: enabled
+- name: mono
+  id: blocks_add_xx
+  parameters:
+    type: float
+    num_inputs: '2'
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 250
+    - 130
+    rotation: 0
+    state: enabled
+- name: difference
+  id: blocks_sub_xx
+  parameters:
+    type: float
+    num_inputs: '2'
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 250
+    - 250
+    rotation: 0
+    state: enabled
+- name: carrier38
+  id: analog_sig_source_x
+  parameters:
+    type: float
+    samp_rate: samp_rate
+    waveform: analog.GR_SIN_WAVE
+    freq: '38000'
+    amp: '1'
+    offset: '0'
+    phase: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 250
+    - 350
+    rotation: 0
+    state: enabled
+- name: dsb
+  id: blocks_multiply_xx
+  parameters:
+    type: float
+    num_inputs: '2'
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 480
+    - 280
+    rotation: 0
+    state: enabled
+- name: pilot
+  id: analog_sig_source_x
+  parameters:
+    type: float
+    samp_rate: samp_rate
+    waveform: analog.GR_SIN_WAVE
+    freq: '19000'
+    amp: '0.09'
+    offset: '0'
+    phase: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 480
+    - 400
+    rotation: 0
+    state: enabled
+- name: mpx
+  id: blocks_add_xx
+  parameters:
+    type: float
+    num_inputs: '3'
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 700
+    - 200
+    rotation: 0
+    state: enabled
+- name: baseband
+  id: qtgui_freq_sink_x
+  parameters:
+    type: float
+    name: '"Baseband (multiplex)"'
+    fftsize: '8192'
+    wintype: window.WIN_BLACKMAN_hARRIS
+    fc: '0'
+    bw: samp_rate
+    ymin: '-100'
+    ymax: '0'
+    average: '0.1'
+    nconnections: '1'
+    freqhalf: 'False'
+    gui_hint: 0,0
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1150
+    - 60
+    rotation: 0
+    state: enabled
+- name: rf
+  id: qtgui_freq_sink_x
+  parameters:
+    type: complex
+    name: '"FM signal"'
+    fftsize: '4096'
+    wintype: window.WIN_BLACKMAN_hARRIS
+    fc: '0'
+    bw: samp_rate
+    ymin: '-100'
+    ymax: '0'
+    average: '0.1'
+    nconnections: '1'
+    gui_hint: 1,0
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1350
+    - 160
+    rotation: 0
+    state: enabled
+- name: throttle
+  id: blocks_throttle2
+  parameters:
+    type: float
+    samples_per_second: samp_rate
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 950
+    - 200
+    rotation: 0
+    state: enabled
+- name: modulator
+  id: analog_frequency_modulator_fc
+  parameters:
+    sensitivity: 2*math.pi*75000/samp_rate
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1150
+    - 200
+    rotation: 0
+    state: enabled
+- name: head
+  id: blocks_head
+  parameters:
+    type: complex
+    num_items: int(2*samp_rate)
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1350
+    - 260
+    rotation: 0
+    state: enabled
+- name: file
+  id: blocks_file_sink
+  parameters:
+    type: complex
+    file: fm.iq
+    vlen: '1'
+    unbuffered: 'True'
+    append: 'False'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1500
+    - 260
+    rotation: 0
+    state: enabled
+- name: import_math
+  id: import
+  parameters:
+    imports: import math
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 16
+    - 80
+    rotation: 0
+    state: enabled
+connections:
+- - left
+  - '0'
+  - mono
+  - '0'
+- - right
+  - '0'
+  - mono
+  - '1'
+- - left
+  - '0'
+  - difference
+  - '0'
+- - right
+  - '0'
+  - difference
+  - '1'
+- - difference
+  - '0'
+  - dsb
+  - '0'
+- - carrier38
+  - '0'
+  - dsb
+  - '1'
+- - mono
+  - '0'
+  - mpx
+  - '0'
+- - dsb
+  - '0'
+  - mpx
+  - '1'
+- - pilot
+  - '0'
+  - mpx
+  - '2'
+- - mpx
+  - '0'
+  - throttle
+  - '0'
+- - throttle
+  - '0'
+  - modulator
+  - '0'
+- - throttle
+  - '0'
+  - baseband
+  - '0'
+- - modulator
+  - '0'
+  - rf
+  - '0'
+- - modulator
+  - '0'
+  - head
+  - '0'
+- - head
+  - '0'
+  - file
+  - '0'
+metadata:
+  file_format: 1
+  grc_version: 3.10.9.2

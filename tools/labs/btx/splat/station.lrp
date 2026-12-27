@@ -1,0 +1,9 @@
+15.000 ; dielectric constant of the ground
+0.005 ; conductivity
+301.000 ; refractivity of the air
+98.000 ; MHz
+1 ; climate: equatorial
+0 ; horizontal polarization
+0.50 ; situations
+0.50 ; time
+1000.0 ; ERP in W

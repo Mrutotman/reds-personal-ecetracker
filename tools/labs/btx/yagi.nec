@@ -1,0 +1,13 @@
+CM Lab 3: Yagi antenna for 98 MHz, horizontal, 4 elements of 12 mm tube. Lengths in m
+CM Lines GW: tag, segments, x y z of end 1, x y z of end 2, radius
+CM The front is the direction +x
+CE
+GW 1 21 0.000 -0.810 0 0.000 0.810 0 0.006
+GW 2 21 0.450 -0.750 0 0.450 0.750 0 0.006
+GW 3 21 0.800 -0.720 0 0.800 0.720 0 0.006
+GW 4 21 1.200 -0.700 0 1.200 0.700 0 0.006
+GE 0
+EX 0 2 11 0 1 0
+FR 0 1 0 0 98 0
+RP 0 1 73 1000 90 0 0 5
+EN
