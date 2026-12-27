@@ -411,7 +411,7 @@
     ["Transmitter sites, maintenance and safety", []]]},
 
   // ───────── YEAR 4 · SEM 2 ─────────
-  { code: "ENSC 023", title: "Engineering Economics", y: 4, s: 2, units: 3, pre: [], kind: "board", modules: [
+  { code: "ENSC 023", title: "Engineering Economics", y: 4, s: 2, units: 3, pre: [], kind: "board", content: "econ", reviewer: { path: "reviewers/econ/index.html", key: "econ-tracker-v1" }, modules: [
     ["Intro and terms", ["GEAS-3.1"]],
     ["Interest and money-time relationships", ["GEAS-3.2"]],
     ["Equivalence: PW, AW, FW, rate of return", ["GEAS-3.2"]],
