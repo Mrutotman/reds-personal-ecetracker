@@ -5,7 +5,7 @@ body.compact{--pad:10px;--gap:8px;--r:8px}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
-code{font-family:ui-monospace,monospace}
+code{font-family:ui-monospace,monospace;overflow-wrap:anywhere}
 /* ── shell: left sidebar + paper page, same layout as the standalone reviewers ── */
 #shell{display:flex;min-height:100vh}
 .side{width:262px;flex:none;background:var(--card);border-right:1px solid var(--line);padding:18px 12px;position:sticky;top:0;height:100vh;overflow-y:auto}

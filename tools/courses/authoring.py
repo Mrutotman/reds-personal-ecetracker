@@ -53,7 +53,7 @@ def fill(s, g=None, l=None):
     return re.sub(r"([a-z]|\\rho)\^\{1\}(?![\d.}])", r"\1", s)
 
 
-_U = re.compile(r"\\\)\s+((?:[kmMnpGT]|\\mu )?(?:m|V|A|N|F|H|C|W|J|T|S|s|Hz|Wb|rad|dB|Np|kg)(?:/(?:m|s|km|m²|m³|A|rad|Wb))?|rad/sample|dB[mWK]|dBHz|A/W|bits?|turns)(?=[\s.,;)])")
+_U = re.compile(r"\\\)\s+((?:[kmMnpGT]|\\mu )?(?:m|V|A|N|F|H|C|W|J|T|S|s|Hz|Wb|rad|dB|Np|kg)(?:/(?:m|s|km|m²|m³|A|rad|Wb))?|rad/sample|dB[mWK]|dBHz|A/W|bits?|turns|k?Pa|rpm|bar|m³/h)(?=[\s.,;)])")
 
 
 def usol(s):
@@ -159,7 +159,7 @@ class Course:
         self.C[n] = []
         for l in fill(concepts, self.env).strip().split("\n"):
             if not l.strip(): continue
-            p = [ic(x.strip()) for x in l.split("::")]; assert len(p) == 6, (n, len(p), l[:80]); self.C[n].append((p[0], p[1:5], p[5]))
+            p = [ic(x.strip()) for x in re.split(r"\s::\s", l)]; assert len(p) == 6, (n, len(p), l[:80]); self.C[n].append((p[0], p[1:5], p[5]))
         assert len(self.C[n]) >= 12, (n, "concepts", len(self.C[n]))
 
     def render(self, n, text, S):

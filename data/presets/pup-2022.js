@@ -320,7 +320,7 @@
     ["PLCs and ladder logic", []],
     ["SCADA and DCS", []],
     ["Industrial networks and safety", []]]},
-  { code: "ECEN 361", title: "Advanced Networking", y: 3, s: 2, units: 4, pre: [], kind: "board", elective: true, pair: "net", modules: [
+  { code: "ECEN 361", title: "Advanced Networking", y: 3, s: 2, units: 4, pre: [], kind: "board", elective: true, pair: "net", content: "net", reviewer: { path: "reviewers/net/index.html", key: "net-tracker-v1" }, modules: [
     ["Network architecture review: OSI and TCP/IP", []],
     ["IP addressing, subnetting and IPv6", []],
     ["Switching and VLANs", []],
