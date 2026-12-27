@@ -364,7 +364,7 @@
     ["HDL design flow (Verilog/VHDL)", []],
     ["Synthesis, place and route", []],
     ["Testing and design for testability", []]]},
-  { code: "ECEN 452", title: "Renewable Energy Systems", y: 4, s: 1, units: 4, pre: ["ECEN 352"], kind: "board", elective: true, pair: "power", modules: [
+  { code: "ECEN 452", title: "Renewable Energy Systems", y: 4, s: 1, units: 4, pre: ["ECEN 352"], kind: "board", elective: true, pair: "power", content: "renew", reviewer: { path: "reviewers/renew/index.html", key: "renew-tracker-v1" }, modules: [
     ["Energy resources and sustainability", []],
     ["Solar PV cells and modules", []],
     ["PV system design: off-grid and grid-tied", []],

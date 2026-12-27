@@ -127,7 +127,7 @@ def bars(r):
 def nprog(r):
     T, h, s = r.choice([(16.85, 8, 2), (14.04, 6, 1.5), (18.25, 9, 2.5), (16.85, 6, 2), (18.25, 8, 3), (19.39, 10, 2)]); m = r.choice([1, 2]); v = int((T - m * h) // s)
     if v < 1: return nprog(r)
-    return I(r"A digital channel carries \(‹T›\) Mbps. It has ‹m› HD ‹'program' if m==1 else 'programs'› of ‹h› Mbps ‹'' if m==1 else 'each'›. How many SD programs of \(‹s›\) Mbps still fit?", v, [v + 1, int(T // s), max(0, v - 1)], "programs", r"\(‹T›-‹m›(‹h›)=‹T-m*h›\ \mathrm{Mbps}\) are left. ‹round(T-m*h,2)› ÷ ‹s› = ‹(T-m*h)/s›, rounded down: ‹ANS›.")
+    return I(r"A digital channel carries \(‹T›\) Mbps. It has ‹m› HD ‹'program' if m==1 else 'programs'› of ‹h› Mbps ‹'' if m==1 else 'each'›. How many SD programs of \(‹s›\) Mbps still fit?", v, [v + 1, int(T // s), max(0, v - 1)], "programs", r"The rest is \(‹T›-‹m›(‹h›)=‹T-m*h›\ \mathrm{Mbps}\). ‹round(T-m*h,2)› ÷ ‹s› = ‹(T-m*h)/s›, rounded down: ‹ANS›.")
 c.cases(1, "Which part of the broadcast chain is this: {}?", {"Master control": "the place where commercials are put into the program|the last check before the transmitter", "Production control room": "the director chooses cameras here", "STL": "a microwave link from the studio to the hill with the antenna", "OB van": "a truck with a switcher at a basketball game", "ENG crew": "a reporter with a camera on a news story"}, "It is the {k}.")
 
 c.module(2, "Audio production: microphones, consoles, acoustics", "Audio production", "Open course notes on audio engineering and acoustics", r"""
