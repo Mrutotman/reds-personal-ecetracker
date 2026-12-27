@@ -418,7 +418,7 @@
     ["Depreciation and break-even", ["GEAS-3.3"]],
     ["Choosing among alternatives (certainty)", ["GEAS-3.3"]],
     ["Risk and uncertainty", ["GEAS-3.4"]]]},
-  { code: "ENSC 024", title: "Engineering Management", y: 4, s: 2, units: 2, pre: [], kind: "board", modules: [
+  { code: "ENSC 024", title: "Engineering Management", y: 4, s: 2, units: 2, pre: [], kind: "board", content: "mgmt", reviewer: { path: "reviewers/mgmt/index.html", key: "mgmt-tracker-v1" }, modules: [
     ["Evolution of management theory", ["GEAS-4.1"]],
     ["Management and its functions", ["GEAS-4.1"]],
     ["Planning", ["GEAS-4.2"]],
