@@ -338,7 +338,7 @@
     ["Virtual memory", []],
     ["I/O, buses and interrupts", []],
     ["Parallel processors and multicore", []]]},
-  { code: "ECEN 363", title: "Broadcast Production Engineering", y: 3, s: 2, units: 4, pre: [], kind: "board", elective: true, pair: "broadcast", modules: [
+  { code: "ECEN 363", title: "Broadcast Production Engineering", y: 3, s: 2, units: 4, pre: [], kind: "board", elective: true, pair: "broadcast", content: "bprod", reviewer: { path: "reviewers/bprod/index.html", key: "bprod-tracker-v1" }, modules: [
     ["Broadcast systems and standards", []],
     ["Audio production: microphones, consoles, acoustics", []],
     ["Video fundamentals: cameras, lighting, signals", []],
