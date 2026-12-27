@@ -46,3 +46,12 @@ def lab(n, title, m=None, tool="", time="45 min", tested="", goal="", hand="", f
                      fixes=[[one(y) for y in x.split("::")] for x in fixes.strip().split("\n") if x.strip()], more=md(more) if more else "", sol=sol.strip("\n"), code=dict(intro=md(code["intro"]), start=code["start"].strip("\n") + "\n", test=code["test"].strip()) if code else None, project=project))
 def write(slug, setup=""):
     d = ROOT / "content" / slug; d.mkdir(parents=True, exist_ok=True); (d / "labs.json").write_text(json.dumps(dict(labs=LABS, setup=md(setup)), ensure_ascii=False)); print(slug, len(LABS), "labs")
+def pack(slug, name=None, skip=("solutions",)):
+    """content/<slug>/<slug>_labs.zip with all files that students need, from tools/labs/<slug>"""
+    import zipfile
+    src = ROOT / "tools" / "labs" / slug; out = ROOT / "content" / slug / (name or f"{slug}_labs.zip")
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+        for f in sorted(src.rglob("*")):
+            r = f.relative_to(src)
+            if f.is_file() and not (set(r.parts) & {"__pycache__", *skip}) and not r.name.startswith("gen"): i = zipfile.ZipInfo(f"{slug}_labs/{r}", (2026, 12, 27, 0, 0, 0)); i.compress_type = zipfile.ZIP_DEFLATED; z.writestr(i, f.read_bytes())
+def ziplink(slug): return ("Download all files (zip)", f"../../content/{slug}/{slug}_labs.zip")

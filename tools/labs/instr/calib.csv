@@ -1,0 +1,12 @@
+direction,reference_bar,output_mA
+up,0,4.059
+up,2,7.323
+up,4,10.549
+up,6,13.730
+up,8,16.876
+up,10,19.979
+down,8,16.892
+down,6,13.750
+down,4,10.564
+down,2,7.342
+down,0,4.076
