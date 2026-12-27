@@ -184,17 +184,17 @@ class Check(Node):
             x, y = round(random.uniform(0.25, 0.75), 3), round(random.uniform(-0.35, 0.35), 3)
             while min(math.dist((x, y), c) for c in ((0.4, -0.2), (0.7, -0.1))) < 0.1:
                 x, y = round(random.uniform(0.25, 0.75), 3), round(random.uniform(-0.35, 0.35), 3)
-            self.set_pose("blocks", "red_block", x, y, 0.025)
+            self.set_pose("blocks", "red_block", x, y, 0.0)
             self.wait(1.5)
             p = self.last["/block"].point
             e = math.hypot(p.x - x, p.y - y)
             self.test(f"block at ({x:.3f}, {y:.3f})", e < 0.010, f"you say ({p.x:.3f}, {p.y:.3f}), error {e * 1000:.1f} mm")
-        self.set_pose("blocks", "red_block", 5, 5, 0.025)
+        self.set_pose("blocks", "red_block", 5, 5, 0.0)
         self.wait(1.5)
         n = self.n["/block"]
         self.wait(1.5)
         self.test("no block, no message", self.n["/block"] - n < 2, f"{self.n['/block'] - n} messages in 1.5 s")
-        self.set_pose("blocks", "red_block", 0.6, 0.15, 0.025)
+        self.set_pose("blocks", "red_block", 0.6, 0.15, 0.0)
 
     def visit(self, places, s):
         for name, x, y, r in places:
@@ -281,7 +281,7 @@ class Check(Node):
         self.listen(PointStamped, "/found")
         self.need("/truth", "the rover is in the simulation")
         x, y = random.choice([(6.0, -2.2), (5.8, -0.6), (6.3, 1.0), (5.9, 2.4)])
-        self.set_pose("rooms", "red_cube", x, y, 0.15)
+        self.set_pose("rooms", "red_cube", x, y, 0.0)
         print("The red cube has a new place. Start your node now:  ros2 run robo_labs mission")
         hit = [9.0]
 

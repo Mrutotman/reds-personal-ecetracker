@@ -32,7 +32,9 @@ def setup(context):
     gz = ["ign", "gazebo", "-r", "-v", "1", world] + ([] if arg("gui") == "true" else ["-s"])
     # Gazebo must find the plugin of ros2_control
     libs = os.path.join(get_package_prefix("ign_ros2_control"), "lib") + ":" + os.environ.get("LD_LIBRARY_PATH", "")
-    out = [SetEnvironmentVariable("IGN_GAZEBO_SYSTEM_PLUGIN_PATH", libs), ExecuteProcess(cmd=gz, output="screen")]
+    models = os.path.dirname(share) + ":" + os.environ.get("IGN_GAZEBO_RESOURCE_PATH", "")   # and the meshes
+    out = [SetEnvironmentVariable("IGN_GAZEBO_SYSTEM_PLUGIN_PATH", libs), SetEnvironmentVariable("IGN_GAZEBO_RESOURCE_PATH", models),
+           ExecuteProcess(cmd=gz, output="screen")]
     bridge = ["/clock@rosgraph_msgs/msg/Clock[ignition.msgs.Clock"]
 
     if arg("robot") == "none":

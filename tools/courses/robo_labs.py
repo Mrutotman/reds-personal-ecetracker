@@ -12,7 +12,9 @@ def pack():
         if f.is_file() and "__pycache__" not in f.parts: i = zipfile.ZipInfo(str(f.relative_to(D)), (2026, 12, 27, 0, 0, 0)); i.compress_type = zipfile.ZIP_DEFLATED; z.writestr(i, f.read_bytes())
     z.close()
 SETUP = r"""
-These labs use the **real tools of robotics**: ROS 2 Humble, Gazebo, RViz, OpenCV, ros2_control, SLAM Toolbox and Nav2. You write ROS 2 nodes in Python. They drive a simulated rover and a simulated arm.
+These labs use the **real tools of robotics**: ROS 2 Humble, Gazebo, RViz, OpenCV, ros2_control, SLAM Toolbox and Nav2. You write ROS 2 nodes in Python. They drive a simulated **TurtleBot 4** (a rover for schools and research) and a simulated **Kinova Gen3** arm. Shape, size and sensors come from the open files of the makers.
+
+The furniture and the toy bricks are open models too; `robo_labs/meshes/CREDITS.md` names the sources.
 
 **You need a computer with Ubuntu 22.04.** On Windows 10 or 11, install it inside Windows with `wsl --install -d Ubuntu-22.04` (WSL 2 shows the Gazebo window too). 8 GB of memory is enough. A phone can only read the pages.
 
@@ -43,12 +45,12 @@ DOC = ("ROS 2 Humble: install and tutorials", "https://docs.ros.org/en/humble/")
 lab(1, "Drive a rover in Gazebo", tool=R, time="75 min", tested=T, links=L(DOC, ("Gazebo Fortress", "https://gazebosim.org/docs/fortress")), files=st("drive"),
 goal="Start a robot simulation, look into it with the ROS 2 tools, and write your first node: the rover drives a square and stops where it started.",
 hand=r"""
-The rover has wheels with a radius of 0.05 m, 0.30 m apart. It drives with 0.3 m/s.
+The rover is a TurtleBot 4. Its two driven wheels have a radius of 0.03575 m, and are 0.233 m apart. It drives with 0.3 m/s.
 $ n&=\frac{v}{2\pi r}\times60
-$ \omega_{wheel}&=\frac{\omega\,(0.30/2)}{r}
+$ \omega_{wheel}&=\frac{\omega\,(0.233/2)}{r}
 Compute the wheel speed in rpm. Then compute the speed of each wheel in rad/s when the rover turns on the spot with 1 rad/s.""",
 steps="""
-1. Terminal 1: `ros2 launch robo_labs sim.launch.py robot:=rover world:=empty`. Wait until you see the blue rover.
+1. Terminal 1: `ros2 launch robo_labs sim.launch.py robot:=rover world:=empty`. Wait until you see the rover on the wooden floor.
 2. Terminal 2: `ros2 topic list`, `ros2 topic hz /scan`, `ros2 topic echo /odom --once`, and `ros2 topic info /cmd_vel`. Which program listens to `/cmd_vel`?
 3. Drive by hand: `ros2 run teleop_twist_keyboard teleop_twist_keyboard`. Hold 0.3 m/s and look at `ros2 topic echo /joint_states`. Compare the wheel speed with your calculation.
 4. Stop the simulation with Ctrl+C, and start it again, so that the rover is at (0, 0).
@@ -58,8 +60,8 @@ steps="""
 8. Run `rqt_graph`, and draw the picture of nodes and topics into your notes.""",
 checks=r"""
 num :: The CODE of `check 1` :: 4181 :: 0 ::  :: The rover drove the square. :: The simulation must be fresh: rover at (0, 0).
-num :: Wheel speed at 0.3 m/s :: 57.3 :: 1.5 :: rpm :: 0.3/(2π · 0.05) = 0.955 turns each second. :: In `/joint_states`, you see 6 rad/s.
-num :: Speed of a wheel when the rover turns with 1 rad/s :: 3 :: 1 :: rad/s :: 0.15/0.05. :: One wheel turns forward, one backward.
+num :: Wheel speed at 0.3 m/s :: 80.1 :: 1.5 :: rpm :: 0.3/(2π · 0.03575) = 1.336 turns each second. :: In `/joint_states`, you see 8.4 rad/s.
+num :: Speed of a wheel when the rover turns with 1 rad/s :: 3.26 :: 1 :: rad/s :: 0.1165/0.03575. :: One wheel turns forward, one backward.
 rng :: Rate of `/scan` :: 9 :: 11 :: Hz :: The lidar is set to 10 scans in a second. :: `ros2 topic hz /scan`.
 mc :: Which robot type is the rover? :: Differential drive: it cannot move sideways :: SCARA :: Omnidirectional :: Delta :: Two driven wheels and a caster.
 """, fixes="""
@@ -71,10 +73,10 @@ The window is black or very slow :: Add `gui:=false` to the launch command, and 
 """, sol=so("drive"), more="Drive a circle, a figure eight, and then the first letter of your name. Record it with `ros2 bag record /odom`, and plot the path.")
 
 lab(2, "Find an object with lidar and tf", tool=R, time="75 min", tested=T, links=L(("tf2 tutorials", "https://docs.ros.org/en/humble/Tutorials/Intermediate/Tf2/Tf2-Main.html")), files=st("locate"),
-goal="Turn a lidar point into world coordinates. The lidar of this rover is mounted with a turn of 90°, so you need the full transformation.",
+goal="Turn a lidar point into world coordinates. The lidar of a TurtleBot 4 is really mounted with a turn of 90°, so you need the full transformation.",
 hand=r"""
-The rover stands at (1, 0.5) and looks along +x. The lidar is 0.02 m behind the center and turned by +90°. It sees a post at 1.2 m, at the angle −60° (seen from the lidar).
-$ x&=1-0.02+1.2\cos(90^\circ-60^\circ)
+The rover stands at (1, 0.5) and looks along +x. The lidar is 0.04 m behind the center and turned by +90°. It sees a fire hydrant (the "post") at 1.2 m, at the angle −60° (seen from the lidar).
+$ x&=1-0.04+1.2\cos(90^\circ-60^\circ)
 $ y&=0.5+1.2\sin(90^\circ-60^\circ)
 Compute the position of the post.""",
 steps="""
@@ -88,7 +90,7 @@ steps="""
 8. Add a PointStamped (`/target`) in RViz. It must sit on the post.""",
 checks=r"""
 num :: The CODE of `check 2` :: 2718 :: 0 ::  :: Your point stayed on the post from four places. :: Start `locate` before the check.
-num :: x of the post in the hand example :: 2.019 :: 0.5 :: m :: 0.98 + 1.2 cos 30°. :: −60° + 90° = 30° in the world.
+num :: x of the post in the hand example :: 2 :: 0.5 :: m :: 0.96 + 1.2 cos 30° = 1.999. :: −60° + 90° = 30° in the world.
 num :: y of the post in the hand example :: 1.1 :: 0.5 :: m :: 0.5 + 0.6. :: 1.2 sin 30°.
 num :: z of the quaternion that `tf2_echo base_link lidar` shows :: 0.707 :: 1 ::  :: sin(90°/2). :: Order x, y, z, w.
 mc :: Your point is right at the start, but wrong after the rover turned. What is missing? :: The rotation of the frame :: The shift :: The unit :: The wheel radius :: Only the shift was added.
@@ -101,13 +103,13 @@ RViz shows nothing :: Set the fixed frame to `odom`, and set `use_sim_time`: `rv
 lab(3, "Inverse kinematics of a real-time arm", tool="ROS 2, Gazebo, ros2_control", time="90 min", tested=T, links=L(("ros2_control", "https://control.ros.org/humble/")), files=st("arm_ik"),
 goal="Write the inverse kinematics of a two-link arm. Your node sends the angles to a trajectory controller, and the check measures where the tool really is.",
 hand=r"""
-L₁ = 0.40 m, L₂ = 0.30 m, joint 1 is 0.50 m high. The tool shall go to x = 0.5, z = 0.7. So z above joint 1 is 0.2.
+L₁ = 0.40 m, L₂ = 0.30 m, joint 1 is 0.50 m high (the frame `world` begins 0.35 m above the floor, so that the arm can hang free on its wall). The tool shall go to x = 0.5, z = 0.7. So z above joint 1 is 0.2.
 $ \cos q_2&=\frac{x^2+z^2-L_1^2-L_2^2}{2L_1L_2}
 $ q_1&=\tan^{-1}\frac zx-\tan^{-1}\frac{L_2\sin q_2}{L_1+L_2\cos q_2}
 Compute both angles with the elbow **up** (q₂ negative).""",
 steps="""
 1. Do the calculation by hand.
-2. Start `ros2 launch robo_labs sim.launch.py robot:=arm world:=arm`. The arm falls first, then the controller holds it.
+2. Start `ros2 launch robo_labs sim.launch.py robot:=arm world:=arm`. You see a Kinova Gen3 on a wall. It falls first, then the controller holds it. Only shoulder and elbow move in these labs. The "tool" is the middle of the wrist, where the dumbbell sits.
 3. Look around: `ros2 control list_controllers`, `ros2 control list_hardware_interfaces`, `ros2 topic echo /joint_states --once`.
 4. Send one move by hand:
 `ros2 topic pub --once /arm_controller/joint_trajectory trajectory_msgs/msg/JointTrajectory "{joint_names: [joint1, joint2], points: [{positions: [0.5, -0.5], time_from_start: {sec: 2}}]}"`
@@ -156,7 +158,7 @@ The limits do not change :: Give the full path of the file you edited, and resta
 """, sol="motor_torque: 0.64\nmotor_rpm: 3000\ngear: 100", more="Move the motor of joint 2 to the base with a belt. How much torque does joint 1 save if each motor has 1.2 kg?")
 
 lab(5, "Find a block with OpenCV", tool="ROS 2, Gazebo, OpenCV", time="75 min", tested=T, links=L(("OpenCV tutorials", "https://docs.opencv.org/4.x/d6/d00/tutorial_py_root.html")), files=st("find_block"),
-goal="A camera looks down on a table with three colored blocks. Your node finds the red one and publishes its position in meters.",
+goal="A camera looks down on a table with three toy bricks. Your node finds the red one and publishes its position in meters.",
 hand=r"""
 The image has 640 × 480 pixels, and the horizontal angle of view is 1.0 rad. The camera hangs 1.20 m high, and the top of a block is 0.05 m high.
 $ f&=\frac{640/2}{\tan(1.0/2)}
@@ -186,7 +188,7 @@ Messages come without a block :: Your mask also takes grey pixels: raise the low
 lab(6, "Make a map and navigate", tool="ROS 2, Gazebo, SLAM Toolbox, Nav2", time="120 min", tested=T, links=L(("Nav2 documentation", "https://docs.nav2.org/"), ("SLAM Toolbox", "https://github.com/SteveMacenski/slam_toolbox")), files=st("patrol"),
 goal="Build a map of three rooms with SLAM. Then let Nav2 plan paths on it, and write a patrol through the rooms.",
 hand=r"""
-Your map has 0.05 m for each pixel. The building is 8 m × 6 m. The rover needs a circle with a radius of 0.24 m, and the doors are 0.9 m wide.
+Your map has 0.05 m for each pixel. The building is 8 m × 6 m. The rover needs a circle with a radius of 0.19 m, and the doors are 0.9 m wide.
 Compute the size of the map in pixels, and how much space is left at each side of the rover in the middle of a door.""",
 steps="""
 1. **Make the map.** Terminal 1: `ros2 launch robo_labs sim.launch.py robot:=rover world:=rooms`. Terminal 2: `ros2 launch slam_toolbox online_async_launch.py use_sim_time:=true`.
@@ -201,7 +203,7 @@ steps="""
 checks=r"""
 num :: The CODE of `check 6` :: 3907 :: 0 ::  :: Room C, room B and home. :: Start the check first, then the patrol.
 num :: Width of the map for 8 m :: 160 :: 2 :: px :: 8/0.05. :: Meters for each pixel.
-num :: Free space at each side in the door :: 0.21 :: 3 :: m :: 0.45 − 0.24. :: Half of the door minus the radius.
+num :: Free space at each side in the door :: 0.26 :: 3 :: m :: 0.45 − 0.19. :: Half of the door minus the radius.
 mc :: What does the inflation layer do? :: It makes places near walls expensive, so that the path keeps away :: It makes the robot larger in Gazebo :: It fills the tires :: It deletes old obstacles :: Cost falls with the distance.
 mc :: AMCL is started with a wrong pose. What do you see in RViz? :: The scan does not fit the walls of the map :: The map turns black :: The wheels stop :: The lidar gets slower :: Give a new pose estimate.
 mc :: Which part of Nav2 makes the path through the whole map, and which one the wheel speeds? :: Planner, controller :: Controller, planner :: AMCL, map server :: Costmap, behavior tree :: Global and local.
@@ -247,7 +249,7 @@ goal="Put a guard between the driver and the wheels: slow zone, stop zone, emerg
 hand=r"""
 The rover drives with 0.4 m/s. The lidar gives a new scan each 0.1 s, your node needs 0.05 s, and the brakes give 1 m/s².
 $ s=v\,(t_{scan}+t_{node})+\frac{v^2}{2a}
-Compute the stopping distance. Then add 0.11 m, because the lidar sits behind the front of the rover, and 0.10 m of reserve.""",
+Compute the stopping distance. Then add 0.21 m, because the lidar sits 0.04 m behind the middle and the rover has a radius of 0.17 m, and 0.10 m of reserve.""",
 steps="""
 1. Do the calculation by hand. Compare it with STOP = 0.45 m in the file.
 2. Open `safety.py`. The driver now sends `/cmd_vel_raw`, and only your node sends `/cmd_vel`.
@@ -261,7 +263,7 @@ steps="""
 checks=r"""
 num :: The CODE of `check 8` :: 1379 :: 0 ::  :: Zones, E-stop, reset and watchdog. :: Restart the simulation, so that the rover is at (0, 0).
 num :: Stopping distance :: 0.14 :: 2 :: m :: 0.4 · 0.15 + 0.16/2. :: 0.06 + 0.08.
-num :: Smallest useful STOP value with both additions :: 0.35 :: 2 :: m :: 0.14 + 0.11 + 0.10. :: The file has more: 0.45 m.
+num :: Smallest useful STOP value with both additions :: 0.45 :: 2 :: m :: 0.14 + 0.21 + 0.10. :: This is the value in the file.
 mc :: Why does `False` on `/estop` not release the stop? :: A person must look first and then reset on purpose :: ROS cannot send False :: It saves battery :: The lidar needs time :: No unexpected start.
 mc :: Your safety node crashes. What does the rover do in this lab? :: It keeps the last command: ROS alone is not a safety system :: It stops always :: It goes home :: It restarts Gazebo :: The wheel controller needs its own timeout.
 """, fixes="""
@@ -272,7 +274,7 @@ The reset does not work :: The check sends `False` before the reset. Only `True`
 
 lab(9, "Final project: the search robot", tool="ROS 2, Gazebo, Nav2, OpenCV", time="8 to 12 hours", tested=T, project=True, m=7, links=L(("Nav2 simple commander", "https://docs.nav2.org/commander_api/index.html")), files=st("mission"),
 goal=r"""
-A red cube is hidden in one of two rooms. The rover must find it alone, report its place on the map, and come home. You join everything: navigation, camera, lidar and frames.
+A red storage cube is hidden in one of two rooms. The rover must find it alone, report its place on the map, and come home. You join everything: navigation, camera, lidar and frames.
 | Requirement | Value
 | Start | (0, 0) in the hall, map known
 | Search | rooms B and C, the cube has a new place each time
@@ -286,7 +288,7 @@ $ \alpha&=\tan^{-1}\frac{160-u}{f}
 Compute α (to the left of the camera). Which direction is this for the lidar, which is turned by +90°?""",
 steps="""
 1. Do the calculation by hand.
-2. Draw the map of Lab 6 on paper. From which places can the camera see every corner of rooms B and C? The table in room B hides a part.
+2. Draw the map of Lab 6 on paper. From which places can the camera see every corner of rooms B and C? The armchair in room B hides a part.
 3. Draw the plan of your program as boxes: drive, look, report, home. What happens when Nav2 fails?
 4. Open `mission.py`. The driving part is there. Complete `VIEWS` and `look()` step by step. Test each step with a print.
 5. Start the simulation (`world:=rooms`) and Nav2 as in Lab 6. Run your node first without the check: the cube then stands at (6.0, −2.2).
@@ -303,8 +305,8 @@ mc :: Your reported place is always about 15 cm too near. What did you forget? :
 mc :: The place is right when the rover stands still, but wrong when it turns. Why? :: Picture, scan and tf are from different moments :: The cube moves :: The lidar gets slower :: The map turns :: Stop first, or use the time stamps.
 """, fixes="""
 The distance is infinite :: The ray misses the cube: check the sign of α. Left is positive.
-It reports a brown table :: Raise the lowest saturation, and ask for more pixels.
+It reports the brown shoe rack :: Raise the lowest saturation, and ask for more pixels.
 `goToPose` ends at once with FAILED :: The place is inside an obstacle or too near a wall.
-The rover finds nothing in room B :: The table hides the cube. Use a second place.
-""", sol=so("mission"), more="Run the same nodes on a real robot. A TurtleBot 3 or a self-made rover with an ESP32 (micro-ROS) and a cheap lidar needs only new parameters.")
+The rover finds nothing in room B :: The armchair hides the cube. Use a second place.
+""", sol=so("mission"), more="Run the same nodes on a real robot. The real TurtleBot 4 has the same topics and frames as this simulation, up to a few names. A self-made rover with an ESP32 (micro-ROS) and a cheap lidar needs only new parameters.")
 if __name__ == "__main__": write("robo", SETUP); pack()
