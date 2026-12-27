@@ -400,7 +400,7 @@
     ["Structured cabling", []],
     ["Building automation and BMS", []],
     ["Design, estimate and documentation", []]]},
-  { code: "ECEN 463", title: "Broadcast Transmission and Distribution", y: 4, s: 1, units: 4, pre: ["ECEN 363"], kind: "board", elective: true, pair: "broadcast", modules: [
+  { code: "ECEN 463", title: "Broadcast Transmission and Distribution", y: 4, s: 1, units: 4, pre: ["ECEN 363"], kind: "board", elective: true, pair: "broadcast", content: "btx", reviewer: { path: "reviewers/btx/index.html", key: "btx-tracker-v1" }, modules: [
     ["AM and FM transmitters", []],
     ["TV transmission: analog to ISDB-T", []],
     ["Broadcast antennas and towers", []],
