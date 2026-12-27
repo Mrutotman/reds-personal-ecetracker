@@ -302,7 +302,7 @@
     ["Operational amplifier design", []],
     ["Bandgap references and regulators", []],
     ["Layout, matching and simulation", []]]},
-  { code: "ECEN 352", title: "Advanced Power Supply System", y: 3, s: 2, units: 4, pre: [], kind: "board", elective: true, pair: "power", modules: [
+  { code: "ECEN 352", title: "Advanced Power Supply System", y: 3, s: 2, units: 4, pre: [], kind: "board", elective: true, pair: "power", content: "psu", reviewer: { path: "reviewers/psu/index.html", key: "psu-tracker-v1" }, modules: [
     ["Power supply fundamentals and specifications", []],
     ["Linear regulators and LDOs", []],
     ["Non-isolated switching converters: buck, boost, buck-boost", []],
