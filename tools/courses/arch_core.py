@@ -3,7 +3,7 @@ import struct
 from aic_core import eng, E_
 c = Course("arch", "ECEN 362", "Computer Systems Architecture",
            "Open references: RISC-V instruction set manual; open course notes on computer organization; Ripes and Venus simulators",
-           "A hands-on course: write RISC-V assembly, count pipeline stalls, simulate a cache and translate addresses. Eight labs and one final project.", 362, "CP")
+           "A hands-on course with real tools: write RISC-V assembly in Ripes and RARS, watch pipelines and caches, and design an ALU, a page table walker and your own processor in Verilog. Eight labs and one final project.", 362, "CP")
 ENV.update(eng=eng)
 def cd(t): return f"<code>{t}</code>"
 R7 = ["zero", "ra", "sp", "gp", "tp", "t0", "t1", "t2", "s0", "s1", "a0", "a1", "a2", "a3", "a4", "a5", "a6", "a7", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11", "t3", "t4", "t5", "t6"]
