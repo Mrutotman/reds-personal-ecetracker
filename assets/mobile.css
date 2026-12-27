@@ -37,7 +37,7 @@ html.mb-embed.mb{--mbb:0px}
 .mb .paper{padding:18px 14px;max-width:100%}
 .mb body{padding-bottom:calc(var(--mbb) + 12px)}
 .mb body.rv{padding-bottom:0}
-.mb h1{font-size:1.5rem;line-height:1.2;overflow-wrap:anywhere}.mb h2{font-size:1.22rem;margin-top:26px}
+.mb h1{font-size:1.5rem;line-height:1.2;overflow-wrap:anywhere}.mb h2{font-size:1.22rem;margin-top:26px}.mb p,.mb li{overflow-wrap:break-word}
 .mb footer{padding:14px 10px}
 /* the stamp signs the end of the page instead of covering the text */
 .mb .al-mark{position:static;width:max-content;margin:14px auto 6px;opacity:.62!important;backdrop-filter:none}

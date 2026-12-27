@@ -43,7 +43,7 @@ _VAR = re.compile(r"[a-zA-Z](?![a-zA-Z])|\\(?:rho|lvert|mathbf|cos|sin|omega|del
 def fill(s, g=None, l=None):
     g = {**ENV, **(g or {})}
     def f(m):
-        v = eval(m[1], g, l or {}); v = v if isinstance(v, str) else sci(v)
+        v = eval(m[1], g, l or {}); v = v if isinstance(v, str) else str(v) if type(v) is int and abs(v) < 10**6 else sci(v)     # whole numbers stay exact
         if v in ("1", "-1") and _VAR.match(m.string, m.end()) and not re.search(r"[\d.}^_]$", m.string[:m.start()]): v = v[:-1]   # 1xy → xy
         if v == "1" and m.string[m.end():m.end() + 1] == "(" and m.string[:m.start()][-1:] in ("=", "+", "-", "{"): v = ""
         return v

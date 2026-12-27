@@ -1,8 +1,8 @@
 from authoring import *
 import sys
 c = Course("de2", "ECEN 309", "Digital Electronics 2: Microprocessor and Microcontroller Systems and Design",
-           "Intel, 8086 Family User's Manual; Microchip, ATmega328P Datasheet; open course notes on microprocessors",
-           "Architecture, buses and timing, memory and address decoding, I/O, interrupts and DMA, assembly language, microcontrollers, timers, ADC, serial buses and embedded design.", 309, "MP")
+           "PUP course syllabus, weeks 2 to 17; Intel 8085 data sheet; Technobyte 8085 course; syllabus reading: Brown, Discovering the STM32 Microcontroller; ST RM0090",
+           "The 8085 and its assembly language, memory, I/O, interrupts and DMA; the ARM Cortex-M4 and STM32F4; tools, GPIO, timers, ADC and DAC, UART, SPI, I²C, CAN and RTOS.", 309, "MC")
 def hx(x, d=4): return f"{int(x):0{d}X}H"
 def bn(x, d=8): return f"{int(x):0{d}b}"
 def _ch(fmt, v, wrongs, m):
