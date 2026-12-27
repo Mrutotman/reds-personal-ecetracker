@@ -1,606 +1,218 @@
-"""Labs of ECEN 462. Everything runs in the page (assets/labs.js). Numbers were computed with the solutions below."""
+"""Labs of ECEN 462: LibreCAD (plans are checked by check.py), C++ and Wokwi, Audacity, Node-RED, spreadsheet. Files: tools/labs/ancil. Run with LibreCAD 2.2, g++ 13, Node-RED 5.0 and LibreOffice."""
 from labkit import *
-import pathlib
-P = "In the page"; T = "Tested in the page"
+Z = ziplink("ancil"); CAD = ("LibreCAD", "https://librecad.org/"); WK = ("Wokwi", "https://wokwi.com/projects/new/esp32"); AU = ("Audacity", "https://www.audacityteam.org/"); NR = ("Node-RED", "https://nodered.org/docs/getting-started/local"); LO = ("LibreOffice", "https://www.libreoffice.org/")
+TC = "Tested with LibreCAD 2.2 and Python 3"
 SETUP = r"""
-**You need only this page.** You write short JavaScript functions: they place devices on a floor plan, compute cables and prices, and control a door and an air conditioner. The formulas are the same in Excel or on paper.
+In this course you design the low-voltage systems of a school floor, as an engineering office does it.
 
-**For the drawings:** LibreCAD and draw.io are free. Every lab has a paper task, and for the final project you need a floor plan.
+**LibreCAD** (labs 1, 2, 3, 6 and the project) is a free program for plans. The plan `school.dxf` has the walls, and a legend with all devices as blocks. You place the devices. Then `python3 check.py fire school.dxf` reads your drawing, and tells you what breaks a rule. When all is right, it prints a **CODE**.
 
-**Important:** the numbers in these labs are for learning. A real building needs the present codes, a permit and the signature of a professional electronics engineer.
+**How to place a device:** open the Block List, select a block (for example SMOKE), click "Insert", and click into the plan. Or select a device, and use Tools, Modify, Move/Copy with "Multiple copies". You can also type a position, for example `4.5,14.5`. One unit is one meter. Save as DXF.
+
+**Other tools:** a C++ compiler and Wokwi (lab 4), Audacity (lab 5), Node-RED (lab 7), LibreOffice or Excel (lab 8). For `check.py` you need Python, without extra packages.
+
+**These rules are for learning.** The spacing comes from common practice (NFPA 72). For a real building, the Fire Code of the Philippines, the electronics code and a licensed engineer decide.
 """
-DW = [("LibreCAD", "https://librecad.org/"), ("draw.io", "https://www.drawio.com/")]
-lab(1, "Power for devices far away", tool=P, tested=T,
-goal="Compute the voltage at the last device, choose the wire and size the battery of a small security system.",
+lab(1, "Read the plan of a building", tool="LibreCAD", time="45 min", tested="Tested with LibreCAD 2.2", links=[Z, CAD],
+goal="Learn to work with a floor plan: layers, measuring, areas and scale. Without this, no office can use you.",
 hand=r"""
-A 24 V supply feeds an electric lock with 0.5 A over 60 m of 18 AWG (0.82 mm²).
-$ V_d=\frac{2(0.0172)(60)(0.5)}{0.82}
-Compute the voltage at the lock. Then do it again with a 12 V supply and a lock that takes 1 A.""",
+The floor is 36 m long. A3 paper is 420 mm × 297 mm.
+$ l_{paper}=\frac{36\,000\ mm}{scale}
+Compute the length on paper at 1:50, 1:100 and 1:200. Which scale do you take for A3?""",
 steps="""
-1. Do both calculations by hand. How many percent are lost?
-2. Write `drop(L, I, A)`: the voltage drop of a pair of wires.
-3. Write `last(Vs, A, loads)`: several devices hang on one cable. `loads` is a list of `{ at, i }`: distance from the supply in m and current in A, sorted by distance. Each piece of cable carries the current of **all** devices behind it. Return the voltage at the last device.
-4. Write `wire(Vs, Vmin, loads)`: the thinnest gauge of the table that keeps the last device at `Vmin` or more. Return the AWG number or `null`.
-5. Write `battery(st, tst, al, tal)`: standby current and hours, alarm current and **minutes**, factor 1.2.
-6. Run the tests.
-7. Draw the cable with four devices on paper, and write the current into each piece.""",
-code=dict(intro="The table `AWG` has the gauge and the area in mm², from thin to thick.", start='''
-const AWG = [[22, 0.33], [18, 0.82], [16, 1.31], [14, 2.08], [12, 3.31]];
-
-function drop(L, I, A) {
-  return 0.0172 * L * I / A;       // TODO: there and back
-}
-
-function last(Vs, A, loads) {
-  let v = Vs, before = 0;
-  for (let k = 0; k < loads.length; k++) {
-    // TODO: current of this device and all behind it
-  }
-  return v;
-}
-
-function wire(Vs, Vmin, loads) {
-  // TODO
-  return 22;
-}
-
-function battery(st, tst, al, tal) {
-  return st * tst;                 // TODO
-}
-''', test=r'''
-const t = (n, a, b, w) => test(n, w ? near(a, b, w) : a === b, "you got " + show(a) + ", expected " + show(b)), r = .0172;
-t("drop of the hand example", drop(60, .5, .82), 2 * r * 60 * .5 / .82, 1e-6);
-const A = [{ at: 60, i: .5 }], B = [{ at: 20, i: .3 }, { at: 45, i: .3 }, { at: 70, i: .3 }, { at: 90, i: .6 }], C = [{ at: 100, i: 2 }, { at: 200, i: 2 }];
-const lv = (V, a, L) => { let v = V, b = 0; L.forEach((d, k) => { v -= 2 * r * (d.at - b) * L.slice(k).reduce((s, x) => s + x.i, 0) / a; b = d.at; }); return v; };
-t("one device: voltage at the lock", last(24, .82, A), lv(24, .82, A), 1e-6); t("four devices on one cable", last(24, 1.31, B), lv(24, 1.31, B), 1e-6);
-const W = [[22, .33], [18, .82], [16, 1.31], [14, 2.08], [12, 3.31]], w = (V, m, L) => { for (const [g, a] of W) if (lv(V, a, L) >= m) return g; return null; };
-for (const [n, V, m, L] of [["one lock, 24 V", 24, 21.6, A], ["the same lock, 12 V", 12, 10.8, A], ["four devices, at least 20 V", 24, 20, B], ["too much for every wire", 24, 20, C]]) t("wire: " + n, wire(V, m, L), w(V, m, L));
-t("battery: 0.2 A for 24 h, 1.5 A for 15 min", battery(.2, 24, 1.5, 15), 6.21, 1e-6); t("battery: 0.35 A for 24 h, 2 A for 5 min", battery(.35, 24, 2, 5), 10.28, 1e-6);
-'''),
+1. Open `school.dxf`. Use "Auto Zoom".
+2. Look at the Layer List: which system is on which layer? Switch layers off and on. Never draw a device on WALLS.
+3. Measure with Tools, Info: the size of each room. Make a table with name, length, width and area.
+4. Put dimensions on a new layer DIM: the whole building, and two rooms.
+5. Count for each room by hand: smoke detectors with a spacing of 9.1 m, that is length/9.1 and width/9.1, both rounded up.
+6. How many people can be in the canteen? Take 1.4 m² for each person with tables. Rooms with more than 50 people usually need two ways out. How many doors do you see?
+7. Draw a title block: project, drawing number, scale, date, name, revision.
+8. File, Print Preview: set the scale 1:100, and make a PDF. Check one length with a ruler.""",
 checks=r"""
-num :: Voltage at the lock (24 V, 0.5 A) :: 22.7 :: 0.5 :: V :: 24 − 1.26. :: 2 · 0.0172 · 60 · 0.5/0.82.
-num :: Voltage at the lock (12 V, 1 A) :: 9.48 :: 1 :: V :: 12 − 2.52. :: Two times the current.
-mc :: The same power at 12 V: how much larger is the loss in percent, compared with 24 V? :: Four times :: Two times :: The same :: Eight times :: 5.2% against 21%.
-mc :: Four devices hang on one cable. Which piece carries the most current? :: The first piece at the supply :: The last piece :: All the same :: The middle piece :: It feeds all.
+num :: Area of the lab :: 126 :: 0.5 :: m² :: 18 · 7. :: Measure both sides.
+num :: Area of the whole floor :: 648 :: 0.5 :: m² :: 36 · 18. :: Outer walls.
+num :: Length of the building on paper at 1:100 :: 360 :: 0 :: mm :: It fits on A3. :: 36,000/100.
+num :: People in the canteen :: 91 :: 1.2 ::  :: 128/1.4 = 91.4. :: 16 · 8 m².
+num :: Smoke detectors for the lab :: 2 :: 0 ::  :: 18/9.1 gives 2, 7/9.1 gives 1. :: Round up.
+mc :: Why does each system have its own layer? :: Each worker prints only his system, and changes do not disturb the others :: The file is smaller :: The colors are nicer :: LibreCAD needs it :: Coordination.
 """, fixes="""
-All values are half of the expected ones :: The current goes there **and back**: factor 2.
-"four devices" is wrong :: The length of a piece is `at` minus the `at` of the device before.
-The battery is much too large :: The alarm time is in minutes: divide by 60.
-""", sol='''
-const AWG = [[22, 0.33], [18, 0.82], [16, 1.31], [14, 2.08], [12, 3.31]];
+You see only a small point :: View, Auto Zoom.
+The measured length has many digits :: Switch on "Snap on Endpoint".
+""", sol="101 and 102: 9 × 7 = 63 m². Lab 18 × 7 = 126. Corridor 36 × 3 = 108. Office 12 × 8 = 96. Kitchen 8 × 8 = 64. Canteen 16 × 8 = 128. Sum 648 m².", more="Draw your own classroom with walls, doors and windows, from your own measurements.")
 
-function drop(L, I, A) {
-  return 2 * 0.0172 * L * I / A;
-}
-
-function last(Vs, A, loads) {
-  let v = Vs, before = 0;
-  for (let k = 0; k < loads.length; k++) {
-    let I = 0;
-    for (let j = k; j < loads.length; j++) I += loads[j].i;
-    v -= drop(loads[k].at - before, I, A);
-    before = loads[k].at;
-  }
-  return v;
-}
-
-function wire(Vs, Vmin, loads) {
-  for (const [g, A] of AWG) if (last(Vs, A, loads) >= Vmin) return g;
-  return null;
-}
-
-function battery(st, tst, al, tal) {
-  return (st * tst + al * tal / 60) * 1.2;
-}
-''', more="Measure a real cable: load a 20 m pair with a 12 V lamp, and measure the voltage at both ends.")
-
-lab(2, "Place smoke detectors on a plan", tool=P, tested=T,
-goal="Let your program place the detectors of a room. The page checks every 0.5 m of the ceiling. Then size the battery and test the horn.",
+lab(2, "Fire alarm for one floor", tool="LibreCAD", time="90 min", tested=TC, links=[Z, CAD],
+goal="Place smoke and heat detectors, pull stations and horns so that the plan passes the check. Then size battery and wire.",
 hand=r"""
-A canteen has 24 m × 13 m and a flat ceiling. The spacing is 9.1 m.
-$ n=\left\lceil\frac{24}{9.1}\right\rceil\left\lceil\frac{13}{9.1}\right\rceil
-Compute n, the distance between the detectors, and the distance to the walls. Draw it on paper.""",
+The panel takes 0.35 A for 24 hours, and then 2.1 A for 5 minutes of alarm. Reserve 25%.
+$ C&=1.25\,(I_sT_s+I_aT_a)
+$ \Delta U&=2\,l\,R'\,I
+Compute the battery. Then the voltage drop of a horn line with 45 m, 12.1 Ω/km and 1.2 A.""",
 steps="""
-1. Do the calculation and the drawing.
-2. Write `place(L, W, S)`: a list of `[x, y]`. Divide the room into equal boxes, and put a detector in the middle of each box.
-3. Write `covered(p, list, S)`: is the point p not more than 0.7·S away from one detector?
-4. Write `battery(panel, n, det, horns, horn)`: currents in mA, 24 h standby, 5 min alarm, factor 1.2, result in Ah.
-5. Write `horn(L3, d, door)`: level at d meters. `L3` is the level at 3 m, `door` is the loss of a closed door in dB.
-6. Run the tests.
-7. Which rooms of your school building need a **heat** detector?""",
-code=dict(intro="The corner of the room is (0, 0). Box number i of n along a length L has its middle at (i + 0.5)·L/n.", start='''
-function place(L, W, S) {
-  const nx = Math.ceil(L / S), ny = 1;      // TODO
-  const out = [];
-  for (let i = 0; i < nx; i++) out.push([(i + 0.5) * L / nx, W / 2]);
-  return out;
-}
-
-function covered(p, list, S) {
-  // TODO: Math.hypot(dx, dy) gives a distance
-  return true;
-}
-
-function battery(panel, n, det, horns, horn) {
-  return 0;                                 // TODO
-}
-
-function horn(L3, d, door) {
-  return L3;                                // TODO
-}
-''', test=r'''
-const t = (n, a, b, w) => test(n, w ? near(a, b, w) : a === b, "you got " + show(a) + ", expected " + show(b)), S = 9.1;
-for (const [n, L, W] of [["canteen 24 × 13 m", 24, 13], ["classroom 9 × 7 m", 9, 7], ["corridor 40 × 2.4 m", 40, 2.4], ["hall 30 × 20 m", 30, 20]]) { const g = place(L, W, S); let bad = 0, wall = 0; if (!Array.isArray(g) || !g.length) { test(n, false, "you got " + show(g)); continue; }
-  for (let x = 0; x <= L; x += .5) for (let y = 0; y <= W; y += .5) if (!g.some(q => Math.hypot(q[0] - x, q[1] - y) <= .7 * S + 1e-9)) bad++;
-  const mx = Math.min(...g.map(q => q[0])), my = Math.min(...g.map(q => q[1])), Mx = Math.max(...g.map(q => q[0])), My = Math.max(...g.map(q => q[1])); wall = Math.max(mx, my, L - Mx, W - My); const c = Math.ceil(L / S) * Math.ceil(W / S);
-  test(n + ": complete and not too many", !bad && wall <= S / 2 + 1e-9 && g.length <= c, bad ? bad + " points of the ceiling are not covered" : "detectors: " + g.length + ", largest distance to a wall " + show(wall) + " m"); }
-t("covered: 6 m away", covered([0, 0], [[6, 0], [20, 0]], S), true); t("covered: 6.5 m away", covered([0, 0], [[6.5, 0]], S), false); t("covered: between four detectors", covered([5, 5], [[0, 0], [10, 0], [0, 10], [10, 10]], S), false);
-t("battery: 180 mA, 60 × 0.4 mA, 20 × 100 mA", battery(180, 60, .4, 20, 100), (.204 * 24 + 2.204 / 12) * 1.2, 1e-6); t("horn: 95 dBA at 3 m, 12 m, open", horn(95, 12, 0), 95 - 20 * Math.log10(4), 1e-6); t("horn: 95 dBA at 3 m, 9 m, closed door", horn(95, 9, 25), 70 - 20 * Math.log10(3), 1e-6);
-'''),
+1. Do both calculations by hand.
+2. Put the current layer to FIRE.
+3. Smoke detectors in all rooms except the kitchen: no point of the room is farther than 6.4 m from a detector. Not more devices than needed.
+4. The kitchen gets heat detectors: at most 4.2 m. Why no smoke detectors?
+5. At each exit: one pull station within 1.5 m.
+6. In each room: one horn.
+7. Save, and run `python3 check.py fire school.dxf`. Correct until the CODE comes.
+8. Draw the riser: panel, detector loop, horn line, battery. Write type and length of the wires.
+9. Make the matrix of causes and effects: what happens with a smoke detector, a heat detector, a pull station?""",
 checks=r"""
-num :: Detectors for the canteen :: 6 :: 0.5 ::  :: 3 · 2. :: Round both numbers up.
-num :: Distance between two detectors along the 24 m :: 8 :: 1 :: m :: 24/3. :: Equal boxes.
-num :: Distance from the first detector to the short wall :: 4 :: 1 :: m :: Half of the spacing. :: 8/2.
-num :: A horn has 95 dBA at 3 m. How much arrives in a bedroom 9 m away behind a closed door (25 dB)? :: 60.5 :: 0.6 :: dBA :: 95 − 9.5 − 25. :: 20 log 3 = 9.54.
-mc :: A bedroom needs 75 dBA at the pillow. What do you do? :: Put a small sounder into the bedroom :: Leave the door open for ever :: Take a horn with 130 dBA in the corridor :: Nothing :: 60.5 is far below 75.
+num :: The CODE :: 4538 :: 0 ::  :: All rules for fire. :: check.py fire.
+num :: Battery :: 10.7 :: 1.5 :: Ah :: 1.25 · (8.4 + 0.175). Take 12 Ah. :: 5 min = 0.083 h.
+num :: Voltage drop of the horn line :: 1.31 :: 1.5 :: V :: 2 · 45 · 0.0121 · 1.2. :: Forth and back.
+num :: Smoke detectors in the plan :: 12 :: 0 ::  :: The smallest number: 1+1+2+4+2+2. :: check.py counts them.
+mc :: Why does each fire alarm line have a resistor at its end? :: The panel measures a small current, and notices a broken wire :: To save power :: To make it louder :: For lightning :: Supervision.
 """, fixes="""
-Many points are not covered :: You placed only one row. Compute `ny` in the same way as `nx`.
-The distance to the wall is too large :: The first detector is at half a box, not at 0 or at S.
-The battery is wrong :: The standby current flows during the alarm too.
-""", sol='''
-function place(L, W, S) {
-  const nx = Math.ceil(L / S), ny = Math.ceil(W / S);
-  const out = [];
-  for (let i = 0; i < nx; i++)
-    for (let j = 0; j < ny; j++)
-      out.push([(i + 0.5) * L / nx, (j + 0.5) * W / ny]);
-  return out;
-}
+"points are too far" :: The message gives you one point. Put the detector in the middle of equal boxes.
+"HEAT is wrong in this room" :: Only the kitchen gets heat detectors here.
+Your device is not counted :: It must be an inserted block. A copied circle with a letter is not a device. Do not explode the blocks.
+""", sol="For example smoke: 101 (4.5, 14.5), 102 (13.5, 14.5), Lab (22.5, 14.5) and (31.5, 14.5), Corridor x = 4.5, 13.5, 22.5, 31.5 at y = 9.5, Office (3, 4) and (9, 4), Canteen (24, 4) and (32, 4).\nHeat: (14, 2), (18, 2), (14, 6), (18, 6).\nThe finished plan is tools/labs/ancil/solutions/school.dxf in the repository.", more="Make the horn line in two circuits, so that one broken wire does not silence the floor.")
 
-function covered(p, list, S) {
-  return list.some(q => Math.hypot(q[0] - p[0], q[1] - p[1]) <= 0.7 * S);
-}
-
-function battery(panel, n, det, horns, horn) {
-  const st = (panel + n * det) / 1000;
-  const al = st + horns * horn / 1000;
-  return (st * 24 + al * 5 / 60) * 1.2;
-}
-
-function horn(L3, d, door) {
-  return L3 - 20 * Math.log10(d / 3) - door;
-}
-''', more="Take the floor plan of your school, and mark detectors, call stations and horns. Count the devices on each floor.")
-
-lab(3, "Cameras: lens, pixels, disks", tool=P, tested=T,
-goal="Choose the lens for a task, and compute the storage, the disks and the PoE switch for a small building.",
+lab(3, "Cameras that recognize a face", tool="LibreCAD", time="60 min", tested=TC, links=[Z, CAD],
+goal="Place two cameras so that each person at the exits can be recognized: right distance, right angle, enough pixels.",
 hand=r"""
-A 4 MP camera (2560 pixels, sensor 5.4 mm) must identify people at a gate 6 m away: 250 px/m.
-$ f\ge\frac{250(5.4)(6)}{2560}
-Compute f. Choose from 2.8, 4, 6, 8 and 12 mm. How wide is the scene then?""",
+The camera has 2560 pixels in width and a lens with 84°. Recognition needs 250 pixels for each meter.
+$ w&=\frac{2560}{250}
+$ d_{max}&=\frac{w}{2\tan 42^\circ}
+Compute the width of the picture and the largest distance. Then the storage: 2 cameras, 6 Mbit/s, 30 days.""",
 steps="""
 1. Do the calculation by hand.
-2. Write `density(nx, f, d)`: pixels for each meter, with a sensor of 5.4 mm.
-3. Write `lens(need, nx, d)`: the widest lens (smallest f) of the list that reaches `need`, or `null`.
-4. Write `storage(cams, days)`: `cams` is a list of `{ n, mbps, hours }`. Result in TB.
-5. Write `disks(tb, size)`: number of disks for RAID 5, at least 3.
-6. Write `sw(ports, watts)`: the cheapest switch of the list `SW` with enough ports and 1.2 times the watts. Return its name or `null`.
-7. Run the tests.
-8. Go to an entrance with your phone. How many pixels wide is a face at 5 m? A face is about 16 cm wide.""",
-code=dict(intro="`SW` is a list of `{ name, ports, poe, price }`. The page gives it to you as the third argument of `sw`.", start='''
-const LENS = [2.8, 4, 6, 8, 12];
-
-function density(nx, f, d) {
-  return nx / d;                  // TODO: width of the scene
-}
-
-function lens(need, nx, d) {
-  // TODO
-  return LENS[0];
-}
-
-function storage(cams, days) {
-  let tb = 0;
-  for (const c of cams) tb += c.n * c.mbps;   // TODO
-  return tb;
-}
-
-function disks(tb, size) {
-  return Math.ceil(tb / size);    // TODO
-}
-
-function sw(ports, watts, SW) {
-  return SW[0].name;              // TODO
-}
-''', test=r'''
-const t = (n, a, b, w) => test(n, w ? near(a, b, w) : a === b, "you got " + show(a) + ", expected " + show(b));
-t("pixel density: 2560 px, 4 mm, 5 m", density(2560, 4, 5), 2560 * 4 / 27, 1e-6); t("pixel density: 1920 px, 12 mm, 20 m", density(1920, 12, 20), 1920 * 12 / 108, 1e-6);
-t("lens: identify at 6 m with 4 MP", lens(250, 2560, 6), 4); t("lens: recognize at 15 m with 2 MP", lens(125, 1920, 15), 6); t("lens: detect at 20 m with 2 MP", lens(25, 1920, 20), 2.8); t("lens: identify at 30 m with 2 MP is impossible", lens(250, 1920, 30), null);
-const C = [{ n: 10, mbps: 4, hours: 24 }, { n: 6, mbps: 2, hours: 12 }]; t("storage of 16 cameras for 30 days", storage(C, 30), (40 * 24 + 12 * 12) * 3600 * 30 / 8e6, 1e-6);
-t("disks of 6 TB for 14.9 TB", disks(14.9, 6), 4); t("disks of 8 TB for 5 TB: RAID 5 needs three", disks(5, 8), 3);
-const Z = [{ name: "8P", ports: 8, poe: 120, price: 6000 }, { name: "16P-low", ports: 16, poe: 150, price: 9500 }, { name: "24P", ports: 24, poe: 370, price: 21000 }, { name: "16P-high", ports: 16, poe: 250, price: 14000 }];
-t("switch for 7 cameras with 50 W in total", sw(7, 50, Z.slice()), "8P"); t("switch for 14 cameras with 130 W", sw(14, 130, Z.slice()), "16P-high"); t("switch for 20 cameras with 200 W", sw(20, 200, Z.slice()), "24P"); t("30 ports: none", sw(30, 100, Z.slice()), null);
-const X = [2, 3, 4, 5, 6, 8, 10, 12, 15, 20]; plot({ x: X, y: X.map(d => density(2560, 4, d)), xl: "distance in m; line: pixels for each meter (4 MP, 4 mm)" });
-'''),
+2. Layer CCTV. The block CAMERA shows its angle with two lines. The short line in the middle is the direction.
+3. Insert one camera for each exit, **inside** the corridor. Set the angle in the insert options. 0° looks to the right, 180° to the left.
+4. The camera must be at least 2 m away, so that it does not only see hair.
+5. The door must be at most 32° beside the middle of the picture.
+6. `python3 check.py cctv school.dxf` until the CODE comes.
+7. The exit has bright sun behind the persons. Which function of the camera do you need?
+8. Write the text of a sign for the entrance: who records, why, how long (Data Privacy Act).""",
 checks=r"""
-num :: Smallest f for the gate :: 3.16 :: 1 :: mm :: 8100/2560. :: So 4 mm is the first lens of the list.
-num :: Width of the scene at 6 m with 4 mm :: 8.1 :: 1 :: m :: 5.4 · 6/4. :: W = w·d/f.
-num :: Storage of the 16 cameras in the test :: 14.9 :: 1 :: TB :: (960 + 144) · 3600 · 30/8 · 10⁶. :: Read the message of the test.
-mc :: From the plot: up to which distance can this camera identify people (250 px/m)? :: About 7.6 m :: About 3 m :: About 15 m :: About 30 m :: 2560 · 4/(250 · 5.4).
-mc :: The owner wants 90 days. What changes first? :: The number of disks: three times the storage :: The lens :: The PoE budget :: The cable :: 44.7 TB.
+num :: The CODE :: 7016 :: 0 ::  :: Both exits are covered. :: check.py cctv.
+num :: Width of the picture for 250 pixels for each meter :: 10.24 :: 0.5 :: m :: 2560/250. :: Divide.
+num :: Largest distance :: 5.69 :: 1 :: m :: 10.24/(2 · 0.900). :: tan 42° = 0.900.
+num :: Storage for 30 days :: 3.89 :: 1.5 :: TB :: 12 Mbit/s · 2,592,000 s/8. :: 1.5 MB/s · 86,400 s · 30.
+mc :: The camera is 12 m away, with the same lens. What is the picture good for? :: To see that somebody is there, but not who :: To read a face :: To read an ID card :: Nothing at all :: About 118 pixels for each meter.
+mc :: Where may a camera never look? :: Into toilets and changing rooms :: To the exit :: To the parking place :: Into the corridor :: Privacy.
 """, fixes="""
-The lens is one step too long :: Start with the smallest f, and stop at the first one that is good.
-The storage is 8 times too large :: Mbit to MB: divide by 8. Then 10⁶ MB = 1 TB.
-RAID 5 has too few disks :: Add one for the parity, and take at least 3.
-""", sol='''
-const LENS = [2.8, 4, 6, 8, 12];
+"the camera looks 170 degrees past the door" :: Turn it around: the angle in the insert options.
+"the camera is not in the corridor" :: From a room, the wall is in the way.
+""", sol="For example (5, 10.5) with 191°, and (31, 10.5) with −11° (349°).", more="Use a lens with 30°, and compute from which distance it recognizes a face.")
 
-function density(nx, f, d) {
-  const W = 5.4 * d / f;
-  return nx / W;
-}
-
-function lens(need, nx, d) {
-  for (const f of LENS) if (density(nx, f, d) >= need) return f;
-  return null;
-}
-
-function storage(cams, days) {
-  let tb = 0;
-  for (const c of cams) tb += c.n * c.mbps * 3600 * c.hours * days / 8e6;
-  return tb;
-}
-
-function disks(tb, size) {
-  return Math.max(3, Math.ceil(tb / size) + 1);
-}
-
-function sw(ports, watts, SW) {
-  const ok = SW.filter(s => s.ports >= ports && s.poe >= 1.2 * watts);
-  ok.sort((a, b) => a.price - b.price);
-  return ok.length ? ok[0].name : null;
-}
-''', more="Use the planning tool of a camera maker, and compare its storage with yours for the same bit rate.")
-
-lab(4, "Program a door controller", tool=P, tested=T,
-goal="Write the brain of a controlled door: cards with groups and times, exit button, fire signal and two alarms. Nobody may be locked in.",
+lab(4, "Program a door controller", tool="C++, Wokwi (ESP32)", time="90 min", tested="Logic tested with g++ 13. The sketch compiles with a test header. Not tested in Wokwi", links=[Z, WK, ("OnlineGDB", "https://www.onlinegdb.com/online_c++_compiler")],
+goal="Read a card with the Wiegand protocol, and write the rules of a safe door: lock, exit button, forced door, held door and fire. Test it on the PC, then run it on a simulated ESP32.",
 hand=r"""
-A door has a magnet lock with 0.5 A and a reader with 0.15 A at 12 V. It must run 4 h without mains.
-$ C=\frac{(0.5+0.15)(4)}{0.8}
-Compute the battery. Then write a table: what does the lock do with a valid card, a wrong card, the button, a fire, a power failure?""",
+A card reader sends 26 bits: one parity bit, 8 bits facility, 16 bits card number, one parity bit.
+
+Decode by hand: facility bits `0000 1100`, card bits `0001 0010 0011 0100`. How many different cards are possible in one facility?""",
 steps="""
-1. Do the calculation and the table.
-2. Write `allowed(card, t, DB)`. `DB` has for each card `{ from, to, days }` with hours and a list of days (1 = Monday). `from` is allowed, `to` is not. Unknown card: `false`.
-3. The function `door(S, M)` runs every 0.1 s. Inputs: `S.t` (seconds), `S.card` (number or `null`), `S.hour`, `S.day`, `S.rex` (button), `S.fire`, `S.open` (door contact), `S.DB`. `M` is your memory.
-4. Return `{ lock, alarm }`. `lock: true` means power on the magnet = closed.
-5. A valid card or the button opens for 5 s.
-6. `S.fire` opens at once, also without a card, and stays open while the signal is there.
-7. Alarm `"forced"`: the door is open, but was not released in the last 5 s. Alarm `"held"`: released, but open for more than 30 s. Otherwise `null`. No alarm during a fire.
-8. Run the tests. Then compare with your table.""",
-code=dict(intro="Remember in `M.until` how long the lock stays open. `M.since` can hold the time when the door was opened, and `M.legal` if this was after a release.", start='''
-function allowed(card, hour, day, DB) {
-  const p = DB[card];
-  return !!p;                       // TODO: hours and days
-}
-
-function door(S, M) {
-  if (M.until === undefined) { M.until = -1; M.since = null; M.legal = false; }
-
-  if (S.card !== null && allowed(S.card, S.hour, S.day, S.DB)) M.until = S.t + 5;
-  // TODO: button, fire
-
-  let alarm = null;
-  // TODO: forced, held
-
-  return { lock: S.t >= M.until, alarm };
-}
-''', test=r'''
-const DB = { 101: { from: 6, to: 20, days: [1, 2, 3, 4, 5] }, 202: { from: 0, to: 24, days: [1, 2, 3, 4, 5, 6, 7] } }, t = (n, a, b) => test(n, a === b, "you got " + show(a) + ", expected " + show(b));
-t("teacher at 9 h on Tuesday", allowed(101, 9, 2, DB), true); t("teacher at 20 h", allowed(101, 20, 2, DB), false); t("teacher on Sunday", allowed(101, 9, 7, DB), false); t("guard on Sunday at 3 h", allowed(202, 3, 7, DB), true); t("unknown card", allowed(999, 9, 2, DB), false);
-const run = (T, ev, o = {}) => { const M = {}, R = []; for (let k = 0; k <= T * 10; k++) { const s = k / 10, S = { t: s, card: null, hour: 9, day: 2, rex: false, fire: false, open: false, DB, ...o }; for (const [a, b, p] of ev) if (s >= a - 1e-9 && s < b - 1e-9) Object.assign(S, p); R.push([s, door({ ...S }, M)]); } return x => R[Math.round(x * 10)][1]; };
-let r = run(20, [[2, 2.1, { card: 101 }]]); t("no card: the lock holds", r(1).lock, true); t("valid card: open after 1 s", r(3).lock, false); t("valid card: closed again after 5 s", r(7.5).lock, true);
-r = run(10, [[2, 2.1, { card: 101 }]], { hour: 22 }); t("card at 22 h: stays closed", r(3).lock, true);
-r = run(10, [[2, 2.2, { rex: true }]], { hour: 23, day: 7 }); t("exit button works on Sunday at 23 h", r(3).lock, false);
-r = run(60, [[5, 50, { fire: true }], [10, 48, { open: true }]]); t("fire: open at once", r(5).lock, false); t("fire: still open after 40 s", r(45).lock, false); t("fire: no alarm from the open door", r(44).alarm, null); t("after the fire signal: locked again", r(56).lock, true);
-r = run(20, [[8, 12, { open: true }]]); t("door opened without a release: forced", r(9).alarm, "forced");
-r = run(70, [[2, 2.1, { card: 202 }], [4, 60, { open: true }]]); t("normal passage: no alarm after 10 s", r(14).alarm, null); t("chair in the door: held after 30 s", r(36).alarm, "held"); t("door closed again: alarm off", r(62).alarm, null);
-'''),
+1. Do the decoding by hand.
+2. Draw the states of the door: locked, unlocked, open, forced alarm, held alarm. Which event leads where?
+3. Open `door.h`. Write `wiegand`: cut out the numbers, and check both parity bits.
+4. Write `update` with the four rules in the file. No `delay()`: compare times with `now - tGrant`.
+5. `g++ test.cpp -o test` and `./test`. Correct until all 19 tests are right.
+6. One test lets the clock run over after 49 days. Why does `now - tGrant` still work, and `now > tGrant + 5000` not?
+7. Wokwi: make a new ESP32 project, and copy `sketch.ino`, `door.h` and `diagram.json` into it.
+8. Press CARD, move the switch (door contact), wait, press FIRE. Compare the LEDs with your drawing.
+9. For the real door: which lock opens without power, and which one stays closed? Which one belongs on an escape way?""",
 checks=r"""
-num :: Battery for the door :: 3.25 :: 1 :: Ah :: 0.65 · 4/0.8. :: Reserve factor 0.8.
-mc :: Your program hangs, and the lock stays on. A fire starts. What saves the people? :: The fire relay cuts the lock power by hardware :: The next update :: The camera :: The exit button read by the same program :: Never only software.
-mc :: Why must the exit button work at every hour? :: The hours are for going in, not for going out :: It saves energy :: The button has a card :: It is cheaper :: Life safety.
-mc :: The alarm "forced" appears each time a guard uses the key. What do you do? :: Add a switch in the key lock that tells the controller :: Turn off the alarm :: Take away the key :: Weld the door :: A legal release needs a signal.
+num :: The CODE :: 5371 :: 0 ::  :: All 19 tests. :: ./test.
+num :: Facility number of the hand example :: 12 :: 0 ::  :: 8 + 4. :: 0000 1100.
+num :: Card number of the hand example :: 4660 :: 0 ::  :: 0x1234. :: 4096 + 512 + 48 + 4.
+num :: Different cards in one facility :: 65536 :: 0 ::  :: 2¹⁶. :: 16 bits.
+mc :: Which lock is right for an escape way? :: Fail-safe: it opens when the power is lost :: Fail-secure: it stays closed :: No lock is allowed :: A padlock :: People first.
+mc :: Why is the plain Wiegand signal weak against attackers? :: The number is sent without encryption, and everybody can record and repeat it :: It is too slow :: It has no card number :: It needs too much power :: OSDP has encryption.
 """, fixes="""
-The lock opens for a card at 20 h :: Use `hour >= from && hour < to`.
-"forced" appears during a normal passage :: Decide at the moment when the door opens if the release was active, and keep this in `M.legal`.
-"fire: still open" fails :: While `S.fire` is true, set the lock to false in every step.
-"held" comes too early :: Count from the opening of the door (`M.since`), not from the card.
-""", sol='''
-function allowed(card, hour, day, DB) {
-  const p = DB[card];
-  return !!p && hour >= p.from && hour < p.to && p.days.includes(day);
-}
+"the door closes and locks at once" is wrong :: When the door was open and is now closed, end the permission.
+"a second person without a card" is wrong :: The first grant must end when the door closes.
+The parity test fails :: The first bit covers the 12 bits after it (even), the last bit the 12 bits before it (odd).
+""", sol="See tools/labs/ancil/solutions/door/door.h in the repository. The heart of it:\n\nif (grant && !open) { allowed = true; tGrant = now; }\nif (allowed && !open && !wasOpen && now - tGrant >= UNLOCK_MS) allowed = false;\nif (open && !wasOpen) { tOpen = now; if (!allowed && !fire) forced = true; }\nif (!open && wasOpen) allowed = grant;\nheld = open && !fire && now - tOpen >= HELD_MS;\nlocked = !(allowed || fire);", more="Add anti-passback: a card that is inside cannot come in again.")
 
-function door(S, M) {
-  if (M.until === undefined) { M.until = -1; M.since = null; M.legal = false; }
-
-  if (S.card !== null && allowed(S.card, S.hour, S.day, S.DB)) M.until = S.t + 5;
-  if (S.rex) M.until = S.t + 5;
-  const free = S.fire || S.t < M.until;
-
-  if (S.open && M.since === null) { M.since = S.t; M.legal = free; }
-  if (S.open && S.fire) { M.legal = true; M.since = S.t; }
-  if (!S.open) M.since = null;
-
-  let alarm = null;
-  if (S.open && !S.fire) {
-    if (!M.legal) alarm = "forced";
-    else if (S.t - M.since > 30) alarm = "held";
-  }
-  return { lock: !free, alarm };
-}
-''', more="Build it: ESP32, RC522 reader, relay, 12 V lock, diode and a button. Put a second relay for the fire signal directly into the lock wire.")
-
-lab(5, "Loudspeakers for a hall", tool=P, tested=T,
-goal="Place ceiling speakers, choose the tap and the amplifier, and check the sound on the whole floor.",
+lab(5, "Measure a hall with one clap", tool="Audacity", time="60 min", tested="Numbers tested with Python. Not tested in the Audacity window", links=[Z, AU],
+goal="Somebody clapped in a hall and recorded it. Find the reverberation time, an echo and a feedback tone, and say what the hall needs.",
 hand=r"""
-A dining hall has 12 m × 9 m, a ceiling of 3 m, sitting people (1.2 m) and 75 dBA of noise. The speakers have 90 dB (1 W, 1 m) and 90° of coverage.
-$ D&=2(3-1.2)\tan45^\circ
-$ s&=0.7D
-Compute D, s and the number of speakers.""",
+The hall has a volume of 1,200 m³.
+$ RT_{60}&=\frac{0.161\,V}{A}
+$ t&=\frac{d}{343}
+For speech, 1.0 s is good. Compute the absorption A for 1.9 s and for 1.0 s. How many m² of perfect absorber are missing?""",
+steps="""
+1. Open `hall.wav` in Audacity. Click on the name of the track, and change the scale to "Logarithmic (dB)".
+2. The clap is at 0.5 s. A second, smaller clap comes later: this is the echo. Measure the time between both.
+3. Compute the way of the sound, and the distance of the wall (half of it).
+4. The sound dies as a straight line in dB. Measure the time for 20 dB, for example from −25 to −45 dB. RT60 is three times this time.
+5. At 4.5 s, a tone begins and becomes louder: feedback. Select 6 s to 7 s, and use Analyze, Plot Spectrum. Which frequency is it?
+6. Effect, Notch Filter with this frequency (Q = 10). Listen before and after.
+7. Clap in your classroom or in a church, record it with your phone, and measure the same.
+8. The speakers: 42 ceiling speakers with 3 W on a 100 V line. Compute the amplifier with 25% reserve.""",
+checks=r"""
+rng :: Reverberation time RT60 :: 1.7 :: 2.1 :: s :: About 1.9 s. :: 3 · the time for 20 dB.
+num :: Time of the echo :: 140 :: 5 :: ms :: 0.64 − 0.50 s. :: Zoom in.
+num :: Distance of the wall :: 24 :: 6 :: m :: 343 · 0.14/2. :: The sound goes there and back.
+num :: Frequency of the feedback :: 1250 :: 3 :: Hz :: The peak in the spectrum. :: Plot Spectrum, size 8192 or more.
+num :: Missing absorption for 1.0 s :: 91.5 :: 3 :: m² :: 193.2 − 101.7. :: Compute A two times.
+num :: Amplifier for 42 speakers :: 157.5 :: 1 :: W :: 126 · 1.25. Take 200 W. :: 42 · 3 W.
+mc :: The speech is loud, but nobody understands it. What helps most? :: Absorbers and speakers near the people :: More power :: One very large speaker :: A longer cable :: More power makes the reverberation louder too.
+""", fixes="""
+You do not see a straight line :: Change the scale of the track to dB, and zoom in to 0.5 to 2.5 s.
+The spectrum shows many peaks :: Select only the part from 6 to 7 s.
+""", sol="RT60 about 1.9 s, echo after 140 ms (wall in 24 m), feedback at 1250 Hz.", more="Compute the delay for speakers in the back, 17 m behind the front speakers: 17/343 = 50 ms, plus 15 ms, so that the voice seems to come from the front.")
+
+lab(6, "Data network: rack and cables", tool="LibreCAD", time="75 min", tested=TC, links=[Z, CAD],
+goal="Place the data sockets and the rack so that the cables are short, and make the material list.",
+hand=r"""
+Cables run along the walls and in the ceiling.
+$ l=1.1\,(|\Delta x|+|\Delta y|)+7
+The 7 m are for going up and down, and for the ends. Compute the cable for a socket that is 10 m to the right and 8 m up. How far away can the socket be for 90 m?""",
 steps="""
 1. Do the calculation by hand.
-2. Write `grid(L, W, h)`: positions `[x, y]` of the speakers with a spacing of at most 0.7·D, each in the middle of its box.
-3. Write `level(p, list, P, h)`: the level in dB at the point p at ear height. For each speaker: r² = dx² + dy² + (h − 1.2)² and L = 90 + 10·log P − 20·log r. **Add the powers**, not the dB: 10·log(Σ 10^(L/10)).
-4. Write `tap(L, W, h, need)`: the smallest tap of 1.5, 3, 6, 10 W, so that the quietest point has at least `need` dB. Test the floor every 0.5 m.
-5. Write `amp(n, P)`: the smallest amplifier of 60, 120, 240, 360, 480 W with 25% reserve, or `null`.
-6. Run the tests. How large is the difference between the loudest and the quietest point?
-7. Draw the hall with line A and line B in turns.""",
-code=dict(intro="This model leaves out the direction of the speakers and the echo. In a real room, the level near the walls is lower at high tones, and the echo makes it higher.", start='''
-function grid(L, W, h) {
-  const D = 2 * (h - 1.2) * Math.tan(Math.PI / 4), s = 0.7 * D;
-  return [[L / 2, W / 2]];          // TODO
-}
-
-function level(p, list, P, h) {
-  let sum = 0;
-  for (const q of list) {
-    // TODO
-  }
-  return 10 * Math.log10(sum);
-}
-
-function tap(L, W, h, need) {
-  for (const P of [1.5, 3, 6, 10]) {
-    // TODO: quietest point of the floor
-  }
-  return null;
-}
-
-function amp(n, P) {
-  return 60;                        // TODO
-}
-''', test=r'''
-const t = (n, a, b, w) => test(n, w ? near(a, b, w) : a === b, "you got " + show(a) + ", expected " + show(b));
-const G = (L, W, h) => { const s = 1.4 * (h - 1.2), a = Math.ceil(L / s - 1e-9), b = Math.ceil(W / s - 1e-9), o = []; for (let i = 0; i < a; i++) for (let j = 0; j < b; j++) o.push([(i + .5) * L / a, (j + .5) * W / b]); return o; }, V = (p, l, P, h) => 10 * Math.log10(l.reduce((s, q) => s + 1e9 * P / ((q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2 + (h - 1.2) ** 2), 0)), mn = (L, W, h, P) => { const l = G(L, W, h); let m = 1e9; for (let x = 0; x <= L; x += .5) for (let y = 0; y <= W; y += .5) m = Math.min(m, V([x, y], l, P, h)); return m; };
-for (const [n, L, W, h] of [["dining hall 12 × 9 m, 3 m high", 12, 9, 3], ["lobby 20 × 14 m, 5 m high", 20, 14, 5], ["small office 4 × 3 m", 4, 3, 2.7]]) { const g = grid(L, W, h), w = G(L, W, h), k = a => JSON.stringify(a.map(q => q.map(v => Math.round(v * 1e4) / 1e4)).sort((x, y) => x[0] - y[0] || x[1] - y[1])); test("speakers: " + n, Array.isArray(g) && k(g) === k(w), "you have " + (g && g.length) + ", expected " + w.length); }
-t("one speaker, 1 W, directly below at 1 m", level([0, 0], [[0, 0]], 1, 2.2), 90, 1e-6); t("two equal speakers: +3 dB", level([0, 0], [[2, 0], [-2, 0]], 3, 3), V([0, 0], [[2, 0], [-2, 0]], 3, 3), 1e-6);
-const tp = (L, W, h, d) => { for (const P of [1.5, 3, 6, 10]) if (mn(L, W, h, P) >= d) return P; return null; };
-t("tap for the dining hall, 90 dB", tap(12, 9, 3, 90), tp(12, 9, 3, 90)); t("tap for the lobby, 88 dB", tap(20, 14, 5, 88), tp(20, 14, 5, 88)); t("105 dB is not possible", tap(12, 9, 3, 105), null);
-t("amplifier for 20 speakers with 3 W", amp(20, 3), 120); t("amplifier for 48 speakers with 6 W", amp(48, 6), 360); t("amplifier for 60 speakers with 10 W", amp(60, 10), null);
-const l = grid(12, 9, 3), X = []; for (let x = 0; x <= 12; x += .5) X.push(x); plot({ x: X, y: X.map(x => level([x, 4.5], l, 3, 3)), xl: "m along the middle of the hall; line: level in dB with 3 W" });
-'''),
+2. Layer DATA. The office and the lab get one double socket (block OUTLET) for each 10 m². How many are this?
+3. Put them along the walls. Use Move/Copy with several copies.
+4. Place the RACK. Not in the kitchen, and not in the corridor. Where is the shortest way to all sockets?
+5. `python3 check.py data school.dxf`. The program counts two cables for a socket and one for each camera. Read the lengths.
+6. The mean cable must be shorter than 24.5 m. Move the rack until it is.
+7. Write numbers beside the sockets: rack – panel – port, for example A-1-07.
+8. Material list: cable boxes with 305 m, sockets, patch panels with 24 ports, switch, patch cords. Which switch do you need for the cameras?
+9. What does a cable tester measure? Name four values, and explain NEXT.""",
 checks=r"""
-num :: Diameter D of one circle :: 3.6 :: 1 :: m :: 2 · 1.8 · 1. :: tan 45° = 1.
-num :: Spacing s :: 2.52 :: 1 :: m :: 0.7 · 3.6. :: For good speech.
-num :: Speakers for the dining hall :: 20 :: 0.5 ::  :: ⌈12/2.52⌉ · ⌈9/2.52⌉ = 5 · 4. :: Round both up.
-mc :: The noise is 75 dBA. Which level do you want for speech? :: 85 to 90 dB :: 75 dB :: 60 dB :: 120 dB :: 10 to 15 dB more.
-mc :: You take one strong speaker in the middle in place of 20 small ones. What happens? :: Too loud below it and too quiet at the walls :: The same everywhere :: Better speech :: Less echo :: The level falls with the distance.
+num :: The CODE :: 2963 :: 0 ::  :: Enough sockets and a good place for the rack. :: check.py data.
+num :: Cable of the hand example :: 26.8 :: 0.5 :: m :: 1.1 · 18 + 7. :: Add both ways first.
+num :: Longest way |Δx| + |Δy| for 90 m :: 75.5 :: 0.5 :: m :: (90 − 7)/1.1. :: Turn the formula around.
+num :: Double sockets in office and lab together :: 23 :: 0 ::  :: 10 + 13. :: 9.6 and 12.6, rounded up.
+num :: PoE power for the switch: 2 cameras with 9 W, 25% reserve :: 22.5 :: 1 :: W :: 18 · 1.25. :: Small, but look at more cameras later.
+mc :: Why is 90 m the limit for the fixed cable? :: With 10 m of patch cords it is 100 m: more loss and delay break Ethernet :: Copper is expensive :: The cable is sold in 90 m :: The law of Ohm :: The whole channel has 100 m.
 """, fixes="""
-The sum of two speakers is far too high :: Do not add dB. Add 10^(L/10), and take the logarithm at the end.
-"directly below" gives infinity :: The height difference h − 1.2 belongs into r.
-The tap is one step too small :: Test the corners too: x from 0 to L and y from 0 to W.
-""", sol='''
-function grid(L, W, h) {
-  const D = 2 * (h - 1.2) * Math.tan(Math.PI / 4), s = 0.7 * D;
-  const nx = Math.ceil(L / s - 1e-9), ny = Math.ceil(W / s - 1e-9);
-  const out = [];
-  for (let i = 0; i < nx; i++)
-    for (let j = 0; j < ny; j++)
-      out.push([(i + 0.5) * L / nx, (j + 0.5) * W / ny]);
-  return out;
-}
+"A better place for the RACK" :: Most sockets are in the lab and in the office. The rack belongs between them.
+Too few sockets :: A socket on the wall line can count for the neighbor room. Move it 0.3 m inside.
+""", sol="The rack in the corner of room 102, for example (17.5, 11.6): mean 23.8 m, together about 1,190 m, 5 boxes.", more="Add a second floor with the same plan, and a fiber between the two racks.")
 
-function level(p, list, P, h) {
-  let sum = 0;
-  for (const q of list) {
-    const r = Math.hypot(q[0] - p[0], q[1] - p[1], h - 1.2);
-    const l = 90 + 10 * Math.log10(P) - 20 * Math.log10(r);
-    sum += 10 ** (l / 10);
-  }
-  return 10 * Math.log10(sum);
-}
-
-function tap(L, W, h, need) {
-  const list = grid(L, W, h);
-  for (const P of [1.5, 3, 6, 10]) {
-    let low = Infinity;
-    for (let x = 0; x <= L; x += 0.5)
-      for (let y = 0; y <= W; y += 0.5)
-        low = Math.min(low, level([x, y], list, P, h));
-    if (low >= need) return P;
-  }
-  return null;
-}
-
-function amp(n, P) {
-  for (const A of [60, 120, 240, 360, 480]) if (A >= 1.25 * n * P) return A;
-  return null;
-}
-''', more="Measure a real room with a sound level app: play pink noise, and write the level into a plan every 2 m.")
-
-lab(6, "Cable a floor", tool=P, tested=T,
-goal="Find the best place for the rack, compute every run, and cut the boxes so that little cable is wasted.",
+lab(7, "Teach a building to save energy", tool="Node-RED", time="90 min", tested="Tested with Node-RED 5.0 (Node.js 22)", links=[Z, NR],
+goal="Connect the control of a lecture hall with blocks: air conditioner, fresh air and light. A day passes in 30 seconds. The people must feel well, and the energy must stay below 42 kWh.",
 hand=r"""
-A floor has 48 sockets. The shortest run is 10 m, the longest 58 m, and the slack is 4 m.
-$ \bar L=\frac{10+58}{2}(1.1)+4
-Compute the mean length, the runs for each box of 305 m, and the boxes.""",
+The air conditioner takes 5 kW, the fan 0.4 kW, the light 0.8 kW.
+$ E=\sum P\,t
+Compute the energy of a day if everything runs for 24 hours. And if the air conditioner runs for 6 hours, the fan and the light for 8 hours?""",
 steps="""
-1. Do the calculation by hand.
-2. Write `run(rack, s)`: the length from the rack to a socket. The cable goes along the walls: |dx| + |dy|, times 1.1, plus 7 m (up at the rack, down at the socket, slack).
-3. Write `rack(places, sockets)`: the index of the place with the smallest total length, if **all** its runs are at most 90 m. Return −1 if no place works.
-4. Write `boxes(runs)`: the number of boxes. Take the longest run first, and put it into the first box with enough cable left (305 m). This is called *first fit decreasing*.
-5. Write `conduit(n)`: the smallest inner diameter of 21, 27, 35, 41, 53 mm for n cables of 6 mm with a fill of at most 40%, or `null`.
-6. Run the tests. How many boxes does your method save against the rule with the mean?
-7. Make a label list for 48 sockets: floor, panel, port.""",
-code=dict(intro="Places and sockets are `[x, y]` in meters.", start='''
-function run(rack, s) {
-  return Math.hypot(rack[0] - s[0], rack[1] - s[1]);   // TODO
-}
-
-function rack(places, sockets) {
-  let best = -1, low = Infinity;
-  // TODO
-  return best;
-}
-
-function boxes(runs) {
-  const left = [];                  // cable left in each box
-  // TODO: longest first
-  return Math.ceil(runs.reduce((a, b) => a + b, 0) / 305);
-}
-
-function conduit(n) {
-  return 21;                        // TODO
-}
-''', test=r'''
-const t = (n, a, b, w) => test(n, w ? near(a, b, w) : a === b, "you got " + show(a) + ", expected " + show(b)), Rn = (r, s) => (Math.abs(r[0] - s[0]) + Math.abs(r[1] - s[1])) * 1.1 + 7;
-t("a run over the corner", run([0, 0], [30, 12]), 53.2, 1e-9); t("a run back", run([40, 10], [15, 2]), 43.3, 1e-9);
-const S = []; for (let x = 3; x <= 57; x += 6) for (const y of [1, 9, 11, 19]) S.push([x, y]); const Q = [[0, 0], [58, 10], [30, 10], [30, 0]], sum = r => S.reduce((a, s) => a + Rn(r, s), 0), W = Q.map((r, i) => [i, sum(r), Math.max(...S.map(s => Rn(r, s)))]).filter(a => a[2] <= 90).sort((a, b) => a[1] - b[1])[0][0];
-t("best place for the rack", rack(Q, S), W); t("a long building: only one place keeps 90 m", rack([[0, 0], [75, 0], [60, 0]], [[0, 0], [150, 0], [62, 0]]), 1); t("no place keeps 90 m", rack([[0, 0], [150, 0]], [[0, 0], [150, 0]]), -1);
-const F = l => { const o = []; for (const r of l.slice().sort((a, b) => b - a)) { const i = o.findIndex(v => v >= r - 1e-9); i < 0 ? o.push(305 - r) : o[i] -= r; } return o.length; };
-t("boxes: six runs of 60 m", boxes([60, 60, 60, 60, 60, 60]), 2); t("boxes: different runs", boxes([80, 75, 70, 65, 60, 55, 50, 45, 40, 35, 30, 5]), F([80, 75, 70, 65, 60, 55, 50, 45, 40, 35, 30, 5])); const L = S.map(s => Rn(Q[W], s)); t("boxes for the whole floor (40 sockets)", boxes(L.slice()), F(L));
-t("conduit for 4 cables", conduit(4), 21); t("conduit for 12 cables", conduit(12), 35); t("conduit for 25 cables", conduit(25), 53); t("60 cables need a tray", conduit(60), null);
-const m = (Math.min(...L) + Math.max(...L)) / 2; plot({ x: L.map((_, i) => i + 1), y: L.slice().sort((a, b) => a - b), xl: "socket; line: length of the run in m, sorted" });
-'''),
+1. Install Node-RED (needs Node.js): `npm install -g node-red`, then `node-red`. Open `localhost:1880` in the browser.
+2. Menu, Import: `hall.json`. Deploy. Press "Start a new day", and wait for the result under "Result".
+3. Connect a Debug node to the first output of "Lecture hall". You see a message each minute: `{ hour, occupied, temp, co2, lux }`.
+4. **Light:** a Switch node on `msg.payload.occupied`, a second one on `msg.payload.lux` (less than 300), then a Change node that sets `msg.payload` to true or false, then "Light".
+5. **Fresh air:** on above 900 ppm, off below 650 ppm. Between them, no message: the fan stays as it is. This is hysteresis.
+6. **Air conditioner:** the same with the temperature. Below 27 °C is good.
+7. The first people sit in a hot room, because the cooling starts too late. Use `msg.payload.hour` to start 30 minutes early.
+8. The rules: warm at most 30 min, bad air at most 20 min, dark at most 20 min, at most 30 starts of the compressor, at most 42 kWh.
+9. Change the two temperatures. Find the setting with the lowest energy that still keeps the rules.""",
 checks=r"""
-num :: Mean length of the hand example :: 41.4 :: 1 :: m :: 34 · 1.1 + 4. :: Slack at the end.
-num :: Runs from one box :: 7 :: 0.5 ::  :: ⌊305/41.4⌋. :: 7.37, rounded down.
-num :: Boxes for 48 sockets :: 7 :: 0.5 ::  :: ⌈48/7⌉. :: 6.86, rounded up.
-num :: Boxes for the floor in the test (40 sockets) :: 4 :: 0.5 ::  :: First fit decreasing. :: Read the message of the test.
-mc :: The rack in the middle of the floor is in a toilet room. What do you do? :: Take the next best dry room and check the 90 m again :: Put it into the toilet :: Put it on the roof :: Use longer copper :: Water and access.
+num :: The CODE :: 6482 :: 0 ::  :: All five rules. :: The node "Result".
+num :: Energy if everything runs for 24 h :: 148.8 :: 0.5 :: kWh :: 6.2 · 24. :: Add the powers.
+num :: Energy with 6 h and 8 h :: 39.6 :: 0.5 :: kWh :: 30 + 3.2 + 6.4. :: Part by part.
+mc :: You use only one temperature (on above 25, off below 25). What happens? :: The compressor starts and stops all the time, and breaks early :: It saves energy :: Nothing :: The room is colder :: Hysteresis protects it.
+mc :: The CO₂ sensor is broken and always shows 420 ppm. What does a good control do? :: It notices that the value never changes, gives an alarm, and uses the time plan :: It switches off all :: It believes the sensor :: It opens the door :: Plan for broken sensors.
 """, fixes="""
-A run is too short :: Use |dx| + |dy|, not the straight line. Cables do not go through rooms.
-`boxes` gives 10 where 11 is right :: Do not divide the sum by 305. A run must come from **one** box.
-`conduit(12)` gives 27 :: Fill = n·6²/D². For 27 mm this is 59%.
-""", sol='''
-function run(rack, s) {
-  return (Math.abs(rack[0] - s[0]) + Math.abs(rack[1] - s[1])) * 1.1 + 7;
-}
+Nothing happens after "Start a new day" :: Press Deploy first.
+The light flickers between on and off :: Two ways send different messages at the same time. Check `occupied` first, and only then the brightness.
+The day is dark in the result, but the light is on :: The value must be true (boolean), not the text "true".
+""", sol="Time plan (Switch on payload.hour): 7.5 to 11.3, 12.4 to 15.8, 17.6 to 19.8. Inside: on above 26.3 °C, off below 24.3 °C. Outside: off.\nFan: on above 900, off below 650, off when nobody is there. Light: on when somebody is there and lux < 300.\nResult here: 11 starts, 35.0 kWh.\nImport tools/labs/ancil/solutions/hall.json from the repository to compare.", more="Connect a real ESP32 with a temperature sensor over MQTT, and show the values in a dashboard.")
 
-function rack(places, sockets) {
-  let best = -1, low = Infinity;
-  places.forEach((p, i) => {
-    const runs = sockets.map(s => run(p, s));
-    const sum = runs.reduce((a, b) => a + b, 0);
-    if (Math.max(...runs) <= 90 && sum < low) { low = sum; best = i; }
-  });
-  return best;
-}
-
-function boxes(runs) {
-  const left = [];
-  for (const r of runs.slice().sort((a, b) => b - a)) {
-    const i = left.findIndex(v => v >= r - 1e-9);
-    if (i < 0) left.push(305 - r); else left[i] -= r;
-  }
-  return left.length;
-}
-
-function conduit(n) {
-  for (const D of [21, 27, 35, 41, 53]) if (n * 36 / (D * D) <= 0.4) return D;
-  return null;
-}
-''', more="Do it for one floor of your school with a measuring tape. Then crimp two cables, and test them with a cable tester.")
-
-lab(7, "An air conditioner that thinks", tool=P, tested=T,
-goal="Write the control of a classroom: schedule, presence, hysteresis, fresh air and fire. A simulated day shows the comfort and the energy.",
-hand=r"""
-The machine takes 2 kW. It runs without control from 6 to 22 h, about 60% of the time. With your control it runs from 7:30 to 17 h, about 50% of the time. One kWh costs ₱12.
-Compute the energy of both days and the savings in a year with 220 days.""",
-steps="""
-1. Do the calculation by hand.
-2. Write `hvac(S, M)`. It runs once a minute. Inputs: `S.h` (hour, 7.5 = 7:30), `S.T` (room), `S.people` (0 or 1), `S.co2` (ppm), `S.fire`, `S.wd` (working day). `M` is your memory.
-3. Outputs: `{ cool, fan, damper }`. `cool`: true or false. `fan`: true or false. `damper`: 0 to 1 (outside air).
-4. Set point 25 °C with ±0.5 K of hysteresis on working days from 7:30 to 17 h. Before 8 h, cool also without people (pre-cooling).
-5. From 8 h: if nobody was there for 20 minutes, use 28 °C.
-6. Outside these hours: off.
-7. Damper: 0.1 with the fan on, and 1 when CO₂ is above 1000 ppm. Close it to 0.1 again only below 800 ppm.
-8. Fire: everything off, damper 0, at once.
-9. Run the tests, and look at the temperature of the day.""",
-code=dict(intro="The page simulates the room: heat from outside, from 30 people and from the fresh air. The machine must rest at least 5 minutes between two starts, so the hysteresis is important.", start='''
-function hvac(S, M) {
-  if (M.cool === undefined) { M.cool = false; M.empty = 0; M.air = false; }
-
-  // TODO: fire
-
-  const active = S.wd && S.h >= 7.5 && S.h < 17;
-  let set = 25;
-  // TODO: 28 when nobody is there for 20 minutes
-
-  if (!active) M.cool = false;
-  else M.cool = S.T > set;             // TODO: hysteresis
-
-  return { cool: M.cool, fan: active, damper: 0.1 };   // TODO: CO2
-}
-''', test=r'''
-const sim = (o = {}) => { const M = {}; let T = 30, C = 450, E = 0, starts = 0, on = false, last = -99, short = 0; const R = []; for (let m = 0; m < 1440; m++) { const h = m / 60, ppl = o.people ? o.people(h) : (h >= 8 && h < 12) || (h >= 13 && h < 16) ? 1 : 0, fire = !!(o.fire && h >= o.fire), out = 28 + 5 * Math.sin((h - 9) / 24 * 2 * Math.PI);
-  const u = hvac({ h, T: Math.round(T * 100) / 100, people: ppl, co2: Math.round(C), fire, wd: o.wd !== false }, M), c = !!u.cool && !!u.fan, d = u.fan ? Math.min(1, Math.max(0, +u.damper || 0)) : 0; if (c && !on) { starts++; if (m - last < 5) short++; last = m; } on = c; E += (c ? 2 : 0) / 60 + (u.fan ? .15 : 0) / 60;
-  T += ((out - T) * (.25 + .15 * d) + ppl * 2.4 - (c ? 7 : 0)) / 0.55 / 60 * .6; C += (ppl * 180 - (C - 420) * (.012 + .77 * d)) / 10; R.push({ h, T, C, c, u, ppl }); } return { E, starts, short, R }; };
-const a = sim(), at = (r, h) => r.R[Math.round(h * 60)], w = a.R.filter(x => x.ppl && x.h > 8.25), hot = w.filter(x => x.T > 26 || x.T < 24).length / w.length;
-test("night: everything is off", !at(a, 3).u.cool && !at(a, 3).u.fan && !at(a, 20).u.cool && !at(a, 20).u.fan, "at 3 h: " + show(at(a, 3).u)); test("pre-cooling: below 26 °C at 8:15", at(a, 8.25).T < 26, "you have " + show(at(a, 8.25).T) + " °C"); test("24 to 26 °C while people are there", hot < .03, (hot * 100).toFixed(1) + "% of the time outside");
-test("no start within 5 minutes of the last one", a.short === 0 && a.starts > 2, a.starts + " starts, " + a.short + " too early"); const cm = Math.max(...a.R.map(x => x.C)); test("CO₂ below 1200 ppm", cm < 1200, "highest value " + Math.round(cm) + " ppm"); test("the damper is not open all day", a.R.filter(x => x.u.fan && x.u.damper > .5).length < 400, a.R.filter(x => x.u.fan && x.u.damper > .5).length + " minutes open");
-const e = sim({ people: h => (h >= 8 && h < 10) ? 1 : 0 }); test("empty from 10 h: it saves energy", e.E < a.E * .65 && at(e, 12).T > 26.5, show(e.E) + " kWh against " + show(a.E) + " kWh"); test("20 minutes of waiting before the change", at(e, 10.2).T < 26, "at 10:12 you have " + show(at(e, 10.2).T) + " °C");
-const s = sim({ wd: false }); test("Sunday: no energy", s.E < .01, show(s.E) + " kWh"); const f = sim({ fire: 10 }), u = at(f, 10).u; test("fire: off in the same minute", !u.cool && !u.fan && u.damper === 0 && !at(f, 14).u.cool, "you got " + show(u)); test("one day below 11 kWh", a.E < 11 && a.E > 3, show(a.E) + " kWh");
-const X = a.R.filter((_, i) => i % 15 === 0 && i >= 360 && i <= 1140); plot({ x: X.map(r => r.h), y: X.map(r => r.T), xl: "hour of the day; line: room temperature in °C" });
-'''),
-checks=r"""
-num :: Energy of a day without control :: 19.2 :: 1 :: kWh :: 2 · 16 · 0.6. :: 6 to 22 h.
-num :: Energy of a day with control :: 9.5 :: 1 :: kWh :: 2 · 9.5 · 0.5. :: 7:30 to 17 h.
-num :: Savings in a year :: 25600 :: 1 :: ₱ :: 9.7 · 220 · 12. :: One room.
-mc :: Without hysteresis, what does the page show? :: Many starts within 5 minutes :: More comfort :: Less CO₂ :: No fan :: The compressor suffers.
-mc :: Why not open the damper fully all day? :: Hot and humid outside air must be cooled :: It is too loud :: CO₂ would be zero :: The law forbids it :: Energy.
-""", fixes="""
-Many early starts :: On above set + 0.5, off below set − 0.5, and in between keep `M.cool`.
-"empty from 10 h" fails :: Count the minutes without people in `M.empty`, and set it to 0 when somebody is there.
-Too warm at 8:15 :: The rule for the empty room starts at 8 h. Before that, use 25 °C.
-The damper opens and closes all the time :: Keep the state in `M.air`: open above 1000, closed below 800.
-""", sol='''
-function hvac(S, M) {
-  if (M.cool === undefined) { M.cool = false; M.empty = 0; M.air = false; }
-
-  if (S.fire) {
-    M.cool = false;
-    return { cool: false, fan: false, damper: 0 };
-  }
-
-  const active = S.wd && S.h >= 7.5 && S.h < 17;
-  if (S.people || S.h < 8) M.empty = 0; else M.empty++;
-  const set = M.empty > 20 ? 28 : 25;
-
-  if (!active) M.cool = false;
-  else if (S.T > set + 0.5) M.cool = true;
-  else if (S.T < set - 0.5) M.cool = false;
-
-  if (S.co2 > 1000) M.air = true;
-  if (S.co2 < 800) M.air = false;
-
-  return { cool: M.cool, fan: active, damper: active ? (M.air ? 1 : 0.1) : 0 };
-}
-''', more="Build it with an ESP32: temperature sensor, PIR, CO₂ sensor and a relay. Send the values with MQTT to a small dashboard.")
-
-lab(8, "From the plan to the price", tool="In the page, spreadsheet", tested="Tested in the page, spreadsheet tested in LibreOffice", time="60 min", files={"boq.csv": pathlib.Path(__file__).with_name("ancil_boq.csv").read_text()},
-goal="Make a bill of quantities: material, waste, labor, overhead, profit and VAT. First in code, then in a spreadsheet that you can use for your own offers.",
+lab(8, "From the plan to the price", tool="LibreOffice or Excel", time="60 min", tested="Tested with LibreOffice", links=[Z, LO],
+goal="Make a bill of quantities for your plan: material, waste, labor, overhead, profit and VAT.",
 hand=r"""
 The direct cost of a job is ₱320,000. OCM is 12%, profit 10% and VAT 12%.
 $ P&=320\,000(1.12)(1.10)
@@ -608,188 +220,59 @@ $ P_{VAT}&=1.12\,P
 Compute both prices. Then compute the labor time of 30 sockets (1.5 h) and 8 cameras (3 h) for 3 workers.""",
 steps="""
 1. Do the calculation by hand.
-2. Write `count(plan)`: the plan is a list of rooms, and each room has a list of symbols, for example `["S", "S", "D"]`. Return an object with the number of each symbol: `{ S: 5, D: 12 }`.
-3. Write `material(items)`: an item is `{ q, price, waste }`, waste 0.1 = 10%.
-4. Write `price(material, hours, rate, other)`: direct cost = material + hours·rate + other. Then OCM 12%, profit 10%, VAT 12%. Round to whole pesos.
-5. Write `lcc(offers, years)`: an offer is `{ name, price, yearly }`. Return the name of the cheapest one for this time.
-6. Run the tests.
-7. Download `boq.csv`, and open it in Excel, Google Sheets or LibreOffice. The total must be ₱744,037. In LibreOffice, tick "Evaluate formulas" when you open the file.
-8. Change the prices to real ones from two suppliers. Write the date and the source beside each price.""",
-code=dict(intro="`out[s] = (out[s] || 0) + 1` counts a symbol in an object.", start='''
-function count(plan) {
-  const out = {};
-  for (const room of plan) {
-    // TODO
-  }
-  return out;
-}
-
-function material(items) {
-  return items.reduce((a, i) => a + i.q * i.price, 0);   // TODO: waste
-}
-
-function price(material, hours, rate, other) {
-  const dc = material + hours * rate + other;
-  return Math.round(dc * 1.34);     // TODO: this is wrong. Why?
-}
-
-function lcc(offers, years) {
-  return offers[0].name;            // TODO
-}
-''', test=r'''
-const t = (n, a, b) => test(n, typeof b === "number" ? near(a, b, 1e-9) : JSON.stringify(a) === JSON.stringify(b), "you got " + show(a) + ", expected " + show(b)), so = o => Object.fromEntries(Object.entries(o || {}).sort());
-t("count the symbols of three rooms", so(count([["S", "D", "D"], ["S", "S", "C"], ["D", "H"]])), { C: 1, D: 3, H: 1, S: 3 }); t("count an empty plan", count([]), {});
-t("material with waste", material([{ q: 40, price: 1850, waste: 0 }, { q: 900, price: 28, waste: .1 }]), 101720); t("price of the spreadsheet example", price(460220, 300, 180, 25000), 744037); t("price of a small job", price(50000, 40, 150, 3000), Math.round(59000 * 1.12 * 1.1 * 1.12));
-const O = [{ name: "A", price: 900, yearly: 60 }, { name: "B", price: 600, yearly: 130 }, { name: "C", price: 750, yearly: 85 }]; for (const [y, w] of [[1, "B"], [4, "C"], [10, "A"]]) t("cheapest offer, years of use: " + y, lcc(O.slice(), y), w);
-'''),
+2. Open `boq.csv`. In LibreOffice, tick "Evaluate formulas". The total must be ₱744,037.
+3. Read every formula. Where is the waste? Where are the percentages?
+4. Change the price of the cable box to ₱9,000, and read the new total. Then set it back.
+5. Make a copy, and fill in the quantities of **your** school plan: `check.py` counts the devices, and the cable.
+6. Look for real prices from two suppliers. Write the source and the date beside each price.
+7. Add the labor: hours for each device, workers, days.
+8. Write the offer on one page: what is included, what is **not** included, how long the price is valid, and how the owner pays.""",
 checks=r"""
 num :: Price before VAT :: 394240 :: 0.2 :: ₱ :: 320,000 · 1.232. :: Multiply both.
 num :: Price with VAT :: 441549 :: 0.2 :: ₱ :: 394,240 · 1.12. :: Not 34% more, but 38%.
 num :: Days for the sockets and cameras with 3 workers :: 2.88 :: 2 :: days :: 69 h/24 h. :: 45 + 24 = 69 h.
-num :: Spreadsheet: the cable now costs ₱9,000 for a box. New total? :: 763907 :: 0.3 :: ₱ :: 12 · 1200 = 14,400 more material, times 1.38. :: Change cell D7.
+num :: Total with the cable at ₱9,000 for a box :: 763907 :: 0.3 :: ₱ :: 14,400 more material, times 1.38. :: Change cell D7.
 mc :: You forgot the permit fee of ₱15,000. What does it cost you? :: It comes out of your profit :: Nothing :: The owner pays always :: The VAT falls :: Check the list twice.
+mc :: The owner asks for 20% off. What is the best answer? :: You offer less work for less money, and show what falls away :: You say yes, and use bad cable :: You say yes, and add it later :: You leave :: The price follows the work.
 """, fixes="""
-The price is too low by some percent :: Multiply (1.12 · 1.10 · 1.12 = 1.38). Do not add 34%.
-`count` gives NaN :: Start with `(out[s] || 0)`.
-The spreadsheet shows text like =B2*D2 :: Your program did not calculate the formulas. Look at the import options, or copy the text into a new sheet.
-""", sol='''
-function count(plan) {
-  const out = {};
-  for (const room of plan) for (const s of room) out[s] = (out[s] || 0) + 1;
-  return out;
-}
+The total is too low by some percent :: Multiply the percentages (1.12 · 1.10 · 1.12 = 1.38). Do not add 34%.
+You see text like =B2*D2 :: Import again, and tick "Evaluate formulas".
+""", sol="₱320,000 · 1.12 · 1.10 = ₱394,240. With VAT ₱441,549.", more="Add a sheet with the labor of each day, and one with the payments: 20% down, progress bills and 10% retention.")
 
-function material(items) {
-  return items.reduce((a, i) => a + i.q * i.price * (1 + i.waste), 0);
-}
+lab(9, "Final project: the systems of a clinic", m=8, project=True, tool="LibreCAD and all others", time="8 to 12 hours", tested=TC, links=[Z, CAD, LO],
+goal="""Design all ancillary systems of a new floor, a clinic with 11 rooms, and make the documents that a builder needs. The drawing must pass all four checks at the same time.
 
-function price(material, hours, rate, other) {
-  const dc = material + hours * rate + other;
-  return Math.round(dc * 1.12 * 1.10 * 1.12);
-}
-
-function lcc(offers, years) {
-  const cost = o => o.price + years * o.yearly;
-  return offers.reduce((a, b) => cost(b) < cost(a) ? b : a).name;
-}
-''', more="Add a second sheet with the labor of each day, and a third one with the payments: 20% down, progress bills and 10% retention.")
-
-lab(9, "Final project: the systems of one building", tool=P, time="8 to 12 hours", tested=T, project=True, m=8, links=DW,
-goal=r"""
-Design the ancillary systems of one floor: fire detection, sound, cabling and cameras. Your program places the devices, and the page checks the rules. Then you draw the plan and make the documents of a real design.
-| Requirement | Value
-| Smoke detectors | all rooms except kitchens, spacing 9.1 m, every point within 6.4 m
-| Heat detectors | kitchens, spacing 6 m, every point within 4.2 m
-| Speakers | all rooms, one for each box of at most 5 m × 5 m
-| Data sockets | offices and labs: 2 for each 8 m² (round the places up)
-| Cameras | one at each entrance door
-| Rack | the allowed place with the shortest total cable, each run at most 90 m
-| Cable | runs as in Lab 6, boxes with first fit decreasing""",
+| System | Rule
+| Fire | smoke 6.4 m, heat 4.2 m in the pantry, pull station at each exit, a horn in each room
+| Cameras | two, both exits, 250 pixels for each meter
+| Data | one double socket for each 10 m² in offices, lab and X-ray. Mean cable below 23 m
+| Sound | speakers: every point within 3.6 m, one for each 5 m × 5 m""",
 hand=r"""
-Take the office of 12 m × 7 m.
-Compute by hand: the smoke detectors, the speakers, the work places (8 m² each) and the sockets.""",
+Take the waiting room: 14 m × 10 m.
+Compute by hand: the smoke detectors (9.1 m), the speakers (5 m), and the largest distance from a speaker in the middle of its box to the corner of the box.""",
 steps="""
-1. Do the office by hand.
-2. Write `boxesOf(room, S)`: divide a room `{ x, y, w, h }` into equal boxes of at most S × S, and return their middle points in **building** coordinates.
-3. Write `devices(b)`: a list of `{ type, room, x, y }`. Types: `"smoke"`, `"heat"`, `"speaker"`, `"socket"`, `"camera"`. The building has `b.rooms` with `{ name, use, x, y, w, h }` and `b.doors` with `[x, y]`.
-4. Uses: `"class"`, `"office"`, `"lab"`, `"kitchen"`, `"corridor"`. Put the sockets of a room along its walls or simply in its middle: the position must be inside the room.
-5. Write `design(b)`: returns `{ devices, rack, boxes }`. `rack` is the index in `b.racks`. Sockets **and** cameras get a data cable.
-6. Run the tests with three buildings.
-7. Draw the plan of a real floor (your school, 6 rooms or more) in LibreCAD or draw.io with symbols, legend, scale bar and title block. Use your program for the numbers.
-8. Draw the riser diagram and one door detail.
-9. Make the schedules, the bill of quantities (Lab 8), the battery calculations (Labs 1 and 2) and the storage (Lab 3).
-10. Write one page of specification and one page with the test plan. Write what is not included.
-11. Give the set to a classmate as "owner". He must find three questions. Answer them in revision B.""",
-code=dict(intro="Copy `run`, `rack` and `boxes` from Lab 6. The room corner is `(x, y)`, its size is `w` × `h`.", start='''
-function boxesOf(r, S) {
-  return [[r.w / 2, r.h / 2]];            // TODO: boxes, and add r.x, r.y
-}
-
-// TODO: run(), rack(), boxes() from Lab 6
-
-function devices(b) {
-  const out = [];
-  for (const r of b.rooms) {
-    // TODO: smoke or heat, speakers, sockets
-  }
-  // TODO: cameras
-  return out;
-}
-
-function design(b) {
-  const d = devices(b);
-  return { devices: d, rack: 0, boxes: 1 };   // TODO
-}
-''', test=r'''
-const R = (name, use, x, y, w, h) => ({ name, use, x, y, w, h }), B = { "School floor": { rooms: [R("101", "class", 0, 11, 9, 7), R("102", "class", 9, 11, 9, 7), R("Lab", "lab", 18, 11, 18, 7), R("Corridor", "corridor", 0, 8, 36, 3), R("Office", "office", 0, 0, 12, 8), R("Kitchen", "kitchen", 12, 0, 8, 8), R("Canteen", "class", 20, 0, 16, 8)], doors: [[0, 9.5], [36, 9.5]], racks: [[0, 0], [18, 8], [36, 18]] }, "Small clinic": { rooms: [R("Reception", "office", 0, 0, 7, 6), R("Room", "office", 7, 0, 5, 6), R("Pantry", "kitchen", 12, 0, 3, 6)], doors: [[3, 0]], racks: [[14, 1], [1, 5]] }, "Long building": { rooms: [R("Office A", "office", 0, 0, 40, 12), R("Office B", "office", 40, 0, 40, 12), R("Office C", "office", 80, 0, 40, 12)], doors: [[0, 6], [120, 6]], racks: [[0, 0], [60, 6], [119, 11]] } };
-const Rn = (r, s) => (Math.abs(r[0] - s.x) + Math.abs(r[1] - s.y)) * 1.1 + 7, F = l => { const o = []; for (const r of l.slice().sort((a, b) => b - a)) { const i = o.findIndex(v => v >= r - 1e-9); i < 0 ? o.push(305 - r) : o[i] -= r; } return o.length; };
-for (const [n, b] of Object.entries(B)) { const g = design(JSON.parse(JSON.stringify(b))); if (!g || !Array.isArray(g.devices) || !g.devices.length) { test(n + ": a complete design", false, "you got no devices"); continue; } const D = g.devices, inn = (r, d) => d.x >= r.x - 1e-9 && d.x <= r.x + r.w + 1e-9 && d.y >= r.y - 1e-9 && d.y <= r.y + r.h + 1e-9, of = (r, t) => D.filter(d => d.type === t && d.room === r.name), e = { fire: [], sound: [], data: [] };
-  for (const r of b.rooms) { const k = r.use === "kitchen", t = k ? "heat" : "smoke", S = k ? 6 : 9.1, l = of(r, t), c = Math.ceil(r.w / S - 1e-9) * Math.ceil(r.h / S - 1e-9); let bad = 0; for (let x = 0; x <= r.w; x += .5) for (let y = 0; y <= r.h; y += .5) if (!l.some(d => Math.hypot(d.x - r.x - x, d.y - r.y - y) <= .7 * S + 1e-9)) bad++; if (bad) e.fire.push(r.name + ": " + bad + " points without a " + t + " detector"); if (l.length > c) e.fire.push(r.name + ": " + l.length + " detectors, " + c + " are enough"); if (of(r, k ? "smoke" : "heat").length) e.fire.push(r.name + ": wrong kind of detector"); if (!l.every(d => inn(r, d))) e.fire.push(r.name + ": a detector is outside the room");
-    const s = of(r, "speaker"), m = Math.ceil(r.w / 5 - 1e-9) * Math.ceil(r.h / 5 - 1e-9); if (s.length !== m || !s.every(d => inn(r, d))) e.sound.push(r.name + ": " + s.length + " speakers inside, expected " + m); const q = of(r, "socket"), z = r.use === "office" || r.use === "lab" ? 2 * Math.ceil(r.w * r.h / 8 - 1e-9) : 0; if (q.length !== z || !q.every(d => inn(r, d))) e.data.push(r.name + ": " + q.length + " sockets, expected " + z); }
-  const cam = D.filter(d => d.type === "camera"); if (cam.length !== b.doors.length || !b.doors.every(p => cam.some(d => Math.hypot(d.x - p[0], d.y - p[1]) < 1.01))) e.data.push(cam.length + " cameras at " + b.doors.length + " doors");
-  test(n + ": fire detection", !e.fire.length, e.fire[0] || D.filter(d => d.type === "smoke").length + " smoke, " + D.filter(d => d.type === "heat").length + " heat"); test(n + ": speakers", !e.sound.length, e.sound[0] || D.filter(d => d.type === "speaker").length + " speakers"); test(n + ": sockets and cameras", !e.data.length, e.data[0] || D.filter(d => d.type === "socket").length + " sockets, " + cam.length + " cameras");
-  const C = D.filter(d => d.type === "socket" || d.type === "camera"), W = b.racks.map((r, i) => [i, C.reduce((a, s) => a + Rn(r, s), 0), Math.max(...C.map(s => Rn(r, s)))]).filter(a => a[2] <= 90).sort((x, y) => x[1] - y[1])[0], ok = W && g.rack === W[0], bx = ok ? F(C.map(s => Rn(b.racks[g.rack], s))) : null; test(n + ": rack and boxes", !!ok && !e.data.length && g.boxes === bx, "rack " + show(g.rack) + ", " + show(g.boxes) + " boxes" + (ok ? ", expected " + bx + " boxes" : ", expected rack " + (W && W[0]))); }
-'''),
+1. Do the waiting room by hand.
+2. Open `clinic.dxf`. Make a table with all rooms: size, use, number of each device.
+3. Place the fire devices. `python3 check.py fire clinic.dxf`.
+4. Place the cameras, the sockets, the rack and the speakers. Check each system alone.
+5. `python3 check.py all clinic.dxf` must print the CODE.
+6. Draw the riser diagram with panel, rack, amplifier and power supplies, and one detail of a door with lock, reader and exit button.
+7. Calculations on one page: battery of the fire panel, voltage drop of the longest horn line, storage of the cameras, power of the amplifier.
+8. Which doors of a clinic need access control? Use your controller from Lab 4, and write the rules for the records room.
+9. Bill of quantities with prices (Lab 8).
+10. Specification with one page, and a test plan with one page: who tests what, with which tool, and what is a pass?
+11. Print the plans at 1:100 on A2 or A1, with title block and legend.
+12. Give the set to a classmate as "owner". He must find three questions. Answer them in revision B.""",
 checks=r"""
-num :: Smoke detectors in the office of 12 m × 7 m :: 2 :: 0.5 ::  :: ⌈12/9.1⌉ · ⌈7/9.1⌉. :: 2 · 1.
-num :: Speakers in this office :: 6 :: 0.5 ::  :: ⌈12/5⌉ · ⌈7/5⌉. :: 3 · 2.
-num :: Data sockets in this office :: 22 :: 0.5 ::  :: 84/8 = 10.5, so 11 places. :: Two for each place.
-num :: Boxes of cable for the school floor in the test :: 5 :: 25 ::  :: Depends a little on where you put the sockets. :: Read the message of the test.
-mc :: The owner wants a smoke detector in the kitchen "to be safer". What do you say? :: It gives false alarms, and then people ignore the system :: Yes, take two :: Only at night :: It is cheaper :: Heat detector there, smoke detector outside the door.
-mc :: Who may sign your plan for a real building? :: A professional electronics engineer (PECE) :: You, as a student :: The owner :: The seller :: RA 9292.
+num :: The CODE of `check.py all` :: 8895 :: 0 ::  :: All four systems. :: Correct one system after the other.
+num :: Smoke detectors in the waiting room :: 4 :: 0 ::  :: 2 × 2. :: 14/9.1 and 10/9.1, rounded up.
+num :: Speakers in the waiting room :: 6 :: 0 ::  :: 3 × 2. :: 14/5 and 10/5.
+num :: Middle to corner in a box with 4.67 m × 5 m :: 3.42 :: 1 :: m :: √(2.33² + 2.5²). Below 3.6 m. :: Half of both sides.
+num :: Smoke detectors on the whole floor :: 27 :: 0 ::  :: The smallest number. :: check.py counts them.
+mc :: Which person must sign the plans of an electronics system in the Philippines? :: A licensed Professional Electronics Engineer (PECE) :: The electrician :: The architect alone :: The owner :: RA 9292.
 """, fixes="""
-"points without a smoke detector" in one room :: Add the corner of the room: x = r.x + (i + 0.5)·r.w/nx.
-"a detector is outside" :: The size is `w` × `h`, and `h` belongs to y.
-The number of sockets is wrong :: Round the places up first, then multiply by 2.
-The rack is wrong for the long building :: Runs above 90 m are not allowed. The cameras are runs too.
-""", sol='''
-function boxesOf(r, S) {
-  const nx = Math.ceil(r.w / S - 1e-9), ny = Math.ceil(r.h / S - 1e-9);
-  const out = [];
-  for (let i = 0; i < nx; i++)
-    for (let j = 0; j < ny; j++)
-      out.push([r.x + (i + 0.5) * r.w / nx, r.y + (j + 0.5) * r.h / ny]);
-  return out;
-}
-
-const run = (p, s) => (Math.abs(p[0] - s.x) + Math.abs(p[1] - s.y)) * 1.1 + 7;
-
-function boxes(runs) {
-  const left = [];
-  for (const r of runs.slice().sort((a, b) => b - a)) {
-    const i = left.findIndex(v => v >= r - 1e-9);
-    if (i < 0) left.push(305 - r); else left[i] -= r;
-  }
-  return left.length;
-}
-
-function devices(b) {
-  const out = [];
-  const add = (type, room, x, y) => out.push({ type, room, x, y });
-  for (const r of b.rooms) {
-    const kitchen = r.use === "kitchen";
-    for (const [x, y] of boxesOf(r, kitchen ? 6 : 9.1)) add(kitchen ? "heat" : "smoke", r.name, x, y);
-    for (const [x, y] of boxesOf(r, 5)) add("speaker", r.name, x, y);
-    if (r.use === "office" || r.use === "lab") {
-      const n = 2 * Math.ceil(r.w * r.h / 8);
-      for (let k = 0; k < n; k++)       // along the two long walls
-        add("socket", r.name, r.x + (Math.floor(k / 2) + 0.5) * r.w / (n / 2), k % 2 ? r.y : r.y + r.h);
-    }
-  }
-  b.doors.forEach((p, i) => add("camera", "door " + (i + 1), p[0], p[1]));
-  return out;
-}
-
-function design(b) {
-  const d = devices(b);
-  const data = d.filter(x => x.type === "socket" || x.type === "camera");
-  let rack = -1, low = Infinity;
-  b.racks.forEach((p, i) => {
-    const runs = data.map(s => run(p, s));
-    const sum = runs.reduce((a, c) => a + c, 0);
-    if (Math.max(...runs) <= 90 && sum < low) { low = sum; rack = i; }
-  });
-  return { devices: d, rack, boxes: rack < 0 ? 0 : boxes(data.map(s => run(b.racks[rack], s))) };
-}
-''', more="Do all floors of a real building, and add access control and automation. Show the set to a practicing electronics engineer, and ask for one hour of comments.")
-if __name__ == "__main__": write("ancil", SETUP)
+The numbers of the check do not change :: Save the drawing as DXF first, and check the name of the file.
+"heat, water or people" :: The rack may not be in the pantry or in the corridor.
+Too many speakers in the corridor :: 48/5 gives 10, 3/5 gives 1.
+""", sol="The finished plan is tools/labs/ancil/solutions/clinic.dxf in the repository: 27 SMOKE, 2 HEAT, 2 PULL, 11 HORN, 2 CAMERA, 34 OUTLET, 1 RACK at (25, 13.6), 56 SPEAKER, 1,542 m of cable. Open it only after your own try.", more="Do the same with a real building: ask your school for a floor plan, or measure one floor yourself.")
+if __name__ == "__main__": write("ancil", SETUP); pack("ancil")

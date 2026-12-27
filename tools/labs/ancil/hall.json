@@ -1,0 +1,163 @@
+[
+ {
+  "id": "tab1",
+  "type": "tab",
+  "label": "Lecture hall",
+  "disabled": false,
+  "info": ""
+ },
+ {
+  "id": "start",
+  "type": "inject",
+  "z": "tab1",
+  "name": "Start a new day",
+  "x": 120,
+  "y": 60,
+  "wires": [
+   [
+    "hall"
+   ]
+  ],
+  "topic": "start",
+  "repeat": "",
+  "props": [
+   {
+    "p": "topic",
+    "vt": "str"
+   },
+   {
+    "p": "payload"
+   }
+  ],
+  "crontab": "",
+  "once": false,
+  "onceDelay": 0.1,
+  "payload": "",
+  "payloadType": "date"
+ },
+ {
+  "id": "clock",
+  "type": "inject",
+  "z": "tab1",
+  "name": "Clock: one minute",
+  "x": 120,
+  "y": 120,
+  "wires": [
+   [
+    "hall"
+   ]
+  ],
+  "topic": "tick",
+  "repeat": "0.02",
+  "props": [
+   {
+    "p": "topic",
+    "vt": "str"
+   },
+   {
+    "p": "payload"
+   }
+  ],
+  "crontab": "",
+  "once": false,
+  "onceDelay": 0.1,
+  "payload": "",
+  "payloadType": "date"
+ },
+ {
+  "id": "hall",
+  "type": "function",
+  "z": "tab1",
+  "name": "Lecture hall",
+  "x": 330,
+  "y": 90,
+  "wires": [
+   [],
+   [
+    "result"
+   ]
+  ],
+  "func": "// One message = one minute of a day in a lecture hall. You do not need to change this node.\nlet s = context.get('s'); const S = global.get('hall') || {};\nif (msg.topic === 'start') { s = { m: 0, T: 31, co2: 450 }; global.set('hall', { ac: false, fan: false, light: false, on: 0, kwh: 0, hot: 0, bad: 0, dark: 0, last: false, run: true }); context.set('s', s); node.status({ text: 'running' }); return null; }\nif (!s || !S.run) return null;\nconst h = s.m / 60, people = (h >= 8 && h < 11.5) ? 45 : (h >= 13 && h < 16) ? 60 : (h >= 18 && h < 20) ? 30 : 0, out = 27 + 6 * Math.sin((h - 9) / 24 * 2 * Math.PI), sun = Math.max(0, Math.sin((h - 6) / 12 * Math.PI));\ns.T += (out - s.T) * .006 + people * .0016 + sun * .02 - (S.ac ? .19 : 0); s.co2 += people * .55 - (s.co2 - 420) * (S.fan ? .06 : .004);\nS.kwh += (S.ac ? 5 / 60 : 0) + (S.fan ? .4 / 60 : 0) + (S.light ? .8 / 60 : 0); if (S.ac && !S.last) S.on++; S.last = S.ac;\nconst lux = Math.round(420 * sun + (S.light ? 350 : 0)); if (people) { if (s.T > 27) S.hot++; if (s.co2 > 1100) S.bad++; if (lux < 300) S.dark++; }\ns.m++; if (s.m >= 1440) { S.run = false; context.set('s', s); global.set('hall', S); const E = []; if (S.hot > 30) E.push('too warm for ' + S.hot + ' min'); if (S.bad > 20) E.push('bad air for ' + S.bad + ' min'); if (S.dark > 20) E.push('dark for ' + S.dark + ' min'); if (S.on > 30) E.push('the compressor started ' + S.on + ' times'); if (S.kwh > 42) E.push('energy ' + S.kwh.toFixed(1) + ' kWh');\n  msg = { topic: 'result', payload: (E.length ? 'Not yet: ' + E.join(', ') : 'CODE 6482') + ' | warm ' + S.hot + ', air ' + S.bad + ', dark ' + S.dark + ' min, starts ' + S.on + ', ' + S.kwh.toFixed(1) + ' kWh' }; node.status({ text: msg.payload }); return [null, msg]; }\ncontext.set('s', s); global.set('hall', S);\nconst p = { hour: +h.toFixed(2), occupied: people > 0, temp: +s.T.toFixed(2), co2: Math.round(s.co2), lux: Math.round(420 * sun) }; if (s.m % 30 === 0) node.status({ text: h.toFixed(1) + ' h, ' + p.temp + ' \u00b0C, ' + p.co2 + ' ppm' });\nreturn [{ topic: 'hall', payload: p }, null];",
+  "outputs": 2,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": []
+ },
+ {
+  "id": "result",
+  "type": "debug",
+  "z": "tab1",
+  "name": "Result",
+  "x": 560,
+  "y": 60,
+  "wires": [],
+  "active": true,
+  "tosidebar": true,
+  "console": true,
+  "tostatus": true,
+  "complete": "payload",
+  "targetType": "msg",
+  "statusVal": "payload",
+  "statusType": "auto"
+ },
+ {
+  "id": "ac",
+  "type": "function",
+  "z": "tab1",
+  "name": "Air conditioner (true / false)",
+  "x": 1050,
+  "y": 160,
+  "wires": [],
+  "func": "const S = global.get('hall') || {}; S.ac = msg.payload === true; global.set('hall', S); node.status({ fill: S.ac ? 'green' : 'grey', shape: 'dot', text: S.ac ? 'on' : 'off' }); return null;",
+  "outputs": 0,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": []
+ },
+ {
+  "id": "fan",
+  "type": "function",
+  "z": "tab1",
+  "name": "Fresh air fan (true / false)",
+  "x": 1050,
+  "y": 260,
+  "wires": [],
+  "func": "const S = global.get('hall') || {}; S.fan = msg.payload === true; global.set('hall', S); node.status({ fill: S.fan ? 'green' : 'grey', shape: 'dot', text: S.fan ? 'on' : 'off' }); return null;",
+  "outputs": 0,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": []
+ },
+ {
+  "id": "light",
+  "type": "function",
+  "z": "tab1",
+  "name": "Light (true / false)",
+  "x": 1050,
+  "y": 360,
+  "wires": [],
+  "func": "const S = global.get('hall') || {}; S.light = msg.payload === true; global.set('hall', S); node.status({ fill: S.light ? 'green' : 'grey', shape: 'dot', text: S.light ? 'on' : 'off' }); return null;",
+  "outputs": 0,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": []
+ },
+ {
+  "id": "help",
+  "type": "comment",
+  "z": "tab1",
+  "name": "Build your control between the hall and the three machines",
+  "x": 420,
+  "y": 30,
+  "wires": [],
+  "info": ""
+ }
+]

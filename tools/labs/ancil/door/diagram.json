@@ -1,0 +1,210 @@
+{
+ "version": 1,
+ "author": "ECE Personal Tracker",
+ "editor": "wokwi",
+ "parts": [
+  {
+   "type": "board-esp32-devkit-c-v4",
+   "id": "esp",
+   "top": 0,
+   "left": 0,
+   "attrs": {}
+  },
+  {
+   "type": "wokwi-pushbutton",
+   "id": "card",
+   "top": 20,
+   "left": -200,
+   "attrs": {
+    "color": "green",
+    "label": "CARD"
+   }
+  },
+  {
+   "type": "wokwi-pushbutton",
+   "id": "exit",
+   "top": 90,
+   "left": -200,
+   "attrs": {
+    "color": "blue",
+    "label": "EXIT"
+   }
+  },
+  {
+   "type": "wokwi-pushbutton",
+   "id": "fire",
+   "top": 160,
+   "left": -200,
+   "attrs": {
+    "color": "red",
+    "label": "FIRE"
+   }
+  },
+  {
+   "type": "wokwi-pushbutton",
+   "id": "reset",
+   "top": 230,
+   "left": -200,
+   "attrs": {
+    "color": "white",
+    "label": "RESET"
+   }
+  },
+  {
+   "type": "wokwi-slide-switch",
+   "id": "contact",
+   "top": 310,
+   "left": -180,
+   "attrs": {}
+  },
+  {
+   "type": "wokwi-led",
+   "id": "lock",
+   "top": 20,
+   "left": 220,
+   "attrs": {
+    "color": "yellow",
+    "label": "LOCK"
+   }
+  },
+  {
+   "type": "wokwi-resistor",
+   "id": "rlock",
+   "top": 70,
+   "left": 160,
+   "attrs": {
+    "value": "220"
+   }
+  },
+  {
+   "type": "wokwi-led",
+   "id": "alarm",
+   "top": 110,
+   "left": 220,
+   "attrs": {
+    "color": "red",
+    "label": "ALARM"
+   }
+  },
+  {
+   "type": "wokwi-resistor",
+   "id": "ralarm",
+   "top": 160,
+   "left": 160,
+   "attrs": {
+    "value": "220"
+   }
+  }
+ ],
+ "connections": [
+  [
+   "esp:TX",
+   "$serialMonitor:RX",
+   "",
+   []
+  ],
+  [
+   "esp:RX",
+   "$serialMonitor:TX",
+   "",
+   []
+  ],
+  [
+   "card:2.l",
+   "esp:13",
+   "green",
+   []
+  ],
+  [
+   "card:1.l",
+   "esp:GND.1",
+   "black",
+   []
+  ],
+  [
+   "exit:2.l",
+   "esp:12",
+   "green",
+   []
+  ],
+  [
+   "exit:1.l",
+   "esp:GND.1",
+   "black",
+   []
+  ],
+  [
+   "fire:2.l",
+   "esp:27",
+   "green",
+   []
+  ],
+  [
+   "fire:1.l",
+   "esp:GND.1",
+   "black",
+   []
+  ],
+  [
+   "reset:2.l",
+   "esp:26",
+   "green",
+   []
+  ],
+  [
+   "reset:1.l",
+   "esp:GND.1",
+   "black",
+   []
+  ],
+  [
+   "contact:2",
+   "esp:14",
+   "green",
+   []
+  ],
+  [
+   "contact:1",
+   "esp:GND.1",
+   "black",
+   []
+  ],
+  [
+   "esp:25",
+   "rlock:1",
+   "orange",
+   []
+  ],
+  [
+   "rlock:2",
+   "lock:A",
+   "orange",
+   []
+  ],
+  [
+   "lock:C",
+   "esp:GND.2",
+   "black",
+   []
+  ],
+  [
+   "esp:33",
+   "ralarm:1",
+   "orange",
+   []
+  ],
+  [
+   "ralarm:2",
+   "alarm:A",
+   "orange",
+   []
+  ],
+  [
+   "alarm:C",
+   "esp:GND.2",
+   "black",
+   []
+  ]
+ ],
+ "dependencies": {}
+}
