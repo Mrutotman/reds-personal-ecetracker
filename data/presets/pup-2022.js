@@ -311,7 +311,7 @@
     ["Control loops and compensation", []],
     ["Power factor correction and EMI", []],
     ["Batteries, UPS and protection", []]]},
-  { code: "ECEN 353", title: "Advanced Instrumentation and Control System", y: 3, s: 2, units: 4, pre: [], kind: "board", elective: true, pair: "instr", modules: [
+  { code: "ECEN 353", title: "Advanced Instrumentation and Control System", y: 3, s: 2, units: 4, pre: [], kind: "board", elective: true, pair: "instr", content: "instr", reviewer: { path: "reviewers/instr/index.html", key: "instr-tracker-v1" }, modules: [
     ["Measurement systems and sensors", []],
     ["Signal conditioning and data acquisition", []],
     ["Transducers for process variables", []],
