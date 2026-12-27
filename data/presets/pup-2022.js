@@ -349,7 +349,7 @@
     ["Broadcast rules and regulations", []]]},
 
   // ───────── YEAR 4 · SEM 1 ─────────
-  { code: "ENSC 025", title: "Environmental Science and Engineering", y: 4, s: 1, units: 3, pre: [], kind: "board", modules: [
+  { code: "ENSC 025", title: "Environmental Science and Engineering", y: 4, s: 1, units: 3, pre: [], kind: "board", content: "envi", reviewer: { path: "reviewers/envi/index.html", key: "envi-tracker-v1" }, modules: [
     ["Nature and ecology", ["GEAS-9.1"]],
     ["Natural systems and resources", ["GEAS-9.1"]],
     ["Environmental concerns and crises", ["GEAS-9.2"]],
