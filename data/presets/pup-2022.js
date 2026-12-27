@@ -272,7 +272,7 @@
     ["Practicing the ECE profession", ["GEAS-10.3"]],
     ["Other ECE statutes: RA 7925, RA 10173, RA 10175, NTC rules", ["GEAS-10.4"]],
     ["Safety standards, PEC and Philippine Electronics Code", ["GEAS-10.4"]]]},
-  { code: "ECEN 309", title: "Digital Electronics 2: Microprocessor, Microcontroller Systems and Design", y: 3, s: 2, units: 4, pre: ["ECEN 205"], kind: "board", modules: [
+  { code: "ECEN 309", title: "Digital Electronics 2: Microprocessor, Microcontroller Systems and Design", y: 3, s: 2, units: 4, pre: ["ECEN 205"], kind: "board", content: "de2", reviewer: { path: "reviewers/de2/index.html", key: "de2-tracker-v1" }, modules: [
     ["Microprocessor architecture", ["ELEX-8.1"]],
     ["Buses and timing", ["ELEX-8.1"]],
     ["Memory subsystem and address decoding", ["ELEX-8.2"]],
