@@ -10,7 +10,8 @@ def md(t):
     """Paragraphs, - lists, | tables, $ display lines, ``` blocks, **bold**, `code`."""
     K = []; hold = lambda h: (K.append(h), f"\x00{len(K) - 1}\x00")[1]; E = lambda s: s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
     t = re.sub(r"```\n(.*?)```", lambda m: "\n" + hold(f'<pre class="lb-pre">{E(m[1])}</pre>') + "\n", t, flags=re.S); t = re.sub(r"`([^`\n]+)`", lambda m: hold(f"<code>{E(m[1])}</code>"), t); out, L = [], [x.rstrip() for x in t.strip().split("\n")]; i = 0
-    inl = lambda s: re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", s)
+    sub = lambda s: s if "\\(" in s else re.sub(r"(?<![\w\\])(Δ?[A-ZηθΔ])_([A-Za-z]{1,5}|\d)(?!\w)", r"\1<sub>\2</sub>", s)
+    inl = lambda s: sub(re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", s))
     while i < len(L):
         s = L[i].strip()
         if not s: i += 1; continue
