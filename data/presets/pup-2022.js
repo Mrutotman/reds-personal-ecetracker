@@ -382,7 +382,7 @@
     ["Trajectory planning", []],
     ["Robot control and programming", []],
     ["Industrial applications and safety", []]]},
-  { code: "ECEN 461", title: "Advanced Communication System and Design", y: 4, s: 1, units: 4, pre: ["ECEN 361"], kind: "board", elective: true, pair: "net", modules: [
+  { code: "ECEN 461", title: "Advanced Communication System and Design", y: 4, s: 1, units: 4, pre: ["ECEN 361"], kind: "board", elective: true, pair: "net", content: "acom", reviewer: { path: "reviewers/acom/index.html", key: "acom-tracker-v1" }, modules: [
     ["Communication system design overview", []],
     ["Link budget and propagation", []],
     ["Digital modulation and coding design", []],
