@@ -329,7 +329,7 @@
     ["Wireless LANs", []],
     ["Network security and firewalls", []],
     ["QoS, management and troubleshooting", []]]},
-  { code: "ECEN 362", title: "Computer Systems Architecture", y: 3, s: 2, units: 4, pre: [], kind: "board", elective: true, pair: "arch", modules: [
+  { code: "ECEN 362", title: "Computer Systems Architecture", y: 3, s: 2, units: 4, pre: [], kind: "board", elective: true, pair: "arch", content: "arch", reviewer: { path: "reviewers/arch/index.html", key: "arch-tracker-v1" }, modules: [
     ["Computer organization and performance", []],
     ["Instruction set architecture", []],
     ["Arithmetic and the datapath", []],

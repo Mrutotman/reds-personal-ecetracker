@@ -188,3 +188,6 @@ nav .brand,.side .brand{overflow-wrap:anywhere;min-width:0}nav .brand>*,.side .b
 #view .lesson table,#view table.eh-tracker,#view table{display:block;max-width:100%;overflow-x:auto}}
 
 #nav .brand.al-branded{font-size:18px}   /* long course names fit without breaking a word */
+
+/* long addresses and commands wrap on narrow screens */
+.qtext code,.ch code,label code,p code,li code,td code{overflow-wrap:anywhere}
