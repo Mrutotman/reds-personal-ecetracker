@@ -1,0 +1,33 @@
+[TITLE]
+Lab 5: pipe from the river intake to the turbine house (micro hydro)
+
+[JUNCTIONS]
+;ID    Elev(m)  Demand(l/s)
+ BEND1  38       0
+ BEND2  14       0
+ TURBINE 0       85
+
+[RESERVOIRS]
+;ID     Head(m)
+ INTAKE 45
+
+[PIPES]
+;ID  Node1   Node2    Length(m) Diameter(mm) Roughness MinorLoss Status
+ P1  INTAKE  BEND1    150       200          150       0.8       Open
+ P2  BEND1   BEND2    170       200          150       0.3       Open
+ P3  BEND2   TURBINE  100       200          150       0.5       Open
+
+[OPTIONS]
+ Units     LPS
+ Headloss  H-W
+
+[TIMES]
+ Duration  0
+
+[COORDINATES]
+ INTAKE   0    45
+ BEND1    145  38
+ BEND2    300  14
+ TURBINE  395  0
+
+[END]
