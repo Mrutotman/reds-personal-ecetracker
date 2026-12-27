@@ -1,0 +1,368 @@
+options:
+  parameters:
+    author: ECE Personal Tracker
+    catch_exceptions: 'True'
+    category: ''
+    cmake_opt: ''
+    comment: ''
+    copyright: ''
+    description: ''
+    gen_cmake: 'On'
+    gen_linking: dynamic
+    generate_options: qt_gui
+    hier_block_src_path: '.:'
+    id: packet_solution
+    max_nouts: '0'
+    output_language: python
+    placement: (0,0)
+    qt_qss_theme: ''
+    realtime_scheduling: ''
+    run: 'True'
+    run_command: '{python} -u {filename}'
+    run_options: run
+    sizing_mode: fixed
+    thread_safe_setters: ''
+    title: 'Project: receiver'
+    window_size: (1200,900)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 8
+    - 8
+    rotation: 0
+    state: enabled
+blocks:
+- name: samp_rate
+  id: variable
+  parameters:
+    comment: ''
+    value: '200000'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 200
+    - 12
+    rotation: 0
+    state: enabled
+- name: sps
+  id: variable
+  parameters:
+    comment: ''
+    value: '8'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 320
+    - 12
+    rotation: 0
+    state: enabled
+- name: source
+  id: blocks_file_source
+  parameters:
+    type: complex
+    file: packet.iq
+    repeat: 'False'
+    vlen: '1'
+    begin_tag: pmt.PMT_NIL
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 16
+    - 110
+    rotation: 0
+    state: enabled
+- name: throttle
+  id: blocks_throttle2
+  parameters:
+    type: complex
+    samples_per_second: samp_rate
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 250
+    - 110
+    rotation: 0
+    state: enabled
+- name: spectrum
+  id: qtgui_freq_sink_x
+  parameters:
+    type: complex
+    name: '"Spectrum"'
+    fftsize: '4096'
+    wintype: window.WIN_BLACKMAN_hARRIS
+    fc: '0'
+    bw: samp_rate
+    ymin: '-120'
+    ymax: '10'
+    average: '0.1'
+    nconnections: '1'
+    gui_hint: 0,0
+    freqhalf: 'True'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 500
+    - 20
+    rotation: 0
+    state: enabled
+- name: con
+  id: variable_constellation
+  parameters:
+    type: qpsk
+    normalization: digital.constellation.NO_NORMALIZATION
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 420
+    - 12
+    rotation: 0
+    state: enabled
+- name: gain
+  id: blocks_multiply_const_vxx
+  parameters:
+    type: complex
+    const: '5'
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 420
+    - 200
+    rotation: 0
+    state: enabled
+- name: matched
+  id: root_raised_cosine_filter
+  parameters:
+    type: fir_filter_ccf
+    decim: '1'
+    interp: '1'
+    gain: '1'
+    samp_rate: samp_rate
+    sym_rate: samp_rate/sps
+    alpha: '0.35'
+    ntaps: 11*sps
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 580
+    - 200
+    rotation: 0
+    state: enabled
+- name: timing
+  id: digital_symbol_sync_xx
+  parameters:
+    type: cc
+    ted_type: digital.TED_GARDNER
+    constellation: digital.constellation_qpsk().base()
+    sps: sps
+    ted_gain: '1.0'
+    loop_bw: '0.045'
+    damping: '1.0'
+    max_dev: '1.5'
+    osps: '1'
+    resamp_type: digital.IR_MMSE_8TAP
+    nfilters: '128'
+    pfb_mf_taps: '[]'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 760
+    - 200
+    rotation: 0
+    state: enabled
+- name: carrier
+  id: digital_costas_loop_cc
+  parameters:
+    w: '0.0628'
+    order: '4'
+    use_snr: 'False'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1000
+    - 200
+    rotation: 0
+    state: enabled
+- name: after
+  id: qtgui_const_sink_x
+  parameters:
+    type: complex
+    name: '"After the receiver"'
+    size: '1024'
+    xmin: '-2'
+    xmax: '2'
+    ymin: '-2'
+    ymax: '2'
+    nconnections: '1'
+    gui_hint: 0,1
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1180
+    - 60
+    rotation: 0
+    state: enabled
+- name: decider
+  id: digital_constellation_decoder_cb
+  parameters:
+    constellation: con
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1180
+    - 200
+    rotation: 0
+    state: enabled
+- name: quadrant
+  id: digital_map_bb
+  parameters:
+    map: '[2, 3, 1, 0]'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1360
+    - 200
+    rotation: 0
+    state: enabled
+- name: differential
+  id: digital_diff_decoder_bb
+  parameters:
+    modulus: '4'
+    coding: digital.DIFF_DIFFERENTIAL
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1500
+    - 200
+    rotation: 0
+    state: enabled
+- name: gray
+  id: digital_map_bb
+  parameters:
+    map: '[0, 1, 3, 2]'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1660
+    - 200
+    rotation: 0
+    state: enabled
+- name: to_bits
+  id: blocks_unpack_k_bits_bb
+  parameters:
+    k: '2'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1800
+    - 200
+    rotation: 0
+    state: enabled
+- name: file
+  id: blocks_file_sink
+  parameters:
+    type: byte
+    file: bits.bin
+    vlen: '1'
+    unbuffered: 'True'
+    append: 'False'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1940
+    - 200
+    rotation: 0
+    state: enabled
+connections:
+- - source
+  - '0'
+  - throttle
+  - '0'
+- - throttle
+  - '0'
+  - spectrum
+  - '0'
+- - throttle
+  - '0'
+  - gain
+  - '0'
+- - gain
+  - '0'
+  - matched
+  - '0'
+- - matched
+  - '0'
+  - timing
+  - '0'
+- - timing
+  - '0'
+  - carrier
+  - '0'
+- - carrier
+  - '0'
+  - after
+  - '0'
+- - carrier
+  - '0'
+  - decider
+  - '0'
+- - decider
+  - '0'
+  - quadrant
+  - '0'
+- - quadrant
+  - '0'
+  - differential
+  - '0'
+- - differential
+  - '0'
+  - gray
+  - '0'
+- - gray
+  - '0'
+  - to_bits
+  - '0'
+- - to_bits
+  - '0'
+  - file
+  - '0'
+metadata:
+  file_format: 1
+  grc_version: 3.10.9.2

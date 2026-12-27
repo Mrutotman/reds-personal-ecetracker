@@ -1,0 +1,277 @@
+options:
+  parameters:
+    author: ECE Personal Tracker
+    catch_exceptions: 'True'
+    category: ''
+    cmake_opt: ''
+    comment: ''
+    copyright: ''
+    description: ''
+    gen_cmake: 'On'
+    gen_linking: dynamic
+    generate_options: qt_gui
+    hier_block_src_path: '.:'
+    id: band_solution
+    max_nouts: '0'
+    output_language: python
+    placement: (0,0)
+    qt_qss_theme: ''
+    realtime_scheduling: ''
+    run: 'True'
+    run_command: '{python} -u {filename}'
+    run_options: run
+    sizing_mode: fixed
+    thread_safe_setters: ''
+    title: 'Lab 1: receiver'
+    window_size: (1200,900)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 8
+    - 8
+    rotation: 0
+    state: enabled
+blocks:
+- name: samp_rate
+  id: variable
+  parameters:
+    comment: ''
+    value: '480000'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 200
+    - 12
+    rotation: 0
+    state: enabled
+- name: freq
+  id: variable
+  parameters:
+    comment: ''
+    value: '62500'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 320
+    - 12
+    rotation: 0
+    state: enabled
+- name: source
+  id: blocks_file_source
+  parameters:
+    type: complex
+    file: band.iq
+    repeat: 'True'
+    vlen: '1'
+    begin_tag: pmt.PMT_NIL
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 16
+    - 110
+    rotation: 0
+    state: enabled
+- name: throttle
+  id: blocks_throttle2
+  parameters:
+    type: complex
+    samples_per_second: samp_rate
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 250
+    - 110
+    rotation: 0
+    state: enabled
+- name: spectrum
+  id: qtgui_freq_sink_x
+  parameters:
+    type: complex
+    name: '"Spectrum"'
+    fftsize: '4096'
+    wintype: window.WIN_BLACKMAN_hARRIS
+    fc: '0'
+    bw: samp_rate
+    ymin: '-120'
+    ymax: '10'
+    average: '0.1'
+    nconnections: '1'
+    gui_hint: 0,0
+    freqhalf: 'True'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 500
+    - 60
+    rotation: 0
+    state: enabled
+- name: waterfall
+  id: qtgui_waterfall_sink_x
+  parameters:
+    type: complex
+    name: '"Waterfall"'
+    fftsize: '1024'
+    fc: '0'
+    bw: samp_rate
+    int_min: '-100'
+    int_max: '0'
+    nconnections: '1'
+    gui_hint: 1,0
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 500
+    - 180
+    rotation: 0
+    state: enabled
+- name: tuner
+  id: freq_xlating_fir_filter_xxx
+  parameters:
+    type: ccf
+    center_freq: freq
+    samp_rate: samp_rate
+    decim: '10'
+    taps: firdes.low_pass(1, samp_rate, 8000, 4000)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 500
+    - 300
+    rotation: 0
+    state: enabled
+- name: nbfm
+  id: analog_nbfm_rx
+  parameters:
+    audio_rate: '48000'
+    quad_rate: '48000'
+    tau: 75e-6
+    max_dev: 5e3
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 760
+    - 300
+    rotation: 0
+    state: enabled
+- name: volume
+  id: blocks_multiply_const_vxx
+  parameters:
+    type: float
+    const: '0.4'
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 950
+    - 300
+    rotation: 0
+    state: enabled
+- name: audio_spectrum
+  id: qtgui_freq_sink_x
+  parameters:
+    type: float
+    name: '"Audio spectrum"'
+    fftsize: '4096'
+    wintype: window.WIN_BLACKMAN_hARRIS
+    fc: '0'
+    bw: '48000'
+    ymin: '-120'
+    ymax: '10'
+    average: '0.1'
+    nconnections: '1'
+    gui_hint: 2,0
+    freqhalf: 'False'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1100
+    - 360
+    rotation: 0
+    state: enabled
+- name: speaker
+  id: audio_sink
+  parameters:
+    samp_rate: '48000'
+    device_name: ''
+    ok_to_block: 'True'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1100
+    - 260
+    rotation: 0
+    state: enabled
+- name: import_firdes
+  id: import
+  parameters:
+    imports: from gnuradio.filter import firdes
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 16
+    - 200
+    rotation: 0
+    state: enabled
+connections:
+- - source
+  - '0'
+  - throttle
+  - '0'
+- - throttle
+  - '0'
+  - spectrum
+  - '0'
+- - throttle
+  - '0'
+  - waterfall
+  - '0'
+- - throttle
+  - '0'
+  - tuner
+  - '0'
+- - tuner
+  - '0'
+  - nbfm
+  - '0'
+- - nbfm
+  - '0'
+  - volume
+  - '0'
+- - volume
+  - '0'
+  - speaker
+  - '0'
+- - volume
+  - '0'
+  - audio_spectrum
+  - '0'
+metadata:
+  file_format: 1
+  grc_version: 3.10.9.2
