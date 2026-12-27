@@ -1,0 +1,105 @@
+{
+"1": [
+{
+"src": "../../content/ancil/fig/lab1.webp",
+"cap": "The plan school.dxf in LibreCAD. On the right: the layer list.",
+"pos": "a"
+},
+{
+"src": "../../content/ancil/fig/lab1b.svg",
+"cap": "Layers are like clear sheets on top of each other. You can hide each one.",
+"pos": "b"
+}
+],
+"2": [
+{
+"src": "../../content/ancil/fig/lab2.svg",
+"cap": "Each detector covers a circle. The corner of the room is the farthest point.",
+"pos": "a"
+},
+{
+"src": "../../content/ancil/fig/lab2b.svg",
+"cap": "One detector line of a fire alarm: panel, devices, and a resistor at the end.",
+"pos": "b"
+}
+],
+"3": [
+{
+"src": "../../content/ancil/fig/lab3.svg",
+"cap": "The view of the camera from above. Farther away, the picture is wider, and a face gets fewer pixels.",
+"pos": "a"
+},
+{
+"src": "../../content/ancil/fig/lab3b.svg",
+"cap": "Right angle and right distance: the camera must see the face, not the hair and not the side.",
+"pos": "b"
+}
+],
+"4": [
+{
+"src": "../../content/ancil/fig/lab4.svg",
+"cap": "The parts of a controlled door.",
+"pos": "a"
+},
+{
+"src": "../../content/ancil/fig/lab4b.svg",
+"cap": "One Wiegand number has 26 bits: a parity bit at each end, and two numbers between them.",
+"pos": "b"
+}
+],
+"5": [
+{
+"src": "../../content/ancil/fig/lab5.webp",
+"cap": "The recording hall.wav in Audacity. The clap comes at 0.5 s.",
+"pos": "a"
+},
+{
+"src": "../../content/ancil/fig/lab5b.svg",
+"cap": "How to measure: the time for a fall of 20 dB, times three, is RT60.",
+"pos": "b"
+}
+],
+"6": [
+{
+"src": "../../content/ancil/fig/lab6.svg",
+"cap": "Cables follow the walls, so the way is |Δx| + |Δy|, not the straight line. Add the way up and down.",
+"pos": "a"
+},
+{
+"src": "../../content/ancil/fig/lab6b.svg",
+"cap": "The fixed cable goes from the patch panel to the socket. Short patch cables do the rest.",
+"pos": "b"
+}
+],
+"7": [
+{
+"src": "../../content/ancil/fig/lab7.svg",
+"cap": "The lecture hall: sensors tell what happens, and your blocks switch three machines.",
+"pos": "a"
+},
+{
+"src": "../../content/ancil/fig/lab7a2.webp",
+"cap": "The start flow hall.json in Node-RED. Your blocks come between the hall and the machines.",
+"pos": "a"
+}
+],
+"8": [
+{
+"src": "../../content/ancil/fig/lab8.svg",
+"cap": "From the plan to the price: each step is added on top of the one before.",
+"pos": "a"
+}
+],
+"9": [
+{
+"src": "../../content/ancil/fig/lab9.webp",
+"cap": "The empty plan clinic.dxf in LibreCAD: eleven rooms wait for your systems.",
+"pos": "a"
+},
+{
+"src": "../../content/ancil/fig/lab9a2.svg",
+"cap": "The four systems and the machine that each one ends in.",
+"pos": "a"
+}
+]
+}

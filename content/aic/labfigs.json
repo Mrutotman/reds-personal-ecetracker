@@ -1,0 +1,100 @@
+{
+"1": [
+{
+"src": "../../content/aic/fig/lab1.svg",
+"cap": "One NMOS from above, and the cut through the silicon under it. Where the poly crosses the diffusion, there is the gate.",
+"pos": "a"
+}
+],
+"2": [
+{
+"src": "../../content/aic/fig/lab2.svg",
+"cap": "The test bench in nmos_iv.sp: four pins, three voltages, and the drain current is measured.",
+"pos": "a"
+},
+{
+"src": "../../content/aic/fig/lab2b.svg",
+"cap": "The square root of the current is a straight line. Extend it to zero, and you find VT.",
+"pos": "b"
+}
+],
+"3": [
+{
+"src": "../../content/aic/fig/lab3.svg",
+"cap": "The simple mirror of mirror.sp, and the cascode mirror. M1 makes the gate voltage, M2 copies the current.",
+"pos": "a"
+},
+{
+"src": "../../content/aic/fig/lab3b.svg",
+"cap": "What the plot shows: the simple mirror still climbs with the voltage. Below the bend, the copy fails.",
+"pos": "b"
+}
+],
+"4": [
+{
+"src": "../../content/aic/fig/lab4.svg",
+"cap": "The five-transistor OTA of ota.sp. M1 and M2 are the input pair, M3 and M4 the mirror, M5 the tail.",
+"pos": "a"
+},
+{
+"src": "../../content/aic/fig/lab4b.svg",
+"cap": "The common-source stage: only in a few millivolts does the output move. Outside, it sticks at a rail.",
+"pos": "b"
+}
+],
+"5": [
+{
+"src": "../../content/aic/fig/lab5.svg",
+"cap": "The circuit of miller.sp. The small capacitor CF between input and output looks much larger from the input.",
+"pos": "a"
+},
+{
+"src": "../../content/aic/fig/lab5b.svg",
+"cap": "A switch is a small resistor, and a resistor makes noise. When it opens, the noise stays on the capacitor.",
+"pos": "b"
+}
+],
+"6": [
+{
+"src": "../../content/aic/fig/lab6.svg",
+"cap": "The two-stage op-amp. CC goes from the output back to the output of the first stage. RZ sits in series.",
+"pos": "a"
+},
+{
+"src": "../../content/aic/fig/lab6b.svg",
+"cap": "How to read the phase margin: go to the frequency where the gain is 0 dB, and see how far the phase is above −180°.",
+"pos": "b"
+}
+],
+"7": [
+{
+"src": "../../content/aic/fig/lab7.svg",
+"cap": "The idea of the bandgap: one voltage falls with temperature, one rises. The right sum is flat.",
+"pos": "a"
+},
+{
+"src": "../../content/aic/fig/lab7a2.svg",
+"cap": "The circuit of bandgap.sp. The amplifier holds a and b at the same voltage.",
+"pos": "a"
+}
+],
+"8": [
+{
+"src": "../../content/aic/fig/lab8.svg",
+"cap": "The threshold voltage changes slowly over the chip. If all A lie left and all B lie right, they are not equal.",
+"pos": "a"
+}
+],
+"9": [
+{
+"src": "../../content/aic/fig/lab9.svg",
+"cap": "Your starting point is the OTA of Lab 4, now with 2 pF at the output.",
+"pos": "a"
+},
+{
+"src": "../../content/aic/fig/lab9a2.svg",
+"cap": "Which value moves which line of the table.",
+"pos": "a"
+}
+]
+}

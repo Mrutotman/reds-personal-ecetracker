@@ -1,0 +1,100 @@
+{
+"1": [
+{
+"src": "../../content/arch/fig/lab1.webp",
+"cap": "Ripes with dot.s on the 5-stage processor after 22 clocks. Below: execution info, and the stage of each instruction.",
+"pos": "a"
+},
+{
+"src": "../../content/arch/fig/lab1b.svg",
+"cap": "Single cycle: one long clock. Pipeline: short clocks, and five instructions at work at the same time.",
+"pos": "b"
+}
+],
+"2": [
+{
+"src": "../../content/arch/fig/lab2.svg",
+"cap": "The stack while fact(3) calls fact(2) and so on. Each call needs its own frame for ra and s0.",
+"pos": "a"
+}
+],
+"3": [
+{
+"src": "../../content/arch/fig/lab3.svg",
+"cap": "The multiplier: add a if the lowest bit of p is 1, then shift everything right. 32 times.",
+"pos": "a"
+},
+{
+"src": "../../content/arch/fig/lab3b.webp",
+"cap": "The multiplier in GTKWave: st starts it, n counts the steps, done ends it.",
+"pos": "b"
+}
+],
+"4": [
+{
+"src": "../../content/arch/fig/lab4.svg",
+"cap": "A load followed at once by its use: the pipeline must wait one clock (stall).",
+"pos": "a"
+},
+{
+"src": "../../content/arch/fig/lab4b.svg",
+"cap": "Unrolling: one round does the work of four. Fewer counters, fewer jumps.",
+"pos": "b"
+}
+],
+"5": [
+{
+"src": "../../content/arch/fig/lab5.webp",
+"cap": "The cache window of Ripes before the run: 32 lines with 4 words each.",
+"pos": "a"
+},
+{
+"src": "../../content/arch/fig/lab5b.svg",
+"cap": "Memory keeps a matrix row after row. One cache line holds four neighbors of a row.",
+"pos": "b"
+}
+],
+"6": [
+{
+"src": "../../content/arch/fig/lab6.svg",
+"cap": "Sv32: the virtual address is cut into three parts. Two of them choose entries in two tables.",
+"pos": "a"
+},
+{
+"src": "../../content/arch/fig/lab6b.webp",
+"cap": "One translation in GTKWave: two reads (req), then done.",
+"pos": "b"
+}
+],
+"7": [
+{
+"src": "../../content/arch/fig/lab7.svg",
+"cap": "The ring buffer: the interrupt writes at head, the main program reads at tail.",
+"pos": "a"
+},
+{
+"src": "../../content/arch/fig/lab7b.webp",
+"cap": "uart.s in RARS after “Assemble”: the program on top, the data below, the registers on the right.",
+"pos": "b"
+}
+],
+"8": [
+{
+"src": "../../content/arch/fig/lab8b.svg",
+"cap": "Why total++ loses counts: both threads load the same old value.",
+"pos": "b"
+},
+{
+"src": "../../content/arch/fig/lab8b2.svg",
+"cap": "Four counters in one cache line: the line jumps from core to core. With padding, each core keeps its own.",
+"pos": "b"
+}
+],
+"9": [
+{
+"src": "../../content/arch/fig/lab9.svg",
+"cap": "The datapath of the project: one instruction in each clock, from left to right.",
+"pos": "a"
+}
+]
+}

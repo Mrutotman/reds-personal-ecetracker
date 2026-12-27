@@ -1,0 +1,90 @@
+{
+"1": [
+{
+"src": "../../content/instr/fig/lab1.svg",
+"cap": "The calibration: a known pressure goes in, and a precise meter reads the current. First up, then down.",
+"pos": "a"
+},
+{
+"src": "../../content/instr/fig/lab1b.svg",
+"cap": "Three kinds of error. Dashed: the ideal line.",
+"pos": "b"
+}
+],
+"2": [
+{
+"src": "../../content/instr/fig/lab2.svg",
+"cap": "The bridge with the strain gauge, the instrumentation amplifier with its gain resistor RG, and the RC filter.",
+"pos": "a"
+}
+],
+"3": [
+{
+"src": "../../content/instr/fig/lab3.svg",
+"cap": "A 4 to 20 mA signal: the range of the measurement, and the fault zones below and above it.",
+"pos": "a"
+},
+{
+"src": "../../content/instr/fig/lab3b.svg",
+"cap": "The orifice: the narrow place makes a pressure difference. The flow follows the square root of it.",
+"pos": "b"
+}
+],
+"4": [
+{
+"src": "../../content/instr/fig/lab4.svg",
+"cap": "On-off control: heat until the upper point, then wait until the lower point. The temperature runs a little further each time.",
+"pos": "a"
+}
+],
+"5": [
+{
+"src": "../../content/instr/fig/lab5.svg",
+"cap": "How to read a step test: dead time L, time constant T, and the size of the change.",
+"pos": "a"
+},
+{
+"src": "../../content/instr/fig/lab5b.svg",
+"cap": "The loop with your PI controller. The dead time comes from the way between heater and sensor.",
+"pos": "b"
+}
+],
+"6": [
+{
+"src": "../../content/instr/fig/lab6.svg",
+"cap": "The conveyor and its signals.",
+"pos": "a"
+},
+{
+"src": "../../content/instr/fig/lab6b.svg",
+"cap": "The order of the start: button, horn, motor.",
+"pos": "b"
+}
+],
+"7": [
+{
+"src": "../../content/instr/fig/lab7.svg",
+"cap": "A noisy level near its limit. Without delay and dead band, each crossing makes a new alarm.",
+"pos": "a"
+}
+],
+"8": [
+{
+"src": "../../content/instr/fig/lab8.svg",
+"cap": "The network of the plant. All three talk Modbus over the same switch.",
+"pos": "a"
+},
+{
+"src": "../../content/instr/fig/lab8a2.webp",
+"cap": "The capture modbus.pcap in Wireshark.",
+"pos": "a"
+}
+],
+"9": [
+{
+"src": "../../content/instr/fig/lab9.svg",
+"cap": "The batch tank with its valves and sensors.",
+"pos": "a"
+}
+]
+}

@@ -1,0 +1,100 @@
+{
+"1": [
+{
+"src": "../../content/psu/fig/lab1.svg",
+"cap": "The test bench: a closed box, a load that you can change, and two meters.",
+"pos": "a"
+},
+{
+"src": "../../content/psu/fig/lab1b.webp",
+"cap": "The ripple of the box with a load of 3 A. The slow wave and the fast one have different reasons.",
+"pos": "b"
+}
+],
+"2": [
+{
+"src": "../../content/psu/fig/lab2.svg",
+"cap": "The regulator from single parts. The divider R₁, R₂ is compared with the reference, and Q1 is moved until both fit.",
+"pos": "a"
+}
+],
+"3": [
+{
+"src": "../../content/psu/fig/lab3.svg",
+"cap": "The buck converter in buck.sp.",
+"pos": "a"
+},
+{
+"src": "../../content/psu/fig/lab3b.svg",
+"cap": "The waves with the start values: voltage at the switch, and current of the inductor. Your ripple must be smaller.",
+"pos": "b"
+}
+],
+"4": [
+{
+"src": "../../content/psu/fig/lab4.svg",
+"cap": "The flyback converter in flyback.sp. While the switch is on, the core stores energy. When it opens, the energy goes to the output.",
+"pos": "a"
+},
+{
+"src": "../../content/psu/fig/lab4b.svg",
+"cap": "The voltage at the open switch has three parts. All three together must stay below the limit of the switch.",
+"pos": "b"
+}
+],
+"5": [
+{
+"src": "../../content/psu/fig/lab5.svg",
+"cap": "An E core with a winding and an air gap. The flux B goes through the middle, and must cross the gap.",
+"pos": "a"
+},
+{
+"src": "../../content/psu/fig/lab5b.svg",
+"cap": "The inductor current with the start values. The peaks show that the core saturates.",
+"pos": "b"
+}
+],
+"6": [
+{
+"src": "../../content/psu/fig/lab6.svg",
+"cap": "The control loop. The compensator sees the error, and moves the duty cycle. Your five parts sit in the compensator.",
+"pos": "a"
+},
+{
+"src": "../../content/psu/fig/lab6b.svg",
+"cap": "The output with the start values after a load step: it oscillates and does not come to rest.",
+"pos": "b"
+}
+],
+"7": [
+{
+"src": "../../content/psu/fig/lab7.svg",
+"cap": "A rectifier with a capacitor behind it, and a choke in the line.",
+"pos": "a"
+},
+{
+"src": "../../content/psu/fig/lab7b.svg",
+"cap": "Mains voltage (gray) and current (red) with the start values. The current flows only in short needles.",
+"pos": "b"
+}
+],
+"8": [
+{
+"src": "../../content/psu/fig/lab8.svg",
+"cap": "The charge of a lithium cell: first constant current (CC), then constant voltage (CV), and a clear end.",
+"pos": "a"
+},
+{
+"src": "../../content/psu/fig/lab8a2.svg",
+"cap": "Four resistors set the charger.",
+"pos": "a"
+}
+],
+"9": [
+{
+"src": "../../content/psu/fig/lab9.svg",
+"cap": "The whole converter: power stage on top, control below.",
+"pos": "a"
+}
+]
+}

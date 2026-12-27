@@ -1,0 +1,105 @@
+{
+"1": [
+{
+"src": "../../content/bprod/fig/lab1.svg",
+"cap": "An interlaced picture has two halves. When something moves, both halves do not fit together (left). A progressive picture has all lines from one moment (right).",
+"pos": "a"
+},
+{
+"src": "../../content/bprod/fig/lab1b.svg",
+"cap": "4:2:2 and 4:2:0: brightness (dots) for each pixel, color (squares) for fewer pixels.",
+"pos": "b"
+}
+],
+"2": [
+{
+"src": "../../content/bprod/fig/lab2.webp",
+"cap": "The recording voice.flac in Audacity: quiet, with hum, noise and three clicks.",
+"pos": "a"
+},
+{
+"src": "../../content/bprod/fig/lab2b.svg",
+"cap": "The order of the repair. The loudness always comes last.",
+"pos": "b"
+}
+],
+"3": [
+{
+"src": "../../content/bprod/fig/lab3.webp",
+"cap": "The start picture chart.mp4: the five fields in the upper row should be gray.",
+"pos": "a"
+},
+{
+"src": "../../content/bprod/fig/lab3b.svg",
+"cap": "The parade of the start picture. In the upper row of the chart, red, green and blue must become equal.",
+"pos": "b"
+}
+],
+"4": [
+{
+"src": "../../content/bprod/fig/lab4.svg",
+"cap": "The studio from above. The green wall gets its own even light, and the person stands far away from it.",
+"pos": "a"
+},
+{
+"src": "../../content/bprod/fig/lab4b.webp",
+"cap": "The finished scene in OBS Studio: studio picture, keyed person, and name title.",
+"pos": "b"
+}
+],
+"5": [
+{
+"src": "../../content/bprod/fig/lab5.svg",
+"cap": "How a timeline works. Shot 3 is a J-cut: its sound starts before its picture.",
+"pos": "a"
+},
+{
+"src": "../../content/bprod/fig/lab5b.svg",
+"cap": "In an edit list, “Out” is the first frame that is not in the edit any more.",
+"pos": "b"
+}
+],
+"6": [
+{
+"src": "../../content/bprod/fig/lab6.webp",
+"cap": "One frame of sport.mp4. The left part has film grain, and grain costs many bits.",
+"pos": "a"
+},
+{
+"src": "../../content/bprod/fig/lab6b.svg",
+"cap": "I frames are whole pictures and large. P and B frames only hold changes. A player can start only at an I frame.",
+"pos": "b"
+}
+],
+"7": [
+{
+"src": "../../content/bprod/fig/lab7.svg",
+"cap": "The minute as a clock. The ident C comes at the start of each half.",
+"pos": "a"
+},
+{
+"src": "../../content/bprod/fig/lab7b.svg",
+"cap": "Before: each clip has its own loudness. After: all are on the same line, and nobody needs the remote control (example).",
+"pos": "b"
+}
+],
+"8": [
+{
+"src": "../../content/bprod/fig/lab8.svg",
+"cap": "A caption: at most two lines, broken at a good place, inside the safe area.",
+"pos": "a"
+},
+{
+"src": "../../content/bprod/fig/lab8b.svg",
+"cap": "Timing: the caption starts with the voice, and never ends before it.",
+"pos": "b"
+}
+],
+"9": [
+{
+"src": "../../content/bprod/fig/lab9.svg",
+"cap": "The plan of the 30 seconds. The voice lies under everything.",
+"pos": "a"
+}
+]
+}

@@ -39,7 +39,7 @@ mc :: Why does the station not accept a file with 25 frames each second here? ::
 "the color matrix is not marked" :: Add `-colorspace bt709 -color_primaries bt709 -color_trc bt709`, and let the scaler change it: `scale=...:in_color_matrix=bt470bg:out_color_matrix=bt709`.
 """, sol='ffmpeg -i media/file2.mpg -vf "bwdif=mode=send_frame,scale=1440:1080:in_color_matrix=bt470bg:out_color_matrix=bt709,setsar=1,pad=1920:1080:240:0,fps=30" -c:v libx264 -crf 18 -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:a aac -ar 48000 -ac 2 new.mp4', more="Turn `file4.mp4` (vertical) into 16:9 with a blurred copy of itself at the sides.")
 
-lab(2, "Repair a voice for the news", tool="Audacity", time="75 min", tested=tc("The Audacity window"), links=[Z, AU, FF],
+lab(2, "Repair a voice for the news", tool="Audacity", time="75 min", tested="check.py tested with FFmpeg 6.1. The file opens in Audacity 3.4. The repair itself is not tested in Audacity", links=[Z, AU, FF],
 goal="The recording has hum, noise and clicks, and is much too quiet. Clean it, and bring it to the loudness of a TV station.",
 hand=r"""
 The recording has −38.7 LUFS. The station wants −23 LUFS. The true peak without the clicks is −20 dBTP.
@@ -96,7 +96,7 @@ The middle gray is wrong, black and white are right :: Use gamma, then check bla
 All values are a little different after the export :: Look at the data levels of the project and of the export (Video, not Full).
 """, sol="Wrong: black (29, 30, 39), white (158, 182, 215). Red needs the largest gain, blue the smallest one. Gamma about 1.25 upwards.", more="Match two cameras: make `clip_A.mp4` look as if it was filmed with `clip_B.mp4`.")
 
-lab(4, "Build a virtual studio", tool="OBS Studio", time="75 min", tested=tc("OBS Studio"), links=[Z, OB],
+lab(4, "Build a virtual studio", tool="OBS Studio", time="75 min", tested="check.py tested with FFmpeg 6.1. The scene runs in OBS Studio 30", links=[Z, OB],
 goal="Put a person in front of a studio picture with a clean key, let a name title come in, and record it.",
 hand=r"""
 A green wall needs even light. You measure 800 lux in the middle and 500 lux in the corner.

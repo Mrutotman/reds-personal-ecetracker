@@ -1,0 +1,95 @@
+{
+"1": [
+{
+"src": "../../content/btx/fig/lab1.webp",
+"cap": "The start file fm.grc in GNU Radio Companion: a mono transmitter.",
+"pos": "a"
+},
+{
+"src": "../../content/btx/fig/lab1b.svg",
+"cap": "The stereo signal before the FM modulator: sum, pilot tone, and the difference around a carrier that is not there.",
+"pos": "b"
+}
+],
+"2": [
+{
+"src": "../../content/btx/fig/lab2.svg",
+"cap": "Each OFDM symbol starts with a copy of its own end. An echo that is shorter than this guard does no harm.",
+"pos": "a"
+},
+{
+"src": "../../content/btx/fig/lab2b.svg",
+"cap": "MER compares the ideal point with the error vector to the received point.",
+"pos": "b"
+}
+],
+"3": [
+{
+"src": "../../content/btx/fig/lab3.svg",
+"cap": "The four tubes of yagi.nec from above. The radio waves should leave to the right.",
+"pos": "a"
+},
+{
+"src": "../../content/btx/fig/lab3b.webp",
+"cap": "The start file yagi.nec in xnec2c.",
+"pos": "b"
+}
+],
+"4": [
+{
+"src": "../../content/btx/fig/lab4.webp",
+"cap": "The invented landscape with the station and the five towns. Brown and white places are hills.",
+"pos": "a"
+},
+{
+"src": "../../content/btx/fig/lab4b.svg",
+"cap": "Behind a mountain, the field is weak. More height at the station helps to look over it.",
+"pos": "b"
+}
+],
+"5": [
+{
+"src": "../../content/btx/fig/lab5.svg",
+"cap": "Two angles aim the dish: the elevation up from the horizon, and the azimuth from the north.",
+"pos": "a"
+},
+{
+"src": "../../content/btx/fig/lab5b.svg",
+"cap": "The link: power, distance and the size of the dish decide. Rain takes signal, and adds noise.",
+"pos": "b"
+}
+],
+"6": [
+{
+"src": "../../content/btx/fig/lab6.svg",
+"cap": "Three programs share one stream. Tables (PAT, PMT) say which packets belong together, and empty packets fill the rest.",
+"pos": "a"
+}
+],
+"7": [
+{
+"src": "../../content/btx/fig/lab7.svg",
+"cap": "Three versions, cut at the same times. The player can change the version at each border.",
+"pos": "a"
+}
+],
+"8": [
+{
+"src": "../../content/btx/fig/lab8.svg",
+"cap": "Two meters on the line: power to the antenna, and power that comes back.",
+"pos": "a"
+},
+{
+"src": "../../content/btx/fig/lab8b.svg",
+"cap": "How a slow fault looks (example): each day is noisy, but the mean of 24 hours shows when it starts.",
+"pos": "b"
+}
+],
+"9": [
+{
+"src": "../../content/btx/fig/lab9.svg",
+"cap": "From the microphone to five towns: the parts that you design.",
+"pos": "a"
+}
+]
+}

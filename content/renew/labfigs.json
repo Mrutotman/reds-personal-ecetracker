@@ -1,0 +1,95 @@
+{
+"1": [
+{
+"src": "../../content/renew/fig/lab1.svg",
+"cap": "One week from coast.csv: sun on a flat area, and wind speed at 10 m.",
+"pos": "a"
+},
+{
+"src": "../../content/renew/fig/lab1b.svg",
+"cap": "Wind power grows with the third power of the speed: double wind, eight times the power.",
+"pos": "b"
+}
+],
+"2": [
+{
+"src": "../../content/renew/fig/lab2.svg",
+"cap": "A module with 60 cells in three groups. Each group has a bypass diode. One cell lies in the shade.",
+"pos": "a"
+},
+{
+"src": "../../content/renew/fig/lab2b.svg",
+"cap": "Current and power of a module over the voltage. The best point is at the knee.",
+"pos": "b"
+}
+],
+"3": [
+{
+"src": "../../content/renew/fig/lab3.svg",
+"cap": "Two angles of a roof: the tilt against the ground, and the azimuth as on a compass.",
+"pos": "a"
+}
+],
+"4": [
+{
+"src": "../../content/renew/fig/lab4.svg",
+"cap": "The airfoil NACA 4412 in the wind. The angle of attack α decides about lift and drag.",
+"pos": "a"
+},
+{
+"src": "../../content/renew/fig/lab4b.svg",
+"cap": "A blade is wide and turned at the hub, narrow and nearly flat at the tip. The program computes it in small rings.",
+"pos": "b"
+}
+],
+"5": [
+{
+"src": "../../content/renew/fig/lab5.svg",
+"cap": "The water power plant from the side. The pipe eats a part of the height.",
+"pos": "a"
+},
+{
+"src": "../../content/renew/fig/lab5b.svg",
+"cap": "How to make the flow duration curve: sort all days from much water to little water. Q90 is the flow at 90% (example data).",
+"pos": "b"
+}
+],
+"6": [
+{
+"src": "../../content/renew/fig/lab6.svg",
+"cap": "The rule for each hour: first the sun, then the battery, and what is still missing is dark.",
+"pos": "a"
+},
+{
+"src": "../../content/renew/fig/lab6b.svg",
+"cap": "The first six days with 100 kWp and 200 kWh. Your columns should look like this.",
+"pos": "b"
+}
+],
+"7": [
+{
+"src": "../../content/renew/fig/lab7.svg",
+"cap": "The inverter: a bridge with four switches makes pulses, and L₁, C, L₂ make a sine of them.",
+"pos": "a"
+},
+{
+"src": "../../content/renew/fig/lab7b.webp",
+"cap": "The output with the start values: pulses of the switches still sit on the sine.",
+"pos": "b"
+}
+],
+"8": [
+{
+"src": "../../content/renew/fig/lab8.svg",
+"cap": "Pay once, save each year. Later money counts less: the dark part is its value today (example).",
+"pos": "a"
+}
+],
+"9": [
+{
+"src": "../../content/renew/fig/lab9.svg",
+"cap": "The plant of the island: your program decides in each hour who works.",
+"pos": "a"
+}
+]
+}

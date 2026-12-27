@@ -1,0 +1,100 @@
+{
+"1": [
+{
+"src": "../../content/dic/fig/lab1.svg",
+"cap": "The inverter, and its curve. VM is the point where input and output are equal.",
+"pos": "a"
+},
+{
+"src": "../../content/dic/fig/lab1b.svg",
+"cap": "The noise margins: how much disturbance a 0 and a 1 can take before the next gate reads them wrong.",
+"pos": "b"
+}
+],
+"2": [
+{
+"src": "../../content/dic/fig/lab2.svg",
+"cap": "The NAND gate. To pull the output down, the current must go through two transistors in series.",
+"pos": "a"
+},
+{
+"src": "../../content/dic/fig/lab2b.svg",
+"cap": "A chain of inverters for a large load: each one is larger than the one before.",
+"pos": "b"
+}
+],
+"3": [
+{
+"src": "../../content/dic/fig/lab3.svg",
+"cap": "The state diagram of the starter. The red arrows are not finished: where do they go?",
+"pos": "a"
+}
+],
+"4": [
+{
+"src": "../../content/dic/fig/lab4.svg",
+"cap": "The wire of wire.sp: ten small resistors and capacitors. The last capacitor is charged through all resistors.",
+"pos": "a"
+},
+{
+"src": "../../content/dic/fig/lab4b.svg",
+"cap": "The voltages of wire.sp. The edge becomes slower along the wire.",
+"pos": "b"
+}
+],
+"5": [
+{
+"src": "../../content/dic/fig/lab5.svg",
+"cap": "The 6T cell while it is read. The full bitline pushes current through the access transistor into the node that holds the 0.",
+"pos": "a"
+},
+{
+"src": "../../content/dic/fig/lab5b.svg",
+"cap": "The read of the starter cell. Look at the small bump of q: it must stay small.",
+"pos": "b"
+}
+],
+"6": [
+{
+"src": "../../content/dic/fig/lab6.svg",
+"cap": "The testbench sends the same inputs to your ALU and to a reference, and compares the answers.",
+"pos": "a"
+},
+{
+"src": "../../content/dic/fig/lab6a2.svg",
+"cap": "Inside: all operations are ready at the same time, and op chooses one of them.",
+"pos": "a"
+}
+],
+"7": [
+{
+"src": "../../content/dic/fig/lab7.svg",
+"cap": "Synthesis turns the text into gates and flip-flops. The report shows also what you did not want.",
+"pos": "a"
+},
+{
+"src": "../../content/dic/fig/lab7b.svg",
+"cap": "A latch lets the input through while its gate is open. A flip-flop looks only at the clock edge.",
+"pos": "b"
+}
+],
+"8": [
+{
+"src": "../../content/dic/fig/lab8.svg",
+"cap": "A stuck-at-0 fault, and how a test finds it: first make the net 1 (excite), then let the change reach an output (propagate).",
+"pos": "a"
+}
+],
+"9": [
+{
+"src": "../../content/dic/fig/lab9.svg",
+"cap": "One frame on the wire (example: the byte 8'h0F). The receiver looks at each bit in the middle.",
+"pos": "a"
+},
+{
+"src": "../../content/dic/fig/lab9a2.svg",
+"cap": "The three registers of the transmitter.",
+"pos": "a"
+}
+]
+}

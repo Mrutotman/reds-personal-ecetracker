@@ -64,7 +64,7 @@ blocks:
     bus_structure: null
     coordinate:
     - 16
-    - 150
+    - 130
     rotation: 0
     state: enabled
 - name: right
@@ -83,7 +83,7 @@ blocks:
     bus_structure: null
     coordinate:
     - 16
-    - 260
+    - 290
     rotation: 0
     state: enabled
 - name: mono
@@ -121,7 +121,7 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 1150
+    - 900
     - 60
     rotation: 0
     state: enabled
@@ -144,8 +144,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 1350
-    - 160
+    - 1080
+    - 180
     rotation: 0
     state: enabled
 - name: throttle
@@ -159,8 +159,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 950
-    - 200
+    - 700
+    - 220
     rotation: 0
     state: enabled
 - name: modulator
@@ -172,8 +172,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 1150
-    - 200
+    - 880
+    - 220
     rotation: 0
     state: enabled
 - name: head
@@ -187,8 +187,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 1350
-    - 260
+    - 1090
+    - 330
     rotation: 0
     state: enabled
 - name: file
@@ -204,8 +204,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 1500
-    - 260
+    - 1090
+    - 440
     rotation: 0
     state: enabled
 - name: import_math
@@ -218,7 +218,7 @@ blocks:
     bus_structure: null
     coordinate:
     - 16
-    - 80
+    - 560
     rotation: 0
     state: enabled
 connections:

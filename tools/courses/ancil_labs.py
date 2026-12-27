@@ -126,7 +126,7 @@ mc :: Why is the plain Wiegand signal weak against attackers? :: The number is s
 The parity test fails :: The first bit covers the 12 bits after it (even), the last bit the 12 bits before it (odd).
 """, sol="See tools/labs/ancil/solutions/door/door.h in the repository. The heart of it:\n\nif (grant && !open) { allowed = true; tGrant = now; }\nif (allowed && !open && !wasOpen && now - tGrant >= UNLOCK_MS) allowed = false;\nif (open && !wasOpen) { tOpen = now; if (!allowed && !fire) forced = true; }\nif (!open && wasOpen) allowed = grant;\nheld = open && !fire && now - tOpen >= HELD_MS;\nlocked = !(allowed || fire);", more="Add anti-passback: a card that is inside cannot come in again.")
 
-lab(5, "Measure a hall with one clap", tool="Audacity", time="60 min", tested="Numbers tested with Python. Not tested in the Audacity window", links=[Z, AU],
+lab(5, "Measure a hall with one clap", tool="Audacity", time="60 min", tested="Numbers tested with Python. The recording opens in Audacity 3.4", links=[Z, AU],
 goal="Somebody clapped in a hall and recorded it. Find the reverberation time, an echo and a feedback tone, and say what the hall needs.",
 hand=r"""
 The hall has a volume of 1,200 m³.

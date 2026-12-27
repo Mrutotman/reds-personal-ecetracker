@@ -1,0 +1,105 @@
+{
+"1": [
+{
+"src": "../../content/acom/fig/lab1.webp",
+"cap": "The start file band.grc in GNU Radio Companion.",
+"pos": "a"
+},
+{
+"src": "../../content/acom/fig/lab1b.webp",
+"cap": "The running flowgraph shows the spectrum of the recording: four signals wait for you.",
+"pos": "b"
+}
+],
+"2": [
+{
+"src": "../../content/acom/fig/lab2.svg",
+"cap": "The direct way hits the ridge. A relay sees both ends. The dashed ellipse is the first Fresnel zone.",
+"pos": "a"
+},
+{
+"src": "../../content/acom/fig/lab2b.webp",
+"cap": "The terrain profile that SPLAT! draws. The ground between both places is not flat.",
+"pos": "b"
+}
+],
+"3": [
+{
+"src": "../../content/acom/fig/lab3.webp",
+"cap": "The start file ber.grc: random bits, constellation, noise, decision, comparison.",
+"pos": "a"
+},
+{
+"src": "../../content/acom/fig/lab3b.svg",
+"cap": "The received symbols of both modulations with the same signal power and noise. The dashed lines are the decision limits.",
+"pos": "b"
+}
+],
+"4": [
+{
+"src": "../../content/acom/fig/lab4.svg",
+"cap": "19 sites. Left: all use the same frequency. Right: three groups of frequencies (reuse 3).",
+"pos": "a"
+}
+],
+"5": [
+{
+"src": "../../content/acom/fig/lab5.svg",
+"cap": "The satellite comes, passes, and goes. Only the speed along the line of sight changes the frequency.",
+"pos": "a"
+},
+{
+"src": "../../content/acom/fig/lab5b.svg",
+"cap": "What your plot should look like: an S. The nearest point is where the shift is zero, and the slope there gives the distance.",
+"pos": "b"
+}
+],
+"6": [
+{
+"src": "../../content/acom/fig/lab6.svg",
+"cap": "What events look like in an OTDR trace (an example, not your line). A peak is a reflection.",
+"pos": "a"
+},
+{
+"src": "../../content/acom/fig/lab6b.svg",
+"cap": "Loss of an event: extend the lines before and after it, and take the difference at the event.",
+"pos": "b"
+}
+],
+"7": [
+{
+"src": "../../content/acom/fig/lab7.svg",
+"cap": "Calls need lines only while they last. When all lines are busy, the next call is blocked.",
+"pos": "a"
+},
+{
+"src": "../../content/acom/fig/lab7b.svg",
+"cap": "What your chart should show: the traffic in each hour. The busy hour has the highest bar (example data).",
+"pos": "b"
+}
+],
+"8": [
+{
+"src": "../../content/acom/fig/lab8.svg",
+"cap": "The own channel in the middle, and the two neighbor channels in which only little power may land.",
+"pos": "a"
+}
+],
+"9": [
+{
+"src": "../../content/acom/fig/lab9.svg",
+"cap": "The receiver that you build, block after block.",
+"pos": "a"
+},
+{
+"src": "../../content/acom/fig/lab9a2.webp",
+"cap": "The start file packet.grc in GNU Radio Companion.",
+"pos": "a"
+},
+{
+"src": "../../content/acom/fig/lab9b.svg",
+"cap": "The symbols after each step: first a cloud, then a ring, at the end four points.",
+"pos": "b"
+}
+]
+}

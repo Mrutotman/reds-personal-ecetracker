@@ -119,7 +119,7 @@ blocks:
     bus_structure: null
     coordinate:
     - 16
-    - 150
+    - 250
     rotation: 0
     state: enabled
 - name: throttle
@@ -133,8 +133,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 180
-    - 150
+    - 190
+    - 265
     rotation: 0
     state: enabled
 - name: mapper
@@ -146,8 +146,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 360
-    - 150
+    - 370
+    - 270
     rotation: 0
     state: enabled
 - name: noise
@@ -162,8 +162,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 360
-    - 260
+    - 370
+    - 390
     rotation: 0
     state: enabled
 - name: channel
@@ -177,8 +177,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 580
-    - 190
+    - 620
+    - 290
     rotation: 0
     state: enabled
 - name: decider
@@ -190,8 +190,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 800
-    - 150
+    - 760
+    - 300
     rotation: 0
     state: enabled
 - name: unpack_rx
@@ -203,8 +203,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 1000
-    - 150
+    - 1010
+    - 300
     rotation: 0
     state: enabled
 - name: unpack_tx
@@ -216,8 +216,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 1000
-    - 260
+    - 1010
+    - 430
     rotation: 0
     state: enabled
 - name: compare
@@ -231,8 +231,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 1180
-    - 190
+    - 1200
+    - 340
     rotation: 0
     state: enabled
 - name: to_float
@@ -244,7 +244,7 @@ blocks:
     bus_structure: null
     coordinate:
     - 1330
-    - 190
+    - 350
     rotation: 0
     state: enabled
 - name: average
@@ -260,8 +260,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 1480
-    - 190
+    - 1470
+    - 330
     rotation: 0
     state: enabled
 - name: meter
@@ -285,7 +285,7 @@ blocks:
     bus_structure: null
     coordinate:
     - 1680
-    - 190
+    - 320
     rotation: 0
     state: enabled
 - name: picture
@@ -305,8 +305,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 800
-    - 40
+    - 760
+    - 170
     rotation: 0
     state: enabled
 - name: import_math
@@ -319,7 +319,7 @@ blocks:
     bus_structure: null
     coordinate:
     - 16
-    - 80
+    - 560
     rotation: 0
     state: enabled
 connections:

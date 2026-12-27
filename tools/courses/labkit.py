@@ -46,7 +46,7 @@ def lab(n, title, m=None, tool="", time="45 min", tested="", goal="", hand="", f
     LABS.append(dict(n=n, m=m or n, title=title, tool=tool, time=time, tested=tested, goal=md(goal), hand=md(hand) if hand else "", files=[dict(name=k, text=v.strip("\n") + "\n") for k, v in (files or {}).items()], links=[list(x) for x in links], steps=st, checks=C,
                      fixes=[[one(y) for y in x.split("::")] for x in fixes.strip().split("\n") if x.strip()], more=md(more) if more else "", sol=sol.strip("\n"), code=dict(intro=md(code["intro"]), start=code["start"].strip("\n") + "\n", test=code["test"].strip()) if code else None, project=project))
 def write(slug, setup=""):
-    d = ROOT / "content" / slug; d.mkdir(parents=True, exist_ok=True); (d / "labs.json").write_text(json.dumps(dict(labs=LABS, setup=md(setup)), ensure_ascii=False)); print(slug, len(LABS), "labs")
+    d = ROOT / "content" / slug; d.mkdir(parents=True, exist_ok=True); F = json.loads((d / "labfigs.json").read_text()) if (d / "labfigs.json").exists() else {}; [l.update(figs=F.get(str(l["n"]), [])) for l in LABS]; (d / "labs.json").write_text(json.dumps(dict(labs=LABS, setup=md(setup)), ensure_ascii=False)); print(slug, len(LABS), "labs")
 def pack(slug, name=None, skip=("solutions",)):
     """content/<slug>/<slug>_labs.zip with all files that students need, from tools/labs/<slug>"""
     import zipfile

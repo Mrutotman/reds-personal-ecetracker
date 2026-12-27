@@ -236,7 +236,7 @@ blocks:
     bus_structure: null
     coordinate:
     - 16
-    - 200
+    - 420
     rotation: 0
     state: enabled
 connections:

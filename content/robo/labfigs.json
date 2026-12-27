@@ -1,0 +1,105 @@
+{
+"1": [
+{
+"src": "../../content/robo/fig/lab1.webp",
+"cap": "The rover in the Gazebo window.",
+"pos": "a"
+},
+{
+"src": "../../content/robo/fig/lab1b.svg",
+"cap": "The wheels turn with different speed when the rover turns. The square ends where it started.",
+"pos": "b"
+}
+],
+"2": [
+{
+"src": "../../content/robo/fig/lab2.webp",
+"cap": "The rover and the post in Gazebo.",
+"pos": "a"
+},
+{
+"src": "../../content/robo/fig/lab2a2.svg",
+"cap": "Three frames. The lidar sees the point in its own frame, and you want it in the world frame.",
+"pos": "a"
+}
+],
+"3": [
+{
+"src": "../../content/robo/fig/lab3.webp",
+"cap": "The two-link arm in Gazebo.",
+"pos": "a"
+},
+{
+"src": "../../content/robo/fig/lab3a2.svg",
+"cap": "Given is the goal (x, y). Wanted are the two angles. The elbow could also be on the other side.",
+"pos": "a"
+}
+],
+"4": [
+{
+"src": "../../content/robo/fig/lab4.svg",
+"cap": "The level arm needs the most torque. The weights of links and load all pull down.",
+"pos": "a"
+},
+{
+"src": "../../content/robo/fig/lab4b.svg",
+"cap": "The gear trades speed for torque.",
+"pos": "b"
+}
+],
+"5": [
+{
+"src": "../../content/robo/fig/lab5.webp",
+"cap": "The table with the three blocks in Gazebo.",
+"pos": "a"
+},
+{
+"src": "../../content/robo/fig/lab5a2.svg",
+"cap": "From pixels to meters: the same angle at the camera, once in the image and once on the table.",
+"pos": "a"
+}
+],
+"6": [
+{
+"src": "../../content/robo/fig/lab6.webp",
+"cap": "The world with three rooms in Gazebo.",
+"pos": "a"
+},
+{
+"src": "../../content/robo/fig/lab6b.svg",
+"cap": "What a map looks like: free (white), wall (black), unknown (gray). The path of the planner keeps away from the walls.",
+"pos": "b"
+}
+],
+"7": [
+{
+"src": "../../content/robo/fig/lab7.svg",
+"cap": "Your controller: a model holds the weight, and the PID removes the rest of the error.",
+"pos": "a"
+},
+{
+"src": "../../content/robo/fig/lab7b.svg",
+"cap": "How to read your plots: too little Kd swings, a good setting comes to rest quickly.",
+"pos": "b"
+}
+],
+"8": [
+{
+"src": "../../content/robo/fig/lab8.svg",
+"cap": "The zones in front of the rover. Only points inside ±30° count.",
+"pos": "a"
+},
+{
+"src": "../../content/robo/fig/lab8a2.svg",
+"cap": "Your node sits between the driver and the wheels.",
+"pos": "a"
+}
+],
+"9": [
+{
+"src": "../../content/robo/fig/lab9.svg",
+"cap": "Everything comes together: your mission node talks with all parts of the last labs.",
+"pos": "a"
+}
+]
+}

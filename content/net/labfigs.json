@@ -1,0 +1,95 @@
+{
+"1": [
+{
+"src": "../../content/net/fig/lab1.webp",
+"cap": "The capture web.pcap in Wireshark: list of frames, details, and bytes.",
+"pos": "a"
+},
+{
+"src": "../../content/net/fig/lab1b.svg",
+"cap": "What the capture contains. Time runs from top to bottom.",
+"pos": "b"
+}
+],
+"2": [
+{
+"src": "../../content/net/fig/lab2.svg",
+"cap": "The two offices. You choose the subnets.",
+"pos": "a"
+},
+{
+"src": "../../content/net/fig/lab2b.svg",
+"cap": "VLSM: the largest network first. Each network starts where the one before it ends.",
+"pos": "b"
+}
+],
+"3": [
+{
+"src": "../../content/net/fig/lab3.svg",
+"cap": "Router on a stick: one cable to the router carries both VLANs.",
+"pos": "a"
+}
+],
+"4": [
+{
+"src": "../../content/net/fig/lab4.svg",
+"cap": "The square. Three links are fast, one is slow. Which way does OSPF choose from R1 to LAN 2?",
+"pos": "a"
+}
+],
+"5": [
+{
+"src": "../../content/net/fig/lab5.svg",
+"cap": "Two sites, two providers. The tunnel hides the providers from the LANs.",
+"pos": "a"
+},
+{
+"src": "../../content/net/fig/lab5b.svg",
+"cap": "One packet in the tunnel: the inner packet gets a second IP header.",
+"pos": "b"
+}
+],
+"6": [
+{
+"src": "../../content/net/fig/lab6.webp",
+"cap": "The capture wifi.pcap: each line is a beacon of one access point.",
+"pos": "a"
+},
+{
+"src": "../../content/net/fig/lab6b.svg",
+"cap": "An access point on channel 6 with 20 MHz also covers its neighbors. Which channels do not touch it?",
+"pos": "b"
+}
+],
+"7": [
+{
+"src": "../../content/net/fig/lab7.svg",
+"cap": "Traffic is checked where it enters the router: list “in” on each subinterface.",
+"pos": "a"
+},
+{
+"src": "../../content/net/fig/lab7b.svg",
+"cap": "How a router reads a list: from top to bottom, the first match decides.",
+"pos": "b"
+}
+],
+"8": [
+{
+"src": "../../content/net/fig/lab8.svg",
+"cap": "Voice packets leave every 20 ms. Different delays on the way are jitter.",
+"pos": "a"
+},
+{
+"src": "../../content/net/fig/lab8b.webp",
+"cap": "The capture voip.pcap after “Decode As RTP”.",
+"pos": "b"
+}
+],
+"9": [
+{
+"src": "../../content/net/fig/lab9.svg",
+"cap": "The office: four VLANs, one router, one line to the provider.",
+"pos": "a"
+}
+]
+}

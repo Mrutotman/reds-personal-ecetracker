@@ -26,6 +26,7 @@
       ${D.setup ? `<h2>Set up the tools</h2>${D.setup}` : ""}</div>`;
   }
   const GH = "https://github.com/Mrutotman/reds-personal-ecetracker/raw/main/";
+  const figs = (l, pos) => (l.figs || []).filter(f => f.pos === pos).map(f => `<div class="fig lb-fig"><img src="${esc(f.src)}" alt="${esc(f.cap)}" loading="lazy"><div class="figcap">${esc(f.cap)}</div></div>`).join("");
   function checkHtml(l, c, i) {
     const a = (peek(l.n).a || {})[i] || {}, cls = a.ok ? "right" : a.t ? "wrong" : "";
     let h = `<div class="lb-c ${cls}" data-i="${i}"><div class="lb-q"><b>${i + 1}.</b> ${c.q}</div>`;
@@ -40,13 +41,13 @@
     const p = peek(l.n), i = D.indexOf(l), prev = D[i - 1], next = D[i + 1];
     return `<div class="lb-page" data-n="${l.n}"><div class="secno">${l.project ? "Final project" : `Lab ${l.n} of ${D.filter(x => !x.project).length} · <a href="#m${l.m}">Module ${l.m}</a>`}</div><h1>${l.title}</h1>
       <p class="lb-meta"><span>${esc(l.tool)}</span><span>${esc(l.time)}</span><span>${esc(l.tested)}</span></p>
-      <div class="box box-tip"><div class="box-title">Goal</div><div class="box-body">${l.goal}</div></div>
+      <div class="box box-tip"><div class="box-title">Goal</div><div class="box-body">${l.goal}</div></div>${figs(l, "a")}
       ${l.hand ? `<h2>Compute first</h2>${l.hand}` : ""}
       ${l.files.length || l.links.length ? `<h2>Files and tools</h2>` : ""}
       ${l.links.length ? `<p class="lb-act" style="flex-wrap:wrap">${l.links.map(x => /\.zip$/.test(x[1]) ? `<a class="btn small" href="${esc(x[1])}" download="${esc(x[1].split("/").pop())}" data-lb="zip">${esc(x[0])} ↓</a>` : `<a class="btn small" href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])} ↗</a>`).join(" ")}</p>` : ""}
       ${l.links.filter(x => /\.zip$/.test(x[1])).map(x => `<p class="mini lb-zip" aria-live="polite">No download? <a href="${GH + esc(x[1].replace(/^[./]+/, ""))}" target="_blank" rel="noopener">Get the same file from GitHub</a>. In Messenger or Facebook, open this page in Chrome or Safari first.</p>`).join("")}
       ${l.files.map((f, k) => `<details class="lb-file" ${k ? "" : "open"}><summary><code>${esc(f.name)}</code></summary><div class="lb-act"><button type="button" class="btn small" data-lb="copy" data-f="${k}">Copy</button><button type="button" class="btn small" data-lb="dl" data-f="${k}">Download</button><span class="note" aria-live="polite"></span></div><pre tabindex="0"><code>${esc(f.text)}</code></pre></details>`).join("")}
-      <h2>${l.project ? "Checklist" : "Steps"}</h2><ol class="lb-steps">${l.steps.map((s, k) => `<li><label><input type="checkbox" data-lb="step" data-k="${k}" ${(p.s || {})[k] ? "checked" : ""}><span>${s}</span></label></li>`).join("")}</ol>
+      <h2>${l.project ? "Checklist" : "Steps"}</h2><ol class="lb-steps">${l.steps.map((s, k) => `<li><label><input type="checkbox" data-lb="step" data-k="${k}" ${(p.s || {})[k] ? "checked" : ""}><span>${s}</span></label></li>`).join("")}</ol>${figs(l, "b")}
       ${l.code ? `<h2>Write the code</h2>${l.code.intro}<div class="lb-code"><textarea spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Your code" rows="${Math.min(26, l.code.start.split("\n").length + 3)}">${esc(p.code == null ? l.code.start : p.code)}</textarea>
         <div class="lb-act"><button type="button" class="btn solid small" data-lb="run">Run the tests</button><button type="button" class="btn small" data-lb="restart">Start over</button></div><div class="lb-out" aria-live="polite">${p.cok ? '<div class="lb-fb ok"><b>✓ All tests passed.</b></div>' : ""}</div></div>` : ""}
       <h2>Check your results</h2><p class="mini">Type numbers in the unit shown. 2.5e-3 is fine.</p><div class="lb-checks">${l.checks.map((c, k) => checkHtml(l, c, k)).join("")}</div>
@@ -148,7 +149,7 @@
 .lb-file{border:1px solid var(--rule);border-radius:8px;padding:8px 12px;margin:10px 0}.lb-file summary{cursor:pointer}.lb-file pre,.lb-code textarea{background:#1f2430;color:#e8eaf0;border-radius:6px;padding:10px 12px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow:auto;max-height:460px;tab-size:2}
 .lb-file pre code{background:none;color:inherit;padding:0;font:inherit;white-space:pre}.lb-code textarea{width:100%;box-sizing:border-box;border:1px solid var(--rule);resize:vertical;white-space:pre;max-height:none}
 .lb-page p code,.lb-page li code,.lb-page td code,.lb-q code,.lb-fb code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88em;background:rgba(127,127,127,.16);border-radius:4px;padding:0 4px;overflow-wrap:anywhere}
-.lb-act{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.lb-steps{padding-left:26px}.lb-steps li{margin:7px 0}.lb-steps label{display:flex;gap:9px;align-items:flex-start;cursor:pointer}.lb-steps p{margin:0 0 6px}.lb-steps table{margin:4px 0 8px}.lb-steps input{flex:none;width:17px;height:17px;margin-top:4px}
+.lb-act{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.lb-fig img{max-width:min(100%,620px)}.lb-steps{padding-left:26px}.lb-steps li{margin:7px 0}.lb-steps label{display:flex;gap:9px;align-items:flex-start;cursor:pointer}.lb-steps p{margin:0 0 6px}.lb-steps table{margin:4px 0 8px}.lb-steps input{flex:none;width:17px;height:17px;margin-top:4px}
 .lb-c{border:1px solid var(--rule);border-left:4px solid var(--rule);border-radius:6px;padding:10px 12px;margin:10px 0}.lb-c.right{border-left-color:var(--green)}.lb-c.wrong{border-left-color:var(--red)}
 .lb-in{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}.lb-in input{font:inherit;width:9em;max-width:100%;padding:6px 9px;border:1px solid var(--muted);border-radius:6px;background:var(--paper);color:inherit;font-size:16px}
 .lb-fb{margin-top:8px}.lb-fb.ok b:first-child{color:var(--green)}.lb-fb.no>b:first-child{color:var(--red)}.lb-test.ok{color:var(--green)}.lb-test.no{color:var(--red)}.lb-test .mini{color:inherit}
