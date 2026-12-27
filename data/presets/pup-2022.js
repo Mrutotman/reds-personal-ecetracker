@@ -373,7 +373,7 @@
     ["Energy storage", []],
     ["Power electronics and grid integration", []],
     ["Economics and the Renewable Energy Act (RA 9513)", []]]},
-  { code: "ECEN 453", title: "Robotics Technology", y: 4, s: 1, units: 4, pre: ["ECEN 353"], kind: "board", elective: true, pair: "instr", modules: [
+  { code: "ECEN 453", title: "Robotics Technology", y: 4, s: 1, units: 4, pre: ["ECEN 353"], kind: "board", elective: true, pair: "instr", content: "robo", reviewer: { path: "reviewers/robo/index.html", key: "robo-tracker-v1" }, modules: [
     ["Robot types, anatomy and specifications", []],
     ["Coordinate frames and transformations", []],
     ["Forward and inverse kinematics", []],
