@@ -14,7 +14,10 @@ def md(t):
     while i < len(L):
         s = L[i].strip()
         if not s: i += 1; continue
-        if s.startswith("$ "): out.append(f"\\[{s[2:]}\\]"); i += 1; continue
+        if s.startswith("$ "):
+            R = []
+            while i < len(L) and L[i].strip().startswith("$ "): R.append(L[i].strip()[2:]); i += 1
+            out += ["\\[\\begin{aligned}" + "\\\\[4pt] ".join(r if "&" in r else "&" + r for r in R) + "\\end{aligned}\\]"] if len(R) > 1 or "&" in R[0] else [f"\\[{R[0]}\\]"]; continue
         if s[0] == "|":
             R = []
             while i < len(L) and L[i].strip().startswith("|"): R.append([inl(x.strip()) for x in L[i].strip().strip("|").split("|")]); i += 1

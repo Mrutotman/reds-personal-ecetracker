@@ -2,7 +2,7 @@ from kit import *
 from aic_core import eng, E_
 c = Course("robo", "ECEN 453", "Robotics Technology",
            "Open references: open course notes on robotics; ROS 2 documentation; overviews of ISO 10218 and ISO/TS 15066",
-           "A hands-on course: move a robot arm with your own kinematics, plan a path, tune a motor and find objects in an image. Eight labs and one final project.", 453, "RB")
+           "A hands-on course with the real tools: drive a rover and an arm in ROS 2 and Gazebo, find objects with OpenCV, build maps and navigate with Nav2. Eight labs and one final project.", 453, "RB")
 ENV.update(eng=eng)
 def d2(x): return f"{x:.4g}".replace("-", "−")
 def pool(right, W, f=str):

@@ -105,6 +105,7 @@ if (fs.existsSync(LJ)) {
   const L = JSON.parse(fs.readFileSync(LJ, "utf8")), h = html, ver = (out.match(/final-bar\.js\?v=([\d.]+)/) || [])[1];
   for (const l of L.labs) { l.title = h(l.title); l.goal = h(l.goal); l.hand = h(l.hand); l.more = h(l.more); l.steps = l.steps.map(h); l.fixes = l.fixes.map(f => f.map(h));
     for (const c of l.checks) { c.q = h(c.q); c.why = h(c.why); c.hint = h(c.hint); if (c.ch) c.ch = c.ch.map(h); if (c.exp) c.exp = h(c.exp); } if (l.code) l.code.intro = h(l.code.intro); }
+  if (JSON.stringify(L).includes("katex-error")) throw new Error("labs: a formula does not render");
   fs.writeFileSync(path.join(ROOT, "content", slug, "labs.js"), `window.LABS = ${JSON.stringify(L.labs)}; window.LABS.setup = ${JSON.stringify(h(L.setup || ""))};\n`);
   out = out.replace("</body>", `<script src="../../content/${slug}/labs.js?v=${ver}"></script><script src="../../assets/labs.js?v=${ver}"></script>\n</body>`);
   console.log("labs:", L.labs.length, "checks:", L.labs.reduce((a, l) => a + l.checks.length, 0));

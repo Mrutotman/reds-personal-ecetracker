@@ -1,682 +1,310 @@
-"""Labs of ECEN 453. Everything runs in the page (assets/labs.js). Numbers were computed with the solutions below."""
+"""Labs of ECEN 453 with ROS 2 Humble and Gazebo Fortress. Sources: tools/labs/robo. All labs were run with ROS 2 Humble (RoboStack) and Gazebo Fortress 6.16."""
 from labkit import *
-P = "In the page"; T = "Tested in the page"
+import zipfile
+D = ROOT / "tools" / "labs" / "robo"; K = D / "robo_labs"
+st = lambda n: {n + ".py": (K / "robo_labs" / (n + ".py")).read_text()}; so = lambda n: (D / "solutions" / (n + ".py")).read_text()
+T = "Tested in ROS 2 Humble with Gazebo Fortress"; R = "ROS 2, Gazebo"
+ZIP = ("Download the package robo_labs (zip)", "../../content/robo/robo_labs.zip")
+L = lambda *a: [ZIP, *a]
+def pack():
+    z = zipfile.ZipFile(ROOT / "content" / "robo" / "robo_labs.zip", "w", zipfile.ZIP_DEFLATED)
+    for f in sorted(K.rglob("*")):
+        if f.is_file() and "__pycache__" not in f.parts: i = zipfile.ZipInfo(str(f.relative_to(D)), (2026, 12, 27, 0, 0, 0)); i.compress_type = zipfile.ZIP_DEFLATED; z.writestr(i, f.read_bytes())
+    z.close()
 SETUP = r"""
-**You need only this page.** You write short JavaScript functions, and the page moves a simulated robot with them. The formulas are the same in Python, C++ and on a real controller.
+These labs use the **real tools of robotics**: ROS 2 Humble, Gazebo, RViz, OpenCV, ros2_control, SLAM Toolbox and Nav2. You write ROS 2 nodes in Python. They drive a simulated rover and a simulated arm.
 
-**Angles:** every lab says if it wants degrees or radians. `Math.cos` and `Math.atan2` work with radians. Two helpers are often given: `rad(d)` and `deg(r)`.
+**You need a computer with Ubuntu 22.04.** On Windows 10 or 11, install it inside Windows with `wsl --install -d Ubuntu-22.04` (WSL 2 shows the Gazebo window too). 8 GB of memory is enough. A phone can only read the pages.
 
-**If you want to go on:** ROS 2 with Gazebo is free and runs on Ubuntu. I did not test the labs there.
-"""
-R2 = [("ROS 2 documentation", "https://docs.ros.org/")]
-lab(1, "Choose a robot for a job", tool=P, tested=T,
-goal="Compute the load, the wrist torque and the grip force of a pick-and-place job, then let your program find the cheapest robot that can do it.",
-hand=r"""
-A 3 kg part is held by a 1.6 kg gripper. The common center is 0.12 m from the flange. The arm accelerates with 10 m/s²:
-$ \tau=(3+1.6)(9.81+10)(0.12)
-Also compute the force of each finger: μ = 0.3, safety factor 2, two contact faces.""",
-steps="""
-1. Compute the wrist torque and the finger force by hand.
-2. Write `wrist(mPart, mGrip, a, r)`: the torque in N·m, with the acceleration.
-3. Write `grip(mPart, a, mu, s)`: the force of one finger.
-4. Write `choose(robots, job)`: the name of the cheapest robot that has enough payload, reach and wrist torque. Return `null` if there is none.
-5. Use 10% reserve for the reach: the robot must reach `1.1 * job.reach`.
-6. Run the tests. Which robot is chosen, and which number excluded the cheaper ones?""",
-code=dict(intro="A robot is an object: `{ name, payload, reach, torque, price }`. A job is `{ mPart, mGrip, a, r, reach }`.", start='''
-function wrist(mPart, mGrip, a, r) {
-  return mPart * 9.81 * r;        // TODO: gripper and acceleration
-}
-
-function grip(mPart, a, mu, s) {
-  return 0;                       // TODO
-}
-
-function choose(robots, job) {
-  // TODO: test payload, reach, torque; then the lowest price
-  return robots[0].name;
-}
-''', test=r'''
-const R = [{ name: "A5", payload: 5, reach: 0.9, torque: 8, price: 900 }, { name: "B7", payload: 7, reach: 0.7, torque: 16, price: 1100 }, { name: "C7", payload: 7, reach: 1.1, torque: 10, price: 1200 }, { name: "D10", payload: 10, reach: 1.3, torque: 22, price: 1700 }, { name: "E12", payload: 12, reach: 1.4, torque: 30, price: 1600 }];
-test("wrist torque of the hand example", near(wrist(3, 1.6, 10, .12), 10.93512, 1e-4), "you got " + show(wrist(3, 1.6, 10, .12)));
-test("wrist torque without acceleration", near(wrist(2, 1, 0, .2), 5.886, 1e-4), "you got " + show(wrist(2, 1, 0, .2)));
-test("finger force of the hand example", near(grip(3, 10, .3, 2), 198.1, 1e-3), "you got " + show(grip(3, 10, .3, 2)));
-const J = (o, w, d) => { const g = choose(R.slice(), { mPart: 1, mGrip: 1, a: 5, r: .1, reach: .6, ...o }); test(d, g === w, "you chose " + show(g) + ", expected " + show(w)); };
-J({}, "A5", "a light job: the cheapest robot is enough"); J({ mPart: 3, mGrip: 1.6, a: 10, r: .12, reach: .85 }, "E12", "3 kg part, 0.85 m, 10 m/s²: the torque decides"); J({ mPart: 4.5, mGrip: 1.5, a: 2, r: .1, reach: .95 }, "C7", "4.5 kg part, 0.95 m: payload and reach decide"); J({ reach: .85 }, "C7", "0.85 m needs 0.935 m of reach"); J({ mPart: 15 }, null, "a 15 kg part: no robot can do it");
-'''),
-checks=r"""
-num :: Wrist torque of the hand example :: 10.9 :: 1 :: N·m :: 4.6 · 19.81 · 0.12. :: Part and gripper.
-num :: Force of each finger :: 198 :: 1 :: N :: 3 · 19.81 · 2/(0.3 · 2). :: The gripper mass does not count here.
-mc :: Robot C7 has enough payload (7 kg) and reach for the 3 kg part. Why is it not chosen? :: Its wrist torque of 10 N·m is too small :: It is too slow :: It is too cheap :: Its gripper is too long :: 10.9 > 10.
-mc :: You cannot change the robot. What makes the wrist torque smaller? :: A shorter and lighter gripper :: A larger finger force :: A longer cable :: A smaller reach :: Mass times distance.
-""", fixes="""
-The torque is too small :: Use `(9.81 + a)` and both masses.
-`choose` returns D10 and not E12 :: E12 is cheaper, although it is stronger. Compare the prices, not the order.
-No robot gives an error :: Return `null` when the list is empty.
-""", sol='''
-function wrist(mPart, mGrip, a, r) {
-  return (mPart + mGrip) * (9.81 + a) * r;
-}
-
-function grip(mPart, a, mu, s) {
-  return mPart * (9.81 + a) * s / (mu * 2);
-}
-
-function choose(robots, job) {
-  const t = wrist(job.mPart, job.mGrip, job.a, job.r);
-  const ok = robots.filter(b =>
-    b.payload >= job.mPart + job.mGrip &&
-    b.reach >= 1.1 * job.reach &&
-    b.torque >= t);
-  if (ok.length === 0) return null;
-  ok.sort((a, b) => a.price - b.price);
-  return ok[0].name;
-}
-''', more="Take the data sheets of three real robots (UR5e, a SCARA, a small 6-axis arm), put them in the list, and choose one for a job at your school.")
-
-lab(2, "Move points between frames", tool=P, tested=T,
-goal="Write the small library that every robot program needs: apply, combine and invert a transform. Then move a point from the camera to the robot.",
-hand=r"""
-A frame in the plane is `[x, y, angle]`. The camera sits at (500, 200) mm and is turned by 90°. It sees a part at (120, 40):
-$ x=500+120\cos90^\circ-40\sin90^\circ
-Compute x and y.""",
-steps="""
-1. Do the example by hand.
-2. Write `apply(T, p)`: the point p of the frame T, seen from outside.
-3. Write `compose(A, B)`: frame B is given in frame A. The result is B seen from outside. The origin of B is a point, and the angles add.
-4. Write `invert(T)`: use the formula −Rᵀt, or test with `compose(T, invert(T))`.
-5. Run the tests.
-6. The last test is a real chain: base, flange, camera, part.""",
-code=dict(intro="Angles are in **degrees** in the frames. `rad` and `deg` are given. `const [x, y, a] = T;` takes a list apart.", start='''
-const rad = d => d * Math.PI / 180;
-
-function apply(T, p) {
-  const [x, y, a] = T;
-  return [x + p[0], y + p[1]];       // TODO: rotation
-}
-
-function compose(A, B) {
-  return [A[0] + B[0], A[1] + B[1], A[2] + B[2]];   // TODO
-}
-
-function invert(T) {
-  return [-T[0], -T[1], -T[2]];      // TODO
-}
-''', test=r'''
-const ok = (a, b) => Array.isArray(a) && a.length === b.length && b.every((v, i) => i === 2 ? Math.abs((((a[i] - v + 180) % 360) + 360) % 360 - 180) < 1e-6 : Math.abs(a[i] - v) < 1e-6), s = a => Array.isArray(a) ? show(a.map(v => +(+v).toFixed(4))) : show(a);
-const t = (n, g, w) => test(n, ok(g, w), "you got " + s(g) + ", expected " + s(w));
-t("hand example: camera to robot", apply([500, 200, 90], [120, 40]), [460, 320]); t("no rotation: only a shift", apply([10, 20, 0], [1, 2]), [11, 22]); t("30°: the point (100, 0)", apply([0, 0, 30], [100, 0]), [86.60254037844388, 49.99999999999999]);
-t("compose two frames", compose([100, 0, 90], [50, 0, 90]), [100, 50, 180]); t("the order matters", compose([50, 0, 90], [100, 0, 90]), [50, 100, 180]);
-t("invert (300, 100, 90°)", invert([300, 100, 90]), [-100, 300, -90]); const T0 = [123, -45, 37]; t("T times its inverse is (0, 0, 0)", compose(T0, invert(T0)), [0, 0, 0]);
-t("base, flange (400, 100, 30°), camera (60, 0, −90°), part (25, 80)", apply(compose([400, 100, 30], [60, 0, -90]), [25, 80]), [400 + 140 * Math.cos(Math.PI / 6) + 25 * Math.sin(Math.PI / 6), 100 + 140 * Math.sin(Math.PI / 6) - 25 * Math.cos(Math.PI / 6)]);
-'''),
-checks=r"""
-num :: x of the part for the robot (hand example) :: 460 :: 0.5 :: mm :: 500 + 0 − 40. :: cos 90° = 0, sin 90° = 1.
-num :: y of the part for the robot :: 320 :: 0.5 :: mm :: 200 + 120 + 0. :: y = ty + x·sin + y·cos.
-mc :: You have the frame of the table in the robot frame. You want a robot point in table coordinates. What do you use? :: `apply(invert(T), p)` :: `apply(T, p)` :: `compose(T, T)` :: `invert(p)` :: From the other side.
-mc :: Your camera calibration has an error of 1° only. How large is the error at a part 500 mm from the camera origin? :: About 9 mm :: About 1 mm :: About 0.1 mm :: About 50 mm :: 500 · 0.01745.
-""", fixes="""
-90° gives strange numbers :: Convert to radians: `Math.cos(rad(a))`.
-compose is right without rotation only :: The origin of B is a point in A: use `apply(A, [B[0], B[1]])`.
-invert has one wrong sign :: x' = −(x·cos + y·sin), y' = −(−x·sin + y·cos).
-""", sol='''
-const rad = d => d * Math.PI / 180;
-
-function apply(T, p) {
-  const [x, y, a] = T, c = Math.cos(rad(a)), s = Math.sin(rad(a));
-  return [x + p[0] * c - p[1] * s, y + p[0] * s + p[1] * c];
-}
-
-function compose(A, B) {
-  const [x, y] = apply(A, [B[0], B[1]]);
-  return [x, y, A[2] + B[2]];
-}
-
-function invert(T) {
-  const [x, y, a] = T, c = Math.cos(rad(a)), s = Math.sin(rad(a));
-  return [-(x * c + y * s), -(-x * s + y * c), -a];
-}
-''', more="Do the same in 3D with 4 × 4 matrices. In ROS 2, `tf2_echo` shows the same numbers.")
-
-T3 = r"""
-if (typeof fk !== "function" || typeof ik !== "function") { test("fk() and ik() are functions", false); return; }
-const D = Math.PI / 180, F = (a, b) => [300 * Math.cos(a * D) + 250 * Math.cos((a + b) * D), 300 * Math.sin(a * D) + 250 * Math.sin((a + b) * D)], s = a => Array.isArray(a) ? show(a.map(v => +(+v).toFixed(2))) : show(a), d = (a, b) => Array.isArray(a) ? Math.hypot(a[0] - b[0], a[1] - b[1]) : 1e9;
-for (const [a, b] of [[0, 0], [30, 60], [90, -45]]) test(`fk(${a}, ${b})`, d(fk(a, b), F(a, b)) < 1e-6, "you got " + s(fk(a, b)) + ", expected " + s(F(a, b)));
-const chk = (p, now, txt) => { const q = ik(p[0], p[1], now); test(txt, Array.isArray(q) && d(F(...q), p) < .01, "angles " + s(q) + (Array.isArray(q) ? ", this reaches " + s(F(...q)) : "")); return q; };
-chk([300, 250], [0, 90], "ik(300, 250) reaches the point"); chk([-200, 350], [90, 60], "ik(−200, 350) reaches the point"); const a = chk([300, 250], [10, 80], "near (10°, 80°)"), b = chk([300, 250], [70, -80], "near (70°, −80°)"); test("it takes the elbow that is near the present angles", Array.isArray(a) && Array.isArray(b) && a[1] > 0 && b[1] < 0, `θ2 = ${s([a && a[1], b && b[1]])}`);
-test("too far: (600, 0) gives null", ik(600, 0, [0, 0]) === null, "you got " + s(ik(600, 0, [0, 0]))); test("too near: (20, 0) gives null", ik(20, 0, [0, 0]) === null, "you got " + s(ik(20, 0, [0, 0])));
-let q = [0, 90], worst = 0, jump = 0; const X = [], Y = []; for (let k = 0; k <= 72; k++) { const p = [300 + 100 * Math.cos(k * 5 * D), 150 + 100 * Math.sin(k * 5 * D)], n = ik(p[0], p[1], q); if (!Array.isArray(n)) { worst = 1e9; break; } const r = F(...n); worst = Math.max(worst, d(r, p)); if (k) jump = Math.max(jump, Math.abs(n[0] - q[0]), Math.abs(n[1] - q[1])); q = n; X.push(r[0]); Y.push(r[1]); }
-test("the tool draws a circle (error below 0.01 mm)", worst < .01, "error " + show(worst) + " mm"); test("without a jump of the elbow", worst < 1 && jump < 15, "largest step " + show(jump) + "°"); if (X.length > 2) plot({ x: X, y: Y, xl: "x in mm; line: path of the tool (y in mm)" });
-"""
-lab(3, "Solve the inverse kinematics of an arm", tool=P, time="75 min", tested=T,
-goal="Write the function that turns a point into two joint angles, with the right elbow, and let the arm draw a circle.",
-hand=r"""
-The arm has \(L_1\) = 300 mm and \(L_2\) = 250 mm. For the point (300, 250):
-$ \cos\theta_2=\frac{300^2+250^2-300^2-250^2}{2(300)(250)}=0
-Find both solutions (θ₁, θ₂).""",
-steps="""
-1. Find both solutions for (300, 250) by hand.
-2. Write `fk(t1, t2)` in degrees. Test it before you go on.
-3. Write `ik(x, y, now)`. First compute cos θ₂. If it is outside of −1 to 1, return `null`.
-4. Compute both solutions: θ₂ positive and θ₂ negative. Each one has its own θ₁.
-5. Return the solution that is nearer to `now` (the present angles).
-6. Run the tests. The arm draws a circle, and the plot shows the real path.
-7. Move the circle to the center (450, 200) in your head: which part can the arm not reach?""",
-code=dict(intro="All angles are in **degrees**. `Math.atan2(y, x)` gives radians.", start='''
-const L1 = 300, L2 = 250;
-const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
-
-function fk(t1, t2) {
-  return [L1 * Math.cos(rad(t1)), L1 * Math.sin(rad(t1))];   // TODO: link 2
-}
-
-function ik(x, y, now) {
-  const c2 = (x * x + y * y - L1 * L1 - L2 * L2) / (2 * L1 * L2);
-  // TODO: reach, two solutions, choose the near one
-  return [0, 0];
-}
-''', test=T3),
-checks=r"""
-num :: θ₁ of the solution with θ₂ = +90° for the point (300, 250) :: 0 :: 0 :: ° :: Link 1 lies on the x axis, link 2 goes up. :: atan2(250, 300) − atan2(250, 300).
-num :: θ₁ of the solution with θ₂ = −90° :: 79.6 :: 1 :: ° :: 39.8 + 39.8. :: atan2(y, x) + atan2(L₂, L₁).
-num :: Largest distance that this arm can reach :: 550 :: 0 :: mm :: 300 + 250. :: Stretched arm.
-mc :: The circle would pass through a point at 549 mm. What happens to the joint speeds there? :: They get very large: near a singular point :: They get zero :: They stay constant :: They change the sign only :: sin θ₂ is near 0.
-mc :: Rounding gives c2 = 1.0000000002 for a point exactly at the border. What is good code? :: Allow a tiny error, then limit c2 to 1 :: Return null always :: Use degrees :: Add 1 mm to y :: Math.min(1, c2).
-""", fixes="""
-fk(30, 60) is wrong :: The second link has the angle t1 + t2.
-θ₁ is wrong for the negative elbow :: Use the sine of the **signed** θ₂ in the second atan2.
-The elbow jumps on the circle :: Compare both solutions with `now`: sum of the absolute differences.
-""", sol='''
-const L1 = 300, L2 = 250;
-const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
-
-function fk(t1, t2) {
-  return [L1 * Math.cos(rad(t1)) + L2 * Math.cos(rad(t1 + t2)),
-          L1 * Math.sin(rad(t1)) + L2 * Math.sin(rad(t1 + t2))];
-}
-
-function ik(x, y, now) {
-  let c2 = (x * x + y * y - L1 * L1 - L2 * L2) / (2 * L1 * L2);
-  if (Math.abs(c2) > 1 + 1e-9) return null;
-  c2 = Math.max(-1, Math.min(1, c2));
-  const sols = [1, -1].map(s => {
-    const t2 = s * Math.acos(c2);
-    const t1 = Math.atan2(y, x) - Math.atan2(L2 * Math.sin(t2), L1 + L2 * Math.cos(t2));
-    let a = deg(t1);
-    while (a - now[0] > 180) a -= 360;
-    while (a - now[0] < -180) a += 360;
-    return [a, deg(t2)];
-  });
-  const cost = q => Math.abs(q[0] - now[0]) + Math.abs(q[1] - now[1]);
-  return cost(sols[0]) <= cost(sols[1]) ? sols[0] : sols[1];
-}
-''', more="Build the arm from two RC servos and cardboard, and send your angles to an Arduino or ESP32.")
-
-T4 = r"""
-if (typeof need !== "function" || typeof select !== "function") { test("need() and select() are functions", false); return; }
-const n = need(1.5, .8, .4, 6) || {}; test("holding torque of the arm: 7.456 N·m", near(n.hold, (1.5 * .4 + .8 * .2) * 9.81, 1e-4), "you got " + show(n.hold)); const J = 1.5 * .16 + .8 * .16 / 3; test("inertia of the arm: 0.2827 kg·m²", near(n.J, J, 1e-4), "you got " + show(n.J)); test("peak torque with 6 rad/s²: 9.152 N·m", near(n.peak, n.hold + J * 6, 1e-6) && near(n.peak, 9.1516, 1e-3), "you got " + show(n.peak));
-const M = [{ name: "M1", torque: .15, rpm: 4000, price: 20 }, { name: "M2", torque: .3, rpm: 3000, price: 35 }, { name: "M3", torque: .6, rpm: 3000, price: 60 }], G = [{ name: "G20", ratio: 20, eff: .9, price: 25 }, { name: "G50", ratio: 50, eff: .8, price: 40 }, { name: "G100", ratio: 100, eff: .7, price: 70 }];
-const s = (t, r, w, d) => { const g = select(M, G, t, r); test(d, show(g) === show(w), "you chose " + show(g) + ", expected " + show(w)); };
-s(9.15, 40, ["M2", "G50"], "9.15 N·m at 40 rpm, with 30% reserve"); s(2, 100, ["M1", "G20"], "2 N·m at 100 rpm: the cheapest pair"); s(9, 120, null, "9 N·m at 120 rpm: too much for all pairs"); s(8, 110, ["M3", "G20"], "8 N·m at 110 rpm"); s(20, 25, ["M3", "G100"], "20 N·m at 25 rpm");
-"""
-lab(4, "Choose a motor and a gear for a joint", tool=P, time="60 min", tested=T,
-goal="Compute what a robot joint needs at its worst position, then let your program search the cheapest motor and gear from a small catalog.",
-hand=r"""
-An arm of 0.4 m has a mass of 0.8 kg (center in the middle) and holds 1.5 kg at its end:
-$ \tau_{hold}=9.81\left(1.5(0.4)+0.8(0.2)\right)
-$ J=1.5(0.4)^2+\frac{0.8(0.4)^2}{3}
-Compute both, and the peak torque for an acceleration of 6 rad/s².""",
-steps="""
-1. Do the calculation.
-2. Write `need(m, mArm, L, alpha)`: it returns `{ hold, J, peak }`.
-3. Write `select(motors, gears, torque, rpm)`. Try all pairs. A pair is good when:
-4. the torque at the output is at least **1.3 times** the needed torque (motor torque · ratio · efficiency), and
-5. the speed at the output (motor rpm / ratio) is at least the needed speed.
-6. Return the names of the cheapest pair, for example `["M1", "G20"]`, or `null`.
-7. Run the tests. Look at the pair M1 with G100: why is it not good for 9.15 N·m at 40 rpm?""",
-code=dict(intro="Two loops go through all pairs: `for (const m of motors) for (const g of gears) { ... }`.", start='''
-function need(m, mArm, L, alpha) {
-  const hold = m * 9.81 * L;            // TODO: mass of the arm
-  const J = 0;                          // TODO
-  return { hold, J, peak: hold };       // TODO
-}
-
-function select(motors, gears, torque, rpm) {
-  // TODO: try all pairs, keep the cheapest good one
-  return [motors[0].name, gears[0].name];
-}
-''', test=T4),
-checks=r"""
-num :: Holding torque :: 7.46 :: 1 :: N·m :: 9.81 · 0.76. :: Two masses, two distances.
-num :: Peak torque with 6 rad/s² :: 9.15 :: 1 :: N·m :: 7.456 + 0.2827 · 6. :: Hold + J·α.
-num :: Output torque of M1 (0.15 N·m) with G100 (efficiency 0.7) :: 10.5 :: 1 :: N·m :: It is above 9.15, but below 1.3 · 9.15 = 11.9. :: Torque · ratio · efficiency.
-num :: Current of a motor with kt = 0.05 N·m/A that gives 0.24 N·m :: 4.8 :: 1 :: A :: 0.24/0.05. :: I = τ/kt.
-mc :: The arm hangs straight down. How large is the holding torque? :: Zero :: 7.46 N·m :: 3.7 N·m :: The peak value :: The horizontal distance is 0.
-""", fixes="""
-J is too large :: A rod turning about its end has m·L²/3.
-The first pair is always chosen :: Test both conditions with `&&`, then compare the price with the best one so far.
-No pair gives an error :: Begin with `let best = null`.
-""", sol='''
-function need(m, mArm, L, alpha) {
-  const hold = 9.81 * (m * L + mArm * L / 2);
-  const J = m * L * L + mArm * L * L / 3;
-  return { hold, J, peak: hold + J * alpha };
-}
-
-function select(motors, gears, torque, rpm) {
-  let best = null, cost = Infinity;
-  for (const m of motors) for (const g of gears) {
-    const t = m.torque * g.ratio * g.eff, n = m.rpm / g.ratio;
-    if (t >= 1.3 * torque && n >= rpm && m.price + g.price < cost) {
-      cost = m.price + g.price;
-      best = [m.name, g.name];
-    }
-  }
-  return best;
-}
-''', more="Add the inertia of the motor and the ratio J_load/(N²·J_motor) as a third test. It should be below 10.")
-
-T5 = r"""
-if (typeof find !== "function") { test("find() is a function", false); return; }
-const mk = (rects, noise) => { const I = Array.from({ length: 24 }, (_, y) => Array.from({ length: 32 }, (_, x) => 40 + (x * 7 + y * 13) % 9)); for (const [x0, y0, w, h] of rects) for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) I[y][x] = 200 + (x + y) % 5; for (const [x, y] of noise || []) I[y][x] = 230; return I; };
-const s = a => show(Array.isArray(a) ? a.map(o => o && typeof o === "object" ? { x: +(+o.x).toFixed(2), y: +(+o.y).toFixed(2), area: o.area } : o) : a), eq = (g, w) => Array.isArray(g) && g.length === w.length && w.every(b => g.some(a => a && Math.abs(a.x - b.x) < 1e-6 && Math.abs(a.y - b.y) < 1e-6 && a.area === b.area)), t = (n, g, w) => test(n, eq(g, w), "you got " + s(g) + ", expected " + s(w));
-t("one part of 6 x 4 pixels", find(mk([[10, 5, 6, 4]])), [{ x: 12.5, y: 6.5, area: 24 }]); t("an empty table", find(mk([])), []); t("two parts", find(mk([[2, 2, 5, 5], [20, 12, 8, 3]])), [{ x: 4, y: 4, area: 25 }, { x: 23.5, y: 13, area: 24 }]); t("dust (single bright pixels) is ignored", find(mk([[8, 8, 5, 5]], [[1, 1], [30, 20], [25, 3]])), [{ x: 10, y: 10, area: 25 }]); t("a part in the corner", find(mk([[0, 0, 4, 4]])), [{ x: 1.5, y: 1.5, area: 16 }]);
-if (typeof toRobot !== "function") { test("toRobot() is a function", false); return; } const r = toRobot(12.5, 6.5); test("pixel (12.5, 6.5) is robot (270, 175) mm", Array.isArray(r) && near(r[0], 270, 1e-6) && near(r[1], 175, 1e-6), "you got " + show(r));
-"""
-lab(5, "Find parts in a camera image", tool=P, time="75 min", tested=T,
-goal="Write a small vision program: threshold, connected areas, center. Then give the robot the position in millimeters.",
-hand=r"""
-The camera looks straight down. One pixel is 4 mm. The pixel (0, 0) is at the robot position (220, 201) mm. Image x goes along robot x, but image y grows **down**, against robot y:
-$ x_r=220+4x\qquad y_r=201-4y
-Compute the robot position for the pixel (12.5, 6.5).""",
-steps="""
-1. Do the calculation.
-2. The image is a list of rows: `img[y][x]` is a number from 0 (black) to 255 (white).
-3. A pixel belongs to a part when it is brighter than 120.
-4. Write `find(img)`: go through all pixels. At a new bright pixel, collect all connected bright pixels (up, down, left, right).
-5. For each area, compute the number of pixels and the center. Drop areas below 5 pixels.
-6. Write `toRobot(x, y)`.
-7. Run the tests.""",
-code=dict(intro="Keep a second list `seen` of the same size, so that each pixel is used once. A list works as a to-do list: `todo.push([x, y])` and `todo.pop()`.", start='''
-function find(img) {
-  const H = img.length, W = img[0].length, parts = [];
-  const seen = img.map(row => row.map(() => false));
-  // TODO: for each bright pixel that is not seen: collect the area
-  // parts.push({ x: centerX, y: centerY, area: n });
-  return parts;
-}
-
-function toRobot(x, y) {
-  // TODO
-  return [x, y];
-}
-''', test=T5),
-checks=r"""
-num :: Robot x of the pixel (12.5, 6.5) :: 270 :: 0 :: mm :: 220 + 50. :: 4 mm for each pixel.
-num :: Robot y of this pixel :: 175 :: 0 :: mm :: 201 − 26. :: The image y grows down.
-num :: Field of view of the image in the x direction (32 pixels) :: 128 :: 0 :: mm :: 32 · 4. :: Pixels times scale.
-mc :: Two parts touch each other. What does your program find? :: One large area :: Two parts :: Nothing :: An error :: Split them by area, by shape, or shake them apart.
-mc :: In the afternoon, the table is brighter than 120. What happens? :: The whole table becomes one part :: Nothing changes :: The parts get smaller :: The robot is faster :: Constant light, or a threshold that adapts.
-""", fixes="""
-The page stops after 4 s :: Mark a pixel as seen when you put it in the list, not later.
-Parts at the border give an error :: Test `x >= 0 && x < W && y >= 0 && y < H` first.
-The center is wrong by 0.5 :: The center of the pixels 10 to 15 is 12.5: the mean of the coordinates.
-""", sol='''
-function find(img) {
-  const H = img.length, W = img[0].length, parts = [];
-  const seen = img.map(row => row.map(() => false));
-  const bright = (x, y) => x >= 0 && x < W && y >= 0 && y < H && !seen[y][x] && img[y][x] > 120;
-  for (let y0 = 0; y0 < H; y0++) for (let x0 = 0; x0 < W; x0++) {
-    if (!bright(x0, y0)) continue;
-    const todo = [[x0, y0]];
-    seen[y0][x0] = true;
-    let n = 0, sx = 0, sy = 0;
-    while (todo.length) {
-      const [x, y] = todo.pop();
-      n++; sx += x; sy += y;
-      for (const [a, b] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]])
-        if (bright(a, b)) { seen[b][a] = true; todo.push([a, b]); }
-    }
-    if (n >= 5) parts.push({ x: sx / n, y: sy / n, area: n });
-  }
-  return parts;
-}
-
-function toRobot(x, y) {
-  return [220 + 4 * x, 201 - 4 * y];
-}
-''', more="Do it with a real camera: `cv2.threshold`, `cv2.connectedComponentsWithStats` and a sheet of white paper with black coins.")
-
-T6 = r"""
-if (typeof plan !== "function" || typeof moveTime !== "function") { test("plan() and moveTime() are functions", false); return; }
-const G = [["an empty room", ["S....", ".....", "....G"], 6], ["one wall with a gap", ["S.#....", "..#....", "..#..G.", ".......", "..#...."], 9], ["a U-shaped trap", [".........", ".#####...", "S....#..G", ".#####...", "........."], 12], ["a maze", ["S#.....", ".#.###.", ".#.#G#.", ".#.#.#.", "...#..."], 22]];
-for (const [d, M, L] of G) { let p; try { p = plan(M.slice()); } catch (e) { test(d, false, e.message); continue; } const f = c => { for (let y = 0; y < M.length; y++) { const x = M[y].indexOf(c); if (x >= 0) return [x, y]; } }, S = f("S"), E = f("G"), ok = Array.isArray(p) && p.length > 1 && show(p[0]) === show(S) && show(p[p.length - 1]) === show(E) && p.every(([x, y], i) => M[y] && M[y][x] && M[y][x] !== "#" && (!i || Math.abs(x - p[i - 1][0]) + Math.abs(y - p[i - 1][1]) === 1)); test(d + ": a free path from S to G", ok, "you returned " + show(p)); test(`  with ${L} steps`, ok && p.length - 1 === L, ok ? p.length - 1 + " steps" : "first find a path"); }
-let z; try { z = plan(["S#.", "##.", "..G"]); } catch (e) { z = e.message; } test("no way: the result is null", z === null, "you got " + show(z));
-for (const [a, w] of [[[.5, 1, 5], .7], [[.05, 1, 5], .2], [[2, .5, 1], 4.5], [[.1, 1, 10], .2]]) test(`moveTime(${a.join(", ")}) = ${w} s`, near(moveTime(...a), w, 1e-6), "you got " + show(moveTime(...a)));
-"""
-lab(6, "Plan a path around walls", tool=P, time="75 min", tested=T,
-goal="Write the planner of a mobile robot: it finds the shortest way through a room. Then compute how long a move takes with limited speed and acceleration.",
-hand=r"""
-The robot moves up, down, left and right on this grid:
+**1. Install ROS 2 Humble** with the official guide (link in Lab 1), then the other packages:
 ```
-S.#....
-..#....
-..#..G.
-.......
-..#....
+sudo apt install ros-humble-desktop ros-humble-ros-gz ros-humble-xacro \
+  ros-humble-ign-ros2-control ros-humble-ros2-controllers \
+  ros-humble-slam-toolbox ros-humble-navigation2 ros-humble-nav2-bringup \
+  ros-humble-cv-bridge ros-humble-teleop-twist-keyboard \
+  python3-colcon-common-extensions
 ```
-Find the number of steps by hand. Then compute the time of a 0.5 m move with 1 m/s and 5 m/s².""",
-steps="""
-1. Find the shortest path by hand.
-2. Write `plan(grid)`. The grid is a list of texts. Return a list of cells `[x, y]` from S to G, or `null`.
-3. Start with a simple method: **breadth-first search**. Keep a list of cells to visit. The first time you reach a cell is the shortest way.
-4. For each new cell, remember where you came from. At the end, walk back from G to S.
-5. Write `moveTime(d, v, a)` with both cases: trapezoid and triangle.
-6. Run the tests.
-7. Make it an A*: take the cell with the smallest `steps + distance to G` first. Count how many cells you look at in both versions.""",
-code=dict(intro="`grid[y][x]` is one character. `queue.shift()` takes the first item. A key such as `x + \",\" + y` can be the name in an object.", start="""
-function plan(grid) {
-  let S, G;
-  grid.forEach((row, y) => [...row].forEach((c, x) => {
-    if (c === "S") S = [x, y];
-    if (c === "G") G = [x, y];
-  }));
-  // TODO: breadth-first search
-  return [S, G];
-}
+**2. Download the package** `robo_labs.zip` (link in each lab), and build it:
+```
+mkdir -p ~/ws/src && cd ~/ws/src
+unzip ~/Downloads/robo_labs.zip
+cd ~/ws && colcon build
+source /opt/ros/humble/setup.bash && source ~/ws/install/setup.bash
+```
+Type the last line in **every new terminal**, or put it into `~/.bashrc`.
 
-function moveTime(d, v, a) {
-  return d / v;          // TODO: acceleration, two cases
-}
-""", test=T6),
-checks=r"""
-num :: Steps in the hand example :: 9 :: 0 :: :: Down to row 3, through the gap, then up to G. :: The gap is in the fourth row.
-num :: Time of the 0.5 m move :: 0.7 :: 0 :: s :: 0.5/1 + 1/5. :: v²/a = 0.2 m is shorter than 0.5 m.
-num :: Shortest distance at which this axis (1 m/s, 5 m/s²) reaches its full speed :: 0.2 :: 0 :: m :: v²/a. :: Speed up and slow down.
-mc :: The real robot has a radius of 0.3 m, and a cell has 0.1 m. What do you do before planning? :: Make each wall 3 cells thicker on every side :: Use smaller steps :: Nothing :: Make the walls thinner :: Then the robot is a point.
-mc :: Why is A* faster than breadth-first search? :: It looks first in the direction of the goal :: It ignores walls :: It uses larger cells :: It finds a longer path :: The heuristic.
-""", fixes="""
-The path goes through a wall :: Test `grid[ny][nx] !== "#"` before you add a cell.
-`Cannot read properties of undefined` :: Test the borders first: `grid[ny] && grid[ny][nx]`.
-Endless loop :: Mark each cell when you put it into the queue.
-""", sol="""
-function plan(grid) {
-  let S, G;
-  grid.forEach((row, y) => [...row].forEach((c, x) => {
-    if (c === "S") S = [x, y];
-    if (c === "G") G = [x, y];
-  }));
-  const key = (x, y) => x + "," + y;
-  const from = { [key(...S)]: null }, queue = [S];
-  while (queue.length) {
-    const [x, y] = queue.shift();
-    if (x === G[0] && y === G[1]) {
-      const path = [];
-      let c = [x, y];
-      while (c) { path.unshift(c); c = from[key(...c)]; }
-      return path;
-    }
-    for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) {
-      if (!grid[ny] || !grid[ny][nx] || grid[ny][nx] === "#") continue;
-      if (key(nx, ny) in from) continue;
-      from[key(nx, ny)] = [x, y];
-      queue.push([nx, ny]);
-    }
-  }
-  return null;
-}
+**3. In each lab**, you change one file in `~/ws/src/robo_labs/robo_labs/`. After each change: `cd ~/ws && colcon build`, then start the node again.
 
-function moveTime(d, v, a) {
-  if (d >= v * v / a) return d / v + v / a;
-  return 2 * Math.sqrt(d / a);
-}
-""", more="Allow diagonal steps with a cost of 1.41, and use A* with the straight distance as the guess.")
+**4. The check program** watches the simulation, not your code: `ros2 run robo_labs check 3`. When the robot really does the job, it prints a **CODE**. Enter this number to finish the lab.
 
-T7 = r"""
-if (typeof control !== "function") { test("control() is a function", false); return; }
-const D = Math.PI / 180, sim = (m, target, N, q0) => { const L = .3, J = m * L * L + .02; let q = q0 * D, w = 0; const Y = [], U = []; for (let k = 0; k < N; k++) { let u = control(target(k) * D, q, w); if (typeof u !== "number" || !isFinite(u)) return null; U.push(u); u = Math.max(-15, Math.min(15, u)); w += (u - m * 9.81 * L * Math.cos(q) - .15 * w) / J * .001; q += w * .001; Y.push(q / D); } return { Y, U }; };
-const a = sim(2, () => 45, 2500, -90); if (!a) { test("control() returns a number", false); return; }
-test("the torque stays inside of ±15 N·m", Math.max(...a.U.map(Math.abs)) <= 15 + 1e-9, "largest " + show(Math.max(...a.U.map(Math.abs))) + " N·m"); const e = a.Y[2499]; test("it holds 45° with an error below 0.5°", Math.abs(e - 45) < .5, "it stands at " + show(e) + "°"); const os = Math.max(...a.Y) - 45; test("overshoot below 5°", os < 5, "overshoot " + show(Math.max(0, os)) + "°"); let ts = 0; for (let k = 0; k < 2500; k++) if (Math.abs(a.Y[k] - 45) > 1) ts = k + 1; test("within 1° after 0.8 s", ts <= 800, "after " + show(ts / 1000) + " s");
-const b = sim(2, k => k < 1500 ? 0 : 90, 3500, 0); test("holds 0° (arm horizontal: the largest load)", Math.abs(b.Y[1499]) < .5, "it stands at " + show(b.Y[1499]) + "°"); test("then goes to 90°", Math.abs(b.Y[3499] - 90) < .5, "it stands at " + show(b.Y[3499]) + "°"); const c = sim(2.3, () => 45, 2500, 0); test("a load that is 15% heavier: error below 2°", Math.abs(c.Y[2499] - 45) < 2, "it stands at " + show(c.Y[2499]) + "°");
-plot({ x: a.Y.filter((_, k) => k % 10 === 0).map((_, k) => k * 10), y: a.Y.filter((_, k) => k % 10 === 0), xl: "ms; line: joint angle in degrees" });
+I ran every lab with my solutions in ROS 2 Humble and Gazebo Fortress. I did not test the installation on WSL.
 """
-lab(7, "Control a robot joint against gravity", tool=P, time="60 min", tested=T,
-goal="Write a joint controller with gravity compensation, and tune it for a fast move without a large overshoot.",
+DOC = ("ROS 2 Humble: install and tutorials", "https://docs.ros.org/en/humble/")
+lab(1, "Drive a rover in Gazebo", tool=R, time="75 min", tested=T, links=L(DOC, ("Gazebo Fortress", "https://gazebosim.org/docs/fortress")), files=st("drive"),
+goal="Start a robot simulation, look into it with the ROS 2 tools, and write your first node: the rover drives a square and stops where it started.",
 hand=r"""
-A link has its mass of 2 kg at 0.3 m from the joint. θ is measured from the horizontal line:
-$ \tau_g=2(9.81)(0.3)\cos\theta
-Compute the torque for 0° and for 45°. The inertia is \(J=2(0.3)^2+0.02\). For Kp = 80, compute the critical damping \(2\sqrt{K_pJ}\).""",
+The rover has wheels with a radius of 0.05 m, 0.30 m apart. It drives with 0.3 m/s.
+$ n&=\frac{v}{2\pi r}\times60
+$ \omega_{wheel}&=\frac{\omega\,(0.30/2)}{r}
+Compute the wheel speed in rpm. Then compute the speed of each wheel in rad/s when the rover turns on the spot with 1 rad/s.""",
 steps="""
-1. Compute the two torques, J and Kd.
-2. Run the starter: it is only a P controller. The arm swings and stands too low.
-3. Add the damping: `- Kd * w`.
-4. Add the gravity compensation with the **measured** angle.
-5. Limit the torque to ±15 N·m, as the motor does.
-6. Run the tests, and tune Kp and Kd.
-7. The last test uses a load that is 15% heavier than your model. What would an I part do here?""",
-code=dict(intro="`control(target, q, w)` runs 1000 times each second. All values are in radians and rad/s. Return the torque in N·m.", start="""
-const Kp = 20;           // TODO: tune
-const Kd = 0;            // TODO: tune
-
-function control(target, q, w) {
-  let u = Kp * (target - q);
-  // TODO: damping, gravity, limit
-  return u;
-}
-""", test=T7),
+1. Terminal 1: `ros2 launch robo_labs sim.launch.py robot:=rover world:=empty`. Wait until you see the blue rover.
+2. Terminal 2: `ros2 topic list`, `ros2 topic hz /scan`, `ros2 topic echo /odom --once`, and `ros2 topic info /cmd_vel`. Which program listens to `/cmd_vel`?
+3. Drive by hand: `ros2 run teleop_twist_keyboard teleop_twist_keyboard`. Hold 0.3 m/s and look at `ros2 topic echo /joint_states`. Compare the wheel speed with your calculation.
+4. Stop the simulation with Ctrl+C, and start it again, so that the rover is at (0, 0).
+5. Open `drive.py`. The node gets the position from `/odom` and has a list of four corners. Complete the TODO: the angle to the next corner is `atan2(gy - y, gx - x)`, and the turn error must be between −π and π.
+6. Rule: turn while the error is large, then drive forward. Slow down near the corner.
+7. Build. Terminal 2: `ros2 run robo_labs check 1`. Terminal 3: `ros2 run robo_labs drive`.
+8. Run `rqt_graph`, and draw the picture of nodes and topics into your notes.""",
 checks=r"""
-num :: Gravity torque at 0° :: 5.89 :: 1 :: N·m :: 2 · 9.81 · 0.3. :: cos 0° = 1.
-num :: Gravity torque at 45° :: 4.16 :: 1 :: N·m :: 5.886 · 0.7071. :: cos 45°.
-num :: Critical damping for Kp = 80 :: 8 :: 1 :: N·m·s/rad :: J = 0.2, 2·√16. :: 2·√(80 · 0.2).
-num :: Static error of a P controller with Kp = 20 without compensation at 0°, about :: 16.9 :: 4 :: ° :: 5.886/20 = 0.294 rad. :: Torque divided by Kp, then to degrees.
-mc :: You raise Kp to 5000. The real robot starts to buzz. Why? :: Delay, noise and elastic gears limit the gain :: The gravity is too large :: Kp must be negative :: The angle is in radians :: The model has no such effects.
+num :: The CODE of `check 1` :: 4181 :: 0 ::  :: The rover drove the square. :: The simulation must be fresh: rover at (0, 0).
+num :: Wheel speed at 0.3 m/s :: 57.3 :: 1.5 :: rpm :: 0.3/(2π · 0.05) = 0.955 turns each second. :: In `/joint_states`, you see 6 rad/s.
+num :: Speed of a wheel when the rover turns with 1 rad/s :: 3 :: 1 :: rad/s :: 0.15/0.05. :: One wheel turns forward, one backward.
+rng :: Rate of `/scan` :: 9 :: 11 :: Hz :: The lidar is set to 10 scans in a second. :: `ros2 topic hz /scan`.
+mc :: Which robot type is the rover? :: Differential drive: it cannot move sideways :: SCARA :: Omnidirectional :: Delta :: Two driven wheels and a caster.
 """, fixes="""
-The arm turns in circles :: The sign of the damping must be negative: `- Kd * w`.
-It stands too low :: Gravity compensation: `+ 2 * 9.81 * 0.3 * Math.cos(q)`.
-It is too slow :: Lower Kd or raise Kp. Look at the settling time in the message.
-""", sol="""
-const Kp = 80;
-const Kd = 7;
+`Package 'robo_labs' not found` :: This terminal does not know your workspace: `source ~/ws/install/setup.bash`.
+The rover does not move :: Is the simulation running (play button at the lower left)? Is `/cmd_vel` published: `ros2 topic hz /cmd_vel`?
+The rover turns in circles at corner 3 :: The error jumps from +π to −π. Use `atan2(sin(err), cos(err))`.
+Your change has no effect :: `colcon build` again, then start the node again.
+The window is black or very slow :: Add `gui:=false` to the launch command, and look at the robot in RViz.
+""", sol=so("drive"), more="Drive a circle, a figure eight, and then the first letter of your name. Record it with `ros2 bag record /odom`, and plot the path.")
 
-function control(target, q, w) {
-  let u = Kp * (target - q) - Kd * w + 2 * 9.81 * 0.3 * Math.cos(q);
-  return Math.max(-15, Math.min(15, u));
-}
-""", more="Give the target as a cubic path of 0.6 s, not as a jump, and add the torque J·α as feedforward. How large is the error during the move now?")
-
-T8 = r"""
-if (typeof safety !== "function" || typeof distance !== "function") { test("safety() and distance() are functions", false); return; }
-const go = L => { const M = { ok: false, resetOld: false }; return L.map(i => { const r = safety({ estopOk: true, doorClosed: true, reset: false, mode: "AUTO", enable: 0, ...i }, M) || {}; return { run: !!r.run, v: r.maxSpeed }; }); }, last = L => L[L.length - 1], s = L => show(L.map(x => x.run ? 1 : 0));
-let r = go([{}, {}]); test("after power on: no motion without a reset", !last(r).run, "run = " + s(r)); r = go([{}, { reset: true }, {}, {}]); test("AUTO: the reset button starts the release", !r[0].run && r[1].run && r[3].run, "run = " + s(r));
-r = go([{ reset: true }, {}, { doorClosed: false }, {}, {}]); test("the door opens: stop, and closing it does not start again", r[1].run && !r[2].run && !r[3].run && !r[4].run, "run = " + s(r)); r = go([{ reset: true }, { estopOk: false }, {}, { reset: true }, {}]); test("emergency stop: stop, and only a new reset releases it", !r[1].run && !r[2].run && r[3].run && r[4].run, "run = " + s(r));
-r = go([{ doorClosed: false, reset: true }, { reset: true }, { reset: true }]); test("a reset button that is held down does not count", !last(r).run, "run = " + s(r)); r = go([{ doorClosed: false, reset: true }, {}, {}]); test("a reset with an open door does nothing", !last(r).run, "run = " + s(r));
-r = go([{ reset: true }, {}]); test("AUTO: full speed, 2000 mm/s", last(r).v === 2000, "maxSpeed = " + show(last(r).v)); r = go([{ mode: "T1", doorClosed: false, enable: 0 }, { mode: "T1", doorClosed: false, enable: 1 }, { mode: "T1", doorClosed: false, enable: 2 }]); test("T1: it moves only with the enable switch in the middle position", !r[0].run && r[1].run && !r[2].run, "run = " + s(r)); test("T1: at most 250 mm/s", r[1].v === 250, "maxSpeed = " + show(r[1].v));
-r = go([{ mode: "T1", enable: 1 }, { mode: "T1", enable: 1, estopOk: false }]); test("T1: the emergency stop works too", !r[1].run, "run = " + s(r)); r = go([{ reset: true }, { mode: "T1", enable: 1 }, {}, {}]); test("back from T1 to AUTO: a new reset is needed", !r[2].run && !r[3].run, "run = " + s(r)); r = go([{ reset: true }, { enable: 1 }, { mode: "T2", enable: 0 }]); test("an unknown mode stops the robot", !last(r).run, "run = " + s(r));
-test("distance(1600, 0.4, 128) = 768 mm", near(distance(1600, .4, 128), 768, 1e-6), "you got " + show(distance(1600, .4, 128)));
-"""
-lab(8, "Write the safety logic of a robot cell", tool=P, time="60 min", tested=T,
-goal="Program the release of a robot cell: emergency stop, door, reset and the two operating modes. Every wrong case must end in a stop.",
+lab(2, "Find an object with lidar and tf", tool=R, time="75 min", tested=T, links=L(("tf2 tutorials", "https://docs.ros.org/en/humble/Tutorials/Intermediate/Tf2/Tf2-Main.html")), files=st("locate"),
+goal="Turn a lidar point into world coordinates. The lidar of this rover is mounted with a turn of 90°, so you need the full transformation.",
 hand=r"""
-The robot needs 0.4 s to stop. A light curtain has C = 128 mm, and K = 1600 mm/s:
-$ S=K\,T+C
-Then write a table: for each input, what happens when it is lost in AUTO and in T1?""",
+The rover stands at (1, 0.5) and looks along +x. The lidar is 0.02 m behind the center and turned by +90°. It sees a post at 1.2 m, at the angle −60° (seen from the lidar).
+$ x&=1-0.02+1.2\cos(90^\circ-60^\circ)
+$ y&=0.5+1.2\sin(90^\circ-60^\circ)
+Compute the position of the post.""",
 steps="""
-1. Compute the distance, and write the table.
-2. Write `distance(K, T, C)`.
-3. `safety(I, M)` runs in each cycle. Inputs: `I.estopOk`, `I.doorClosed`, `I.reset`, `I.mode` (`"AUTO"` or `"T1"`), `I.enable` (0 = free, 1 = middle, 2 = pressed hard).
-4. AUTO: the release `M.ok` is set by the **edge** of the reset button, and only when the emergency stop and the door are fine. If one of them is lost, `M.ok` becomes false.
-5. T1: the door may be open. The robot moves only with `enable === 1`, at 250 mm/s at most.
-6. Leaving AUTO clears `M.ok`, so that AUTO always needs a new reset.
-7. Run the tests. Think of one more dangerous case that the tests do not have.""",
-code=dict(intro="Return `{ run: true or false, maxSpeed: mm/s }`. `M` keeps its values: `M.ok` and `M.resetOld`.", start="""
-function safety(I, M) {
-  // TODO
-  return { run: I.estopOk, maxSpeed: 2000 };
-}
-
-function distance(K, T, C) {
-  return 0;   // TODO
-}
-""", test=T8),
+1. Do the calculation by hand.
+2. Start `ros2 launch robo_labs sim.launch.py robot:=rover world:=post`.
+3. Look at the frames: `ros2 run tf2_ros tf2_echo base_link lidar` and `ros2 run tf2_tools view_frames` (it makes a PDF).
+4. Start `rviz2`. Set the fixed frame to `odom`, and add TF, LaserScan (`/scan`) and RobotModel (description topic `/robot_description`). Drive a little with the keyboard. The points of the post must stay at the same place.
+5. Open `locate.py`. It finds the nearest lidar point `x, y` and reads the transformation `T` from `odom` to `lidar`.
+6. Complete the TODO: yaw from the quaternion, rotation, then the shift.
+7. Terminal 2: `ros2 run robo_labs locate`. Terminal 3: `ros2 run robo_labs check 2`. The check drives the rover to four places.
+8. Add a PointStamped (`/target`) in RViz. It must sit on the post.""",
 checks=r"""
-num :: Safety distance :: 768 :: 0 :: mm :: 1600 · 0.4 + 128. :: Speed times time, plus C.
-num :: The robot gets older and needs 0.5 s to stop. How far must the light curtain stand now? :: 928 :: 0 :: mm :: 1600 · 0.5 + 128. Measure the stopping time each year. :: Only T changes.
-mc :: Why must a **new** reset come after the door is closed? :: Somebody may still be inside :: The robot is cold :: The program is lost :: To count the parts :: Look into the cell, then reset.
-mc :: Can this program in a normal PLC be the only protection? :: No, it needs safety-rated hardware with two channels :: Yes, it passed the tests :: Yes, if it runs fast :: Yes, in T1 :: PL d, category 3.
-mc :: Why does the enable switch stop the robot also when it is pressed hard? :: A frightened hand closes tightly :: The spring is weak :: It saves energy :: To open the door :: Three positions.
+num :: The CODE of `check 2` :: 2718 :: 0 ::  :: Your point stayed on the post from four places. :: Start `locate` before the check.
+num :: x of the post in the hand example :: 2.019 :: 0.5 :: m :: 0.98 + 1.2 cos 30°. :: −60° + 90° = 30° in the world.
+num :: y of the post in the hand example :: 1.1 :: 0.5 :: m :: 0.5 + 0.6. :: 1.2 sin 30°.
+num :: z of the quaternion that `tf2_echo base_link lidar` shows :: 0.707 :: 1 ::  :: sin(90°/2). :: Order x, y, z, w.
+mc :: Your point is right at the start, but wrong after the rover turned. What is missing? :: The rotation of the frame :: The shift :: The unit :: The wheel radius :: Only the shift was added.
 """, fixes="""
-"a reset button that is held down" fails :: Compute `edge = I.reset && !M.resetOld` first, then store `M.resetOld = I.reset`.
-Closing the door starts the robot :: Use the memory `M.ok`, not only the present inputs.
-"back from T1" fails :: Set `M.ok = false` whenever the mode is not AUTO.
-""", sol="""
-function safety(I, M) {
-  const edge = I.reset && !M.resetOld;
-  M.resetOld = I.reset;
+The point is about 90° beside the post :: You ignored the turn of the lidar. Do not add 90° by hand: the transformation has it.
+`"odom" passed to lookupTransform does not exist` :: Wait a second after the start. The first transformations are not there yet.
+RViz shows nothing :: Set the fixed frame to `odom`, and set `use_sim_time`: `rviz2 --ros-args -p use_sim_time:=true`.
+""", sol=so("locate"), more="Use `tf2_geometry_msgs.do_transform_point` in place of your own formula, and compare. Then publish a static frame for a second camera.")
 
-  if (I.mode === "AUTO") {
-    const fine = I.estopOk && I.doorClosed;
-    if (!fine) M.ok = false;
-    else if (edge) M.ok = true;
-    return { run: M.ok, maxSpeed: 2000 };
-  }
-  M.ok = false;
-  if (I.mode === "T1") return { run: I.estopOk && I.enable === 1, maxSpeed: 250 };
-  return { run: false, maxSpeed: 0 };
-}
+lab(3, "Inverse kinematics of a real-time arm", tool="ROS 2, Gazebo, ros2_control", time="90 min", tested=T, links=L(("ros2_control", "https://control.ros.org/humble/")), files=st("arm_ik"),
+goal="Write the inverse kinematics of a two-link arm. Your node sends the angles to a trajectory controller, and the check measures where the tool really is.",
+hand=r"""
+L₁ = 0.40 m, L₂ = 0.30 m, joint 1 is 0.50 m high. The tool shall go to x = 0.5, z = 0.7. So z above joint 1 is 0.2.
+$ \cos q_2&=\frac{x^2+z^2-L_1^2-L_2^2}{2L_1L_2}
+$ q_1&=\tan^{-1}\frac zx-\tan^{-1}\frac{L_2\sin q_2}{L_1+L_2\cos q_2}
+Compute both angles with the elbow **up** (q₂ negative).""",
+steps="""
+1. Do the calculation by hand.
+2. Start `ros2 launch robo_labs sim.launch.py robot:=arm world:=arm`. The arm falls first, then the controller holds it.
+3. Look around: `ros2 control list_controllers`, `ros2 control list_hardware_interfaces`, `ros2 topic echo /joint_states --once`.
+4. Send one move by hand:
+`ros2 topic pub --once /arm_controller/joint_trajectory trajectory_msgs/msg/JointTrajectory "{joint_names: [joint1, joint2], points: [{positions: [0.5, -0.5], time_from_start: {sec: 2}}]}"`
+5. Where is the tool now? `ros2 run tf2_ros tf2_echo world tool`. Check it with the forward kinematics.
+6. Open `arm_ik.py`, and complete `ik(x, z)`. Return `None` when |cos q₂| is larger than 1.
+7. `ros2 run robo_labs arm_ik`, then `ros2 run robo_labs check 3` in another terminal.""",
+checks=r"""
+num :: The CODE of `check 3` :: 7031 :: 0 ::  :: Five goals within 10 mm, and two goals refused. :: `arm_ik` must run during the check.
+num :: q₂ of the hand example :: -80.4 :: 1 :: ° :: cos q₂ = 0.04/0.24. :: 0.25 + 0.04 − 0.16 − 0.09 = 0.04.
+num :: q₁ of the hand example :: 55.1 :: 1 :: ° :: 21.8° + 33.3°. :: atan2(0.2, 0.5) and atan2(−0.2958, 0.45).
+num :: Height of the tool at q₁ = 0.5, q₂ = −0.5 rad (step 5) :: 0.692 :: 1 :: m :: 0.5 + 0.4 sin 0.5 + 0.3 sin 0. :: The second link is level.
+mc :: The goal is 0.05 m beside joint 1. Why can the arm not reach it? :: The smallest reach is L₁ − L₂ = 0.10 m :: The motor is too weak :: The elbow is up :: Gazebo has no such point :: A hole in the middle of the work space.
+""", fixes="""
+`math domain error` :: `acos` of a number above 1: test the reach first and return `None`.
+The height is wrong by 0.5 m :: Subtract the height of joint 1 (H) from z.
+Joint 2 is positive :: Take the negative angle for the elbow up.
+`Could not contact service /controller_manager` :: The arm is not in the simulation yet, or `ros-humble-ign-ros2-control` is not installed.
+""", sol=so("arm_ik"), more="Drive the tool along a straight line: 20 points in one trajectory. Then install MoveIt 2, and let it plan the same move around a box.")
 
-function distance(K, T, C) {
-  return K * T + C;
-}
-""", more="Add a laser scanner with two zones: slow (500 mm/s) when somebody is in the outer zone, and stop in the inner zone.")
+lab(4, "Choose motor and gear, then lift", tool="ROS 2, Gazebo", time="60 min", tested=T, links=L(), files={"motor.yaml": (K / "config" / "motor.yaml").read_text()},
+goal="Choose the cheapest motor and gear that can hold and lift 3 kg with the arm. Gazebo uses your limits: a weak motor really drops the load.",
+hand=r"""
+The arm is level. Link 1 has 1.5 kg (middle at 0.20 m), link 2 has 1.0 kg (middle at 0.55 m), and the load has 3 kg at 0.70 m.
+$ \tau&=9.81\,(1.5(0.20)+1.0(0.55)+3(0.70))
+$ \tau_{joint}&=\tau_{motor}\,i\,\eta
+$ \omega_{joint}&=\frac{\omega_{motor}}{i}
+Compute the torque that holds the arm. The arm must move 1 rad in 0.7 s: the top speed of this smooth move is 1.5 · 1/0.7. Compute it too.""",
+steps="""
+1. Do both calculations.
+2. Open `config/motor.yaml`. It has a list of four motors and four gears, with η = 0.9.
+3. Make a table with all 16 combinations: joint torque and joint speed. Cross out what is too weak or too slow. The arm must also **accelerate**, so keep at least 50% more than the holding torque.
+4. Before you choose: watch the first setting fail. `ros2 launch robo_labs sim.launch.py robot:=arm world:=arm payload:=3.0 motor:=$HOME/ws/src/robo_labs/config/motor.yaml`, then `ros2 run robo_labs check 4`.
+5. Write the cheapest good combination into the file. Start the simulation again. The first lines of the launch show the joint limits.
+6. Run the check. Then try motor M3 with gear 50, and note by how much the tool hangs down.""",
+checks=r"""
+num :: The CODE of `check 4` :: 5925 :: 0 ::  :: Holds, lifts and is fast enough. :: Restart the simulation after each change of the file.
+num :: Torque that holds the level arm :: 28.9 :: 1 :: N·m :: 9.81 · 2.95. :: 0.3 + 0.55 + 2.1 = 2.95 kg·m.
+num :: Top speed of the joint :: 2.14 :: 1.5 :: rad/s :: 1.5/0.7. :: Given in the task.
+num :: Joint torque with M3 (0.64 N·m) and gear 100 :: 57.6 :: 0.5 :: N·m :: 0.64 · 100 · 0.9. :: η = 0.9.
+mc :: M3 with gear 50 gives 28.8 N·m. What does the simulation show? :: The arm sinks: 28.8 is just below 28.9 :: It lifts easily :: It is too slow :: It breaks the gear :: Holding needs a little more.
+mc :: M2 with gear 160 has 46 N·m. Why is it not good? :: The joint reaches only 1.96 rad/s :: It is too weak to hold :: It is too expensive :: The gear is too small :: 3000 rpm/160.
+""", fixes="""
+The arm hangs down and the check fails at the first line :: The joint torque is below 28.9 N·m.
+"fast enough" fails :: The gear is too large. Torque and speed pull in opposite directions.
+The limits do not change :: Give the full path of the file you edited, and restart the launch.
+""", sol="motor_torque: 0.64\nmotor_rpm: 3000\ngear: 100", more="Move the motor of joint 2 to the base with a belt. How much torque does joint 1 save if each motor has 1.2 kg?")
 
-T9 = r"""
-if (typeof robot !== "function") { test("robot() is a function", false); return; }
-const D = Math.PI / 180, F = q => [300 * Math.cos(q[0] * D) + 250 * Math.cos((q[0] + q[1]) * D), 300 * Math.sin(q[0] * D) + 250 * Math.sin((q[0] + q[1]) * D)], toCam = ([x, y]) => [y + 100, 400 - x];
-const PARTS = [[350, 80], [250, -150], [420, -60], [600, 100], [300, 200]];   // robot frame; number 4 cannot be reached
-const q = [90, 45], M = {}; let z = 0, hold = false, i = 0, placed = 0, skipped = [], crash = "", bad = "", lost = 0, limit = "", t = 0; const X = [], Y = [], N = 4000, dt = .02, part = () => i < PARTS.length ? toCam(PARTS[i]) : null;
-for (t = 0; t < N && !crash && !bad && i < PARTS.length; t++) {
-  let o; try { o = robot({ q: q.slice(), z, holding: hold, part: part(), t: t * dt }, M); } catch (e) { bad = e.message; break; } if (!o || !Array.isArray(o.q) || o.q.length !== 2 || o.q.some(v => typeof v !== "number" || !isFinite(v))) { bad = "robot() must return { q: [θ1, θ2], down, grip }, you returned " + show(o); break; }
-  if (o.skip && part() && !hold) { skipped.push(i); i++; continue; } let mv = 0; for (let j = 0; j < 2; j++) { const d = Math.max(-2.4, Math.min(2.4, o.q[j] - q[j])); if (Math.abs(d) > 1e-9) { q[j] += d; mv = Math.max(mv, Math.abs(d)); } } if (Math.abs(q[1]) > 155) limit = "θ2 = " + show(q[1]) + "°"; if (mv > .2 && z > .1) crash = `the arm moved ${show(mv)}° while the tool was down (t = ${show(t * dt)} s)`;
-  z = Math.max(0, Math.min(1, z + (o.down ? .1 : -.1))); const p = F(q); if (t % 5 === 0) { X.push(p[0]); Y.push(p[1]); } if (o.grip && !hold && z > .95 && part() && Math.hypot(p[0] - PARTS[i][0], p[1] - PARTS[i][1]) < 2) hold = true; if (!o.grip && hold) { hold = false; if (z > .95 && Math.hypot(p[0] + 200, p[1] - 300) < 20) placed++; else lost++; i++; } }
-test("robot() returns good values", !bad, bad); if (bad) return; test("no crash: the arm never moves while the tool is down", !crash, crash); test("the elbow stays inside of ±155°", !limit, limit); test("the first part lies in the box", placed >= 1, placed + " parts in the box"); test("no part is dropped beside the box", lost === 0, lost + " parts lost"); test("the part that cannot be reached is skipped", skipped.length === 1 && skipped[0] === 3, "skipped: " + show(skipped.map(k => k + 1))); test("four parts lie in the box", placed === 4, placed + " parts in the box"); test("the job is done in less than 25 s", i >= PARTS.length && t * dt < 25, i >= PARTS.length ? show(t * dt) + " s" : "not finished after " + show(t * dt) + " s");
-plot({ x: X, y: Y, xl: "x in mm; line: path of the tool (y in mm)" });
-"""
-lab(9, "Final project: a pick-and-place robot with a camera", tool=P, time="5 to 8 hours", tested=T, links=R2, project=True, m=7,
+lab(5, "Find a block with OpenCV", tool="ROS 2, Gazebo, OpenCV", time="75 min", tested=T, links=L(("OpenCV tutorials", "https://docs.opencv.org/4.x/d6/d00/tutorial_py_root.html")), files=st("find_block"),
+goal="A camera looks down on a table with three colored blocks. Your node finds the red one and publishes its position in meters.",
+hand=r"""
+The image has 640 × 480 pixels, and the horizontal angle of view is 1.0 rad. The camera hangs 1.20 m high, and the top of a block is 0.05 m high.
+$ f&=\frac{640/2}{\tan(1.0/2)}
+$ \Delta&=\frac{Z}{f}
+Compute f in pixels, and how many mm one pixel covers at the height of the block's top.""",
+steps="""
+1. Do the calculation by hand.
+2. Start `ros2 launch robo_labs sim.launch.py robot:=none world:=blocks`.
+3. Look at the picture: `ros2 run rqt_image_view rqt_image_view /camera/image`.
+4. Move the red block in the Gazebo window, and watch the picture. Which direction of the table is "up" in the image?
+5. Open `find_block.py`. First the mask: red is near hue 0 **and** near 180. Combine two `cv2.inRange` results with `|`. Use saturation above 120.
+6. Then the position: from the pixel (u, v) to meters with the pinhole model. The top of the image is +x, the left side is +y.
+7. Run your node and `ros2 run robo_labs check 5`. The check moves the block to random places and also takes it away.""",
+checks=r"""
+num :: The CODE of `check 5` :: 6643 :: 0 ::  :: Four places within 10 mm, and no message without a block. :: Look at the first FAIL line.
+num :: f in pixels :: 586 :: 1 :: px :: 320/tan 0.5. :: 0.5 rad, not 0.5°.
+num :: Size of one pixel on the block's top :: 1.96 :: 1.5 :: mm :: 1.15/586. :: Z = 1.20 − 0.05.
+mc :: Your position has an error of 4% that grows toward the edge of the table. What did you forget? :: The height of the block (0.05 m) :: The color :: The frame name :: The lens cap :: 1.20 in place of 1.15.
+mc :: Why HSV and not BGR for the mask? :: The hue stays nearly the same when the light changes :: HSV has more pixels :: BGR has no red :: HSV is a ROS message :: Brightness is separate.
+""", fixes="""
+The node finds nothing :: Hue in OpenCV goes from 0 to 180, not to 360.
+The point is mirrored :: The top of the image is +x, and the left side is +y. Check both signs.
+Messages come without a block :: Your mask also takes grey pixels: raise the lowest saturation.
+`Unable to open camera topic` :: Look at the name with `ros2 topic list`.
+""", sol=so("find_block"), more="Publish the positions of all three blocks. Then send the red one to the arm of Lab 3.")
+
+lab(6, "Make a map and navigate", tool="ROS 2, Gazebo, SLAM Toolbox, Nav2", time="120 min", tested=T, links=L(("Nav2 documentation", "https://docs.nav2.org/"), ("SLAM Toolbox", "https://github.com/SteveMacenski/slam_toolbox")), files=st("patrol"),
+goal="Build a map of three rooms with SLAM. Then let Nav2 plan paths on it, and write a patrol through the rooms.",
+hand=r"""
+Your map has 0.05 m for each pixel. The building is 8 m × 6 m. The rover needs a circle with a radius of 0.24 m, and the doors are 0.9 m wide.
+Compute the size of the map in pixels, and how much space is left at each side of the rover in the middle of a door.""",
+steps="""
+1. **Make the map.** Terminal 1: `ros2 launch robo_labs sim.launch.py robot:=rover world:=rooms`. Terminal 2: `ros2 launch slam_toolbox online_async_launch.py use_sim_time:=true`.
+2. Terminal 3: `rviz2 --ros-args -p use_sim_time:=true`. Fixed frame `map`, add Map (`/map`) and LaserScan.
+3. Drive slowly through all rooms with `teleop_twist_keyboard`. Come back to the start: SLAM then corrects the map (loop closure).
+4. Save it: `ros2 run nav2_map_server map_saver_cli -f ~/rooms_map`. Open the picture. Stop everything.
+5. **Navigate.** Start the simulation again, then: `ros2 launch nav2_bringup bringup_launch.py use_sim_time:=true map:=$HOME/rooms_map.yaml params_file:=$HOME/ws/src/robo_labs/config/nav2.yaml`.
+6. In RViz, click "2D Pose Estimate" at the start, then "2D Goal Pose" in another room. Watch the global path and the cost map.
+7. Open `patrol.py`. Fill the list of places, and try a place a second time when the first try fails.
+8. Restart simulation and Nav2. Run `ros2 run robo_labs check 6`, then `ros2 run robo_labs patrol`.
+9. Change `inflation_radius` in `nav2.yaml` from 0.55 to 0.25, and compare the paths near the walls.""",
+checks=r"""
+num :: The CODE of `check 6` :: 3907 :: 0 ::  :: Room C, room B and home. :: Start the check first, then the patrol.
+num :: Width of the map for 8 m :: 160 :: 2 :: px :: 8/0.05. :: Meters for each pixel.
+num :: Free space at each side in the door :: 0.21 :: 3 :: m :: 0.45 − 0.24. :: Half of the door minus the radius.
+mc :: What does the inflation layer do? :: It makes places near walls expensive, so that the path keeps away :: It makes the robot larger in Gazebo :: It fills the tires :: It deletes old obstacles :: Cost falls with the distance.
+mc :: AMCL is started with a wrong pose. What do you see in RViz? :: The scan does not fit the walls of the map :: The map turns black :: The wheels stop :: The lidar gets slower :: Give a new pose estimate.
+mc :: Which part of Nav2 makes the path through the whole map, and which one the wheel speeds? :: Planner, controller :: Controller, planner :: AMCL, map server :: Costmap, behavior tree :: Global and local.
+""", fixes="""
+Double walls in the map :: You turned too fast. Drive and turn slowly.
+`Timed out waiting for transform from base_link to map` :: AMCL needs a pose: click "2D Pose Estimate", or start `patrol`, which sets it.
+The rover does not enter the door :: The map is not clean there, or `inflation_radius` is too large.
+You have no good map :: The package has one: `config/rooms_map.yaml`. Use it, and make your own later.
+""", sol=so("patrol"), more="Put a new box into the corridor while the rover drives (Gazebo window, Insert). Does the path change? Then read about behavior trees in Nav2.")
+
+lab(7, "Your own joint controller", tool="ROS 2, Gazebo, ros2_control", time="90 min", tested=T, links=L(("PlotJuggler", "https://github.com/facontidavide/PlotJuggler")), files=st("pid"),
+goal="Now nobody holds the arm for you: your node sends torques. Write gravity compensation and PID for two joints, and tune them with real plots.",
+hand=r"""
+The arm is level (q₁ = q₂ = 0) and has a tool of 1 kg.
+$ \tau_2&=9.81(0.30)(0.5+1)
+$ \tau_1&=\tau_2+9.81(0.40)(0.75+1+1)
+Compute both torques. With P control only and K_p = 40, how far does joint 1 hang down (error = τ₁/K_p, for a small angle)?""",
+steps="""
+1. Do the calculation by hand.
+2. Start `ros2 launch robo_labs sim.launch.py robot:=arm world:=arm control:=effort payload:=1.0`. The arm falls down: no controller is active.
+3. Start `ros2 run robo_labs pid`. Then: `ros2 topic pub --once /target std_msgs/msg/Float64MultiArray "{data: [0.0, 0.0]}"`. It hangs far below the target. Why?
+4. Write `gravity(q1, q2)`: the general form of your hand calculation with cos q₁ and cos(q₁ + q₂). Add it to the output. Now the arm nearly floats.
+5. Add D with the **measured** speed: − K_d · w. Raise K_p, then K_d, until the motion is fast without ringing.
+6. Add I with a limit, only for the last small error.
+7. Plot it: `ros2 run rqt_plot rqt_plot /joint_states/position[0]`, or PlotJuggler.
+8. Run `ros2 run robo_labs check 7`: overshoot below 10%, settled in 1.5 s, final error below 0.01 rad.
+9. Start the simulation with `payload:=2.0`, but leave MT = 1.0 in the code. Which part of your controller saves you?""",
+checks=r"""
+num :: The CODE of `check 7` :: 8412 :: 0 ::  :: Three steps with both joints. :: Tune joint 2 first, then joint 1.
+num :: Torque of joint 2 for the level arm :: 4.41 :: 1 :: N·m :: 9.81 · 0.45. :: Half of link 2 plus the tool.
+num :: Torque of joint 1 for the level arm :: 15.2 :: 1 :: N·m :: 4.41 + 10.79. :: 9.81 · 0.4 · 2.75.
+num :: Error of joint 1 with K_p = 40 only :: 0.38 :: 2 :: rad :: 15.2/40. :: Without gravity compensation.
+mc :: The load is 1 kg heavier than your model says. Which part removes the last error? :: The integral :: D :: The gravity model :: The time step :: It grows until the error is zero.
+mc :: The joint trembles with a high tone after you raised K_d. What do you do? :: Lower K_d or filter the speed :: Raise K_d again :: Remove gravity :: Raise K_i :: Noise and delay.
+""", fixes="""
+The arm goes up when it should go down :: A positive torque lifts the arm. Check the sign of the gravity part: it must be positive for a level arm.
+Large overshoot after a long move :: The integral grew during the move (windup). Limit it, or integrate only near the target.
+Nothing moves :: Did you start with `control:=effort`? Look at `ros2 control list_controllers`.
+""", sol=so("pid"), more="Read the inertia from the URDF, and add a feed-forward for a smooth trajectory (computed torque).")
+
+lab(8, "A safety node for the rover", tool="ROS 2, Gazebo", time="75 min", tested=T, links=L(), files=st("safety"),
+goal="Put a guard between the driver and the wheels: slow zone, stop zone, emergency stop with reset, and a watchdog.",
+hand=r"""
+The rover drives with 0.4 m/s. The lidar gives a new scan each 0.1 s, your node needs 0.05 s, and the brakes give 1 m/s².
+$ s=v\,(t_{scan}+t_{node})+\frac{v^2}{2a}
+Compute the stopping distance. Then add 0.11 m, because the lidar sits behind the front of the rover, and 0.10 m of reserve.""",
+steps="""
+1. Do the calculation by hand. Compare it with STOP = 0.45 m in the file.
+2. Open `safety.py`. The driver now sends `/cmd_vel_raw`, and only your node sends `/cmd_vel`.
+3. Write `on_scan`: the smallest distance within ±30° in front of the rover. Remember Lab 2: the lidar is turned by +90°.
+4. Write the zones in `step`: below 1.0 m at most 0.15 m/s, below 0.45 m no forward motion. Backwards and turning stay possible.
+5. Write the E-stop: `True` on `/estop` latches it. Only the service `/reset` releases it, not `False`.
+6. Write the watchdog: no raw command or no scan for 0.5 s means stop.
+7. Start `ros2 launch robo_labs sim.launch.py robot:=rover world:=rooms`, then `ros2 run robo_labs safety` and `ros2 run robo_labs check 8`.
+8. Drive against a wall by hand: `ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -r cmd_vel:=cmd_vel_raw`.
+9. Write a list: what can still go wrong (glass, stairs, a crash of your node)? A real robot needs a **certified** safety scanner that cuts the power without ROS.""",
+checks=r"""
+num :: The CODE of `check 8` :: 1379 :: 0 ::  :: Zones, E-stop, reset and watchdog. :: Restart the simulation, so that the rover is at (0, 0).
+num :: Stopping distance :: 0.14 :: 2 :: m :: 0.4 · 0.15 + 0.16/2. :: 0.06 + 0.08.
+num :: Smallest useful STOP value with both additions :: 0.35 :: 2 :: m :: 0.14 + 0.11 + 0.10. :: The file has more: 0.45 m.
+mc :: Why does `False` on `/estop` not release the stop? :: A person must look first and then reset on purpose :: ROS cannot send False :: It saves battery :: The lidar needs time :: No unexpected start.
+mc :: Your safety node crashes. What does the rover do in this lab? :: It keeps the last command: ROS alone is not a safety system :: It stops always :: It goes home :: It restarts Gazebo :: The wheel controller needs its own timeout.
+""", fixes="""
+It stops because of walls at the side :: You look in the wrong direction: the front of the rover is at −90° of the lidar.
+It never drives :: Is `t_scan` set in `on_scan`? Do scans arrive?
+The reset does not work :: The check sends `False` before the reset. Only `True` may set `latched`.
+""", sol=so("safety"), more="Use the ready packages: `twist_mux` for priorities and `nav2_collision_monitor` for zones. Compare them with your node.")
+
+lab(9, "Final project: the search robot", tool="ROS 2, Gazebo, Nav2, OpenCV", time="8 to 12 hours", tested=T, project=True, m=7, links=L(("Nav2 simple commander", "https://docs.nav2.org/commander_api/index.html")), files=st("mission"),
 goal=r"""
-Write the complete program of a small SCARA robot. A camera shows one part after the other. The robot picks each part and puts it into a box.
+A red cube is hidden in one of two rooms. The rover must find it alone, report its place on the map, and come home. You join everything: navigation, camera, lidar and frames.
 | Requirement | Value
-| Arm | L₁ = 300 mm, L₂ = 250 mm, elbow limit ±155°
-| Camera | origin at (400, −100) mm in the robot frame, turned by 90°
-| Box | center (−200, 300) mm, radius 20 mm
-| Pick | tool down, less than 2 mm from the part, then grip
-| Never | move the arm while the tool is down
-| Part out of reach | skip it
-| Time | five parts in less than 25 s""",
+| Start | (0, 0) in the hall, map known
+| Search | rooms B and C, the cube has a new place each time
+| Report | `/found` as PointStamped in the frame `map`, error below 25 cm
+| Distance | never nearer than 35 cm to the cube
+| End | back at the start, without help""",
 hand=r"""
-The camera sees the first part at (180, 50). Turn it into robot coordinates:
-$ x=400+180\cos90^\circ-50\sin90^\circ
-$ y=-100+180\sin90^\circ+50\cos90^\circ
-Then compute the angles θ₁ and θ₂ with your function from Lab 3.""",
+The camera sees the cube at column u = 80 of 320. The angle of view is 1.2 rad.
+$ f&=\frac{160}{\tan0.6}
+$ \alpha&=\tan^{-1}\frac{160-u}{f}
+Compute α (to the left of the camera). Which direction is this for the lidar, which is turned by +90°?""",
 steps="""
-1. Do the calculation for the first part.
-2. Copy your `apply` from Lab 2 and your `fk` and `ik` from Lab 3 into the program.
-3. Draw the state machine: LOOK, GO, DOWN, GRIP, UP, CARRY, LOWER, RELEASE, LIFT. Write the condition for each change.
-4. `robot(S, M)` runs every 0.02 s. Inputs: `S.q` (present angles), `S.z` (0 = up, 1 = down), `S.holding`, `S.part` (camera position in mm, or `null`), `S.t`. `M` is your memory.
-5. Return the target angles and the two switches: `{ q: [t1, t2], down: false, grip: false }`. The arm moves with at most 120° each second.
-6. First make one part work. Then add the skip: return `skip: true` when `ik` gives `null`.
-7. Run the tests until all are green. Look at the path in the plot.
-8. Make it faster: which moves can overlap without danger?
-9. Write two pages: state machine, frames, cycle time, and what a real robot would need more (safety, calibration, part lost).""",
-code=dict(intro="A joint has arrived when `Math.abs(S.q[0] - target[0]) < 0.01`, and the same for the second joint. Keep the target in `M.target`, so that it does not change while you move.", start="""
-const L1 = 300, L2 = 250;
-const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
-
-// TODO: apply(), ik() from Labs 2 and 3
-
-function robot(S, M) {
-  if (!M.state) M.state = "LOOK";
-  let target = S.q, down = false, grip = false;
-
-  if (M.state === "LOOK" && S.part) {
-    // TODO: camera -> robot -> angles
-  }
-  // TODO: the other states
-
-  return { q: target, down, grip };
-}
-""", test=T9),
+1. Do the calculation by hand.
+2. Draw the map of Lab 6 on paper. From which places can the camera see every corner of rooms B and C? The table in room B hides a part.
+3. Draw the plan of your program as boxes: drive, look, report, home. What happens when Nav2 fails?
+4. Open `mission.py`. The driving part is there. Complete `VIEWS` and `look()` step by step. Test each step with a print.
+5. Start the simulation (`world:=rooms`) and Nav2 as in Lab 6. Run your node first without the check: the cube then stands at (6.0, −2.2).
+6. Run `ros2 run robo_labs check 9`, and start your node when it says so. The check moves the cube.
+7. Run it four times. It must work for each place.
+8. Make a launch file that starts simulation, Nav2 and mission together.
+9. Record a run: `ros2 bag record /odom /scan /found /cmd_vel`, and film the Gazebo window.
+10. Write a report of three pages: node graph, plan, tests with a table (place, error, time), failures, and what a real robot needs in addition.""",
 checks=r"""
-num :: Robot x of the first part :: 350 :: 0.5 :: mm :: 400 − 50. :: cos 90° = 0.
-num :: Robot y of the first part :: 80 :: 0.5 :: mm :: −100 + 180. :: sin 90° = 1.
-num :: Distance of the fourth part (600, 100) from the base :: 608 :: 1 :: mm :: More than 550 mm: not reachable. :: √(x² + y²).
-rng :: Time of your final program for all parts :: 5 :: 25 :: s :: The example solution needs about 12 s. :: The last test prints it.
-mc :: The gripper closes, but the part slipped away. What does your state GRIP do? :: It waits for `S.holding` with a time limit, then goes up and looks again :: It goes on to the box :: It waits forever :: It opens the box :: Error way for each state.
+num :: The CODE of `check 9` :: 9264 :: 0 ::  :: Found, reported and back home. :: Test each part alone first.
+num :: α for u = 80 :: 18.9 :: 1.5 :: ° :: atan(80/233.9). :: f = 160/tan 0.6 rad.
+num :: The same direction, seen from the lidar :: -71.1 :: 1 :: ° :: 18.9 − 90. :: The lidar is turned by +90°.
+mc :: Your reported place is always about 15 cm too near. What did you forget? :: The lidar sees the front of the cube, not its center :: The height of the camera :: The wheel radius :: The time stamp :: Add half an edge.
+mc :: The place is right when the rover stands still, but wrong when it turns. Why? :: Picture, scan and tf are from different moments :: The cube moves :: The lidar gets slower :: The map turns :: Stop first, or use the time stamps.
 """, fixes="""
-"the arm moved while the tool was down" :: In UP and LIFT, wait until `S.z` is 0 before you change the target.
-The robot misses the part by some mm :: Look at the camera transform. Test it with the hand example.
-A part is dropped beside the box :: Open the gripper only in the state RELEASE, when `S.z` is 1 and both joints have arrived.
-The elbow limit is broken :: Choose the solution with |θ₂| ≤ 155.
-""", sol="""
-const L1 = 300, L2 = 250;
-const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
-const BOX = [-200, 300], CAM = [400, -100, 90];
-
-function apply(T, p) {
-  const [x, y, a] = T, c = Math.cos(rad(a)), s = Math.sin(rad(a));
-  return [x + p[0] * c - p[1] * s, y + p[0] * s + p[1] * c];
-}
-
-function ik(x, y, now) {
-  const c2 = (x * x + y * y - L1 * L1 - L2 * L2) / (2 * L1 * L2);
-  if (Math.abs(c2) > 1) return null;
-  const sols = [1, -1].map(s => {
-    const t2 = s * Math.acos(c2);
-    let a = deg(Math.atan2(y, x) - Math.atan2(L2 * Math.sin(t2), L1 + L2 * Math.cos(t2)));
-    while (a - now[0] > 180) a -= 360;
-    while (a - now[0] < -180) a += 360;
-    return [a, deg(t2)];
-  }).filter(q => Math.abs(q[1]) <= 155);
-  if (!sols.length) return null;
-  const cost = q => Math.max(Math.abs(q[0] - now[0]), Math.abs(q[1] - now[1]));
-  sols.sort((a, b) => cost(a) - cost(b));
-  return sols[0];
-}
-
-function robot(S, M) {
-  if (!M.state) M.state = "LOOK";
-  if (!M.target) M.target = S.q;
-  const there = M.target.every((v, i) => Math.abs(v - S.q[i]) < 0.01);
-  let down = false, grip = false, skip = false;
-
-  if (M.state === "LOOK") {
-    if (S.part) {
-      const [x, y] = apply(CAM, S.part);
-      const q = ik(x, y, S.q);
-      if (q) { M.target = q; M.state = "GO"; } else skip = true;
-    }
-  } else if (M.state === "GO") {
-    if (there) M.state = "DOWN";
-  } else if (M.state === "DOWN") {
-    down = true;
-    if (S.z >= 0.99) M.state = "GRIP";
-  } else if (M.state === "GRIP") {
-    down = true; grip = true;
-    if (S.holding) M.state = "UP";
-  } else if (M.state === "UP") {
-    grip = true;
-    if (S.z <= 0.01) { M.target = ik(BOX[0], BOX[1], S.q); M.state = "CARRY"; }
-  } else if (M.state === "CARRY") {
-    grip = true;
-    if (there) M.state = "LOWER";
-  } else if (M.state === "LOWER") {
-    grip = true; down = true;
-    if (S.z >= 0.99) M.state = "RELEASE";
-  } else if (M.state === "RELEASE") {
-    down = true;
-    M.state = "LIFT";
-  } else if (M.state === "LIFT") {
-    if (S.z <= 0.01) M.state = "LOOK";
-  }
-  return { q: M.target, down, grip, skip };
-}
-""", more="Write it as a ROS 2 node: subscribe to the part position, publish the joint targets, and watch it in RViz. Or build it with three servos and a phone camera.")
-if __name__ == "__main__": write("robo", SETUP)
+The distance is infinite :: The ray misses the cube: check the sign of α. Left is positive.
+It reports a brown table :: Raise the lowest saturation, and ask for more pixels.
+`goToPose` ends at once with FAILED :: The place is inside an obstacle or too near a wall.
+The rover finds nothing in room B :: The table hides the cube. Use a second place.
+""", sol=so("mission"), more="Run the same nodes on a real robot. A TurtleBot 3 or a self-made rover with an ESP32 (micro-ROS) and a cheap lidar needs only new parameters.")
+if __name__ == "__main__": write("robo", SETUP); pack()

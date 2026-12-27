@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<sdf version="1.8">
+  <world name="empty">
+    <physics name="p" type="ode"><max_step_size>0.002</max_step_size><real_time_factor>1.0</real_time_factor></physics>
+    <plugin filename="ignition-gazebo-physics-system" name="ignition::gazebo::systems::Physics"></plugin>
+    <plugin filename="ignition-gazebo-user-commands-system" name="ignition::gazebo::systems::UserCommands"></plugin>
+    <plugin filename="ignition-gazebo-scene-broadcaster-system" name="ignition::gazebo::systems::SceneBroadcaster"></plugin>
+    <plugin filename="ignition-gazebo-sensors-system" name="ignition::gazebo::systems::Sensors"><render_engine>ogre2</render_engine></plugin>
+    <light type="directional" name="sun"><pose>0 0 10 0 0 0</pose><cast_shadows>false</cast_shadows><diffuse>0.9 0.9 0.9 1</diffuse><specular>0.1 0.1 0.1 1</specular><direction>-0.3 0.2 -0.9</direction></light>
+    <model name="ground"><static>true</static><pose>0 0 -0.05 0 0 0</pose><link name="link"><collision name="c"><geometry><box><size>40 40 0.1</size></box></geometry></collision><visual name="v"><geometry><box><size>40 40 0.1</size></box></geometry><material><ambient>0.75 0.75 0.75 1</ambient><diffuse>0.75 0.75 0.75 1</diffuse></material></visual></link></model>
+  </world>
+</sdf>

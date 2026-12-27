@@ -1,0 +1,10 @@
+# Lab 4: choose a motor and a gear for both joints of the arm.
+#   name   motor_torque   motor_rpm   price
+#   M1     0.16 N m       3000        2,900
+#   M2     0.32 N m       3000        3,800
+#   M3     0.64 N m       3000        5,200
+#   M4     1.27 N m       3000        8,400
+# gears: 20, 50, 100, 160   (all with 90% efficiency, same price)
+motor_torque: 0.16
+motor_rpm: 3000
+gear: 20

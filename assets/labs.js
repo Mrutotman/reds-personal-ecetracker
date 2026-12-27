@@ -42,7 +42,7 @@
       <div class="box box-tip"><div class="box-title">Goal</div><div class="box-body">${l.goal}</div></div>
       ${l.hand ? `<h2>Compute first</h2>${l.hand}` : ""}
       ${l.files.length || l.links.length ? `<h2>Files and tools</h2>` : ""}
-      ${l.links.length ? `<p>${l.links.map(x => `<a class="btn small" href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])} ↗</a>`).join(" ")}</p>` : ""}
+      ${l.links.length ? `<p class="lb-act" style="flex-wrap:wrap">${l.links.map(x => `<a class="btn small" href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])} ↗</a>`).join(" ")}</p>` : ""}
       ${l.files.map((f, k) => `<details class="lb-file" ${k ? "" : "open"}><summary><code>${esc(f.name)}</code></summary><div class="lb-act"><button type="button" class="btn small" data-lb="copy" data-f="${k}">Copy</button><button type="button" class="btn small" data-lb="dl" data-f="${k}">Download</button><span class="note" aria-live="polite"></span></div><pre tabindex="0"><code>${esc(f.text)}</code></pre></details>`).join("")}
       <h2>${l.project ? "Checklist" : "Steps"}</h2><ol class="lb-steps">${l.steps.map((s, k) => `<li><label><input type="checkbox" data-lb="step" data-k="${k}" ${(p.s || {})[k] ? "checked" : ""}><span>${s}</span></label></li>`).join("")}</ol>
       ${l.code ? `<h2>Write the code</h2>${l.code.intro}<div class="lb-code"><textarea spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Your code" rows="${Math.min(26, l.code.start.split("\n").length + 3)}">${esc(p.code == null ? l.code.start : p.code)}</textarea>
