@@ -53,7 +53,7 @@ def fill(s, g=None, l=None):
     return re.sub(r"([a-z]|\\rho)\^\{1\}(?![\d.}])", r"\1", s)
 
 
-_U = re.compile(r"\\\)\s+((?:[kmMnpGT]|\\mu )?(?:m|V|A|N|F|H|C|W|J|T|S|s|Hz|Wb|rad|dB|Np|kg)(?:/(?:m|s|km|m²|m³|A|rad|Wb))?|rad/sample|bits?|turns)(?=[\s.,;)])")
+_U = re.compile(r"\\\)\s+((?:[kmMnpGT]|\\mu )?(?:m|V|A|N|F|H|C|W|J|T|S|s|Hz|Wb|rad|dB|Np|kg)(?:/(?:m|s|km|m²|m³|A|rad|Wb))?|rad/sample|dB[mWK]|dBHz|A/W|bits?|turns)(?=[\s.,;)])")
 
 
 def usol(s):
@@ -166,7 +166,10 @@ class Course:
         def block(j, stop=()):
             """One element starting at line j → (html, next line)."""
             s = L[j].strip()
-            if s.startswith("@"): used.add(s[1:].strip()); return _split(S[s[1:].strip()]), j + 1
+            if s.startswith("@"):
+                k = s[1:].strip(); used.add(k); p = next((x.strip() for x in reversed(L[:j]) if x.strip()), "#")
+                # a formula with no sentence just before it gets its own name as the statement
+                return (f"<p><b>{b(k)}</b></p>" if re.match(r"[@#!|]|where:|ans:|\$ ", p) else "") + _split(S[k]), j + 1
             if s.startswith("$ "): return eqs(j)
             if s.startswith("where:"): return where(*[(q[0].strip(), b(q[1].strip())) for q in (p.split(" = ", 1) for p in s[6:].split(" ; "))]), j + 1
             if s.startswith("- ") or re.match(r"\d+\. ", s):

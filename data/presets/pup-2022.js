@@ -241,7 +241,7 @@
     ["LAN, MAN, WAN, GAN", ["EST-6.5"]],
     ["ISDN, B-ISDN, broadband access", ["EST-6.5"]],
     ["Multiple access: FDMA, TDMA, CDMA, WDM", ["EST-3.5"]]]},
-  { code: "ECEN 304", title: "Communications 4: Transmission Media and Antenna System & Design", y: 3, s: 1, units: 4, pre: ["ECEN 206"], kind: "board", modules: [
+  { code: "ECEN 304", title: "Communications 4: Transmission Media and Antenna System & Design", y: 3, s: 1, units: 4, pre: ["ECEN 206"], kind: "board", content: "comm4", reviewer: { path: "reviewers/comm4/index.html", key: "comm4-tracker-v1" }, modules: [
     ["TL parameters, characteristic impedance, losses", ["EST-4.1"]],
     ["Reflections, SWR, impedance matching", ["EST-4.1"]],
     ["Smith chart", ["EST-4.1"]],
