@@ -427,7 +427,7 @@
     ["Controlling", ["GEAS-4.2"]],
     ["Managing product and service operations", ["GEAS-4.3"]],
     ["Managing marketing and finance", ["GEAS-4.4"]]]},
-  { code: "ENSC 029", title: "Technopreneurship 101", y: 4, s: 2, units: 3, pre: [], kind: "board", modules: [
+  { code: "ENSC 029", title: "Technopreneurship 101", y: 4, s: 2, units: 3, pre: [], kind: "board", content: "techno", reviewer: { path: "reviewers/techno/index.html", key: "techno-tracker-v1" }, modules: [
     ["Intro, customers and value proposition", ["GEAS-5.1"]],
     ["Ethics, social responsibility, globalization", ["GEAS-5.1"]],
     ["Market identification and analysis", ["GEAS-5.2"]],
