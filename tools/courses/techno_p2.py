@@ -273,12 +273,12 @@ A plan makes you think and helps others to trust you. Keep it short and true.
 A **pitch deck** has about 10 slides. An **elevator pitch** takes 30 to 60 seconds: problem, solution, for whom, why you, what you ask for.
 
 # 7.2 Legal forms in the Philippines
-| Form | Register with | Owners | Debts of the business
-| Sole proprietorship | DTI | one | the owner pays with **personal** property too
-| Partnership | SEC | two or more | general partners are liable too
-| Corporation | SEC | two to 15 incorporators | only the money put in (**limited liability**)
-| One person corporation (OPC) | SEC | **one** | limited; a nominee is named
-| Cooperative | CDA | 15 or more members | limited
+| Form, registered with | Owners | Debts of the business
+| Sole proprietorship, DTI | one | the owner pays with **personal** property too
+| Partnership, SEC | two or more | general partners are liable too
+| Corporation, SEC | two to 15 incorporators | **limited liability**: only the money put in
+| One person corporation (OPC), SEC | **one** | limited; a nominee is named
+| Cooperative, CDA | 15 or more members | limited
 The Revised Corporation Code (RA 11232) allows an OPC and gives a corporation a perpetual life, unless its papers say otherwise.
 !register | Usual steps to register a business. | 540
 Employers also register with **SSS, PhilHealth and Pag-IBIG**. Some products need more: NTC for radio devices, FDA for medical devices. Rules and fees change, so check with the offices.
