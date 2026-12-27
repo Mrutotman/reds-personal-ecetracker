@@ -1,0 +1,5 @@
+read_verilog latch.v
+synth -flatten -top led_ctrl
+abc -g AND,OR,XOR,MUX
+opt_clean
+stat

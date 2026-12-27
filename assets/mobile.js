@@ -40,7 +40,7 @@
       let T;
       if (inReviewer) {
         const L = [...nav.querySelectorAll('a[href^="#"]')], find = re => (L.find(a => re.test(a.textContent)) || { getAttribute: () => "" }).getAttribute("href");
-        T = [["../../index.html", "Courses", I.all], [find(/^\s*Home/i) || "#home", "Tracker", I.home], ["menu", "Modules", I.book], [find(/^\s*Labs\b/), "Labs", I.lab], [find(/\bformula/i), "Formulas", I.fx], [find(/\bmiss/i), "Misses", I.miss]];
+        T = [["../../index.html", "Courses", I.all], [find(/^\s*Home/i) || "#home", "Tracker", I.home], ["menu", "Modules", I.book], [find(/^\s*Labs/), "Labs", I.lab], [find(/\bformula/i), "Formulas", I.fx], [find(/\bmiss/i), "Misses", I.miss]];
       } else T = [["#/", "Home", I.home], ["menu", "Courses", I.book], ["#/exam", "Exam", I.exam], ["#/misses", "Misses", I.miss], ["#/settings", "Settings", I.set]];
       const h = location.hash || (inReviewer ? "#home" : "#/");
       const html = T.filter(t => t[0]).map(([u, n, i]) => { const act = u === "menu" ? (inReviewer ? /^#(m\d|day)/.test(h) : /^#\/(c|r)\//.test(h)) : h.split("?")[0] === u;

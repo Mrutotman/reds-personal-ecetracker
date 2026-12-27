@@ -197,7 +197,7 @@ class Course:
                 j = i + 1
                 while L[j].strip() != "```": j += 1
                 out.append(cb("\n".join(L[i + 1:j]))); i = j + 1; continue
-            if s.startswith("# "): out.append(f"<h3>{s[2:]}</h3>"); i += 1; continue
+            if s.startswith("# "): out.append(f"<h3>{_subs(s[2:])}</h3>"); i += 1; continue
             m = re.match(r"(ex|tip|trap):\s*(.*)", s)
             if m:
                 kind, title = m.groups(); i += 1; r = []

@@ -355,7 +355,7 @@
     ["Environmental concerns and crises", ["GEAS-9.2"]],
     ["Environmental laws and impact assessment", ["GEAS-9.3"]],
     ["Sustainable development", ["GEAS-9.4"]]]},
-  { code: "ECEN 451", title: "Digital IC Design", y: 4, s: 1, units: 4, pre: ["ECEN 351"], kind: "board", elective: true, pair: "ic", modules: [
+  { code: "ECEN 451", title: "Digital IC Design", y: 4, s: 1, units: 4, pre: ["ECEN 351"], kind: "board", elective: true, pair: "ic", content: "dic", reviewer: { path: "reviewers/dic/index.html", key: "dic-tracker-v1" }, modules: [
     ["CMOS inverter and static characteristics", []],
     ["Combinational logic gates and sizing", []],
     ["Sequential circuits and timing", []],
