@@ -1,6 +1,6 @@
 """Labs of ECEN 463: GNU Radio, Octave, NEC, SPLAT!, FFmpeg, spreadsheet. Files: tools/labs/btx. Run with GNU Radio 3.10.9, nec2c 1.3, SPLAT! 1.4.2, FFmpeg 6.1 and Octave 8.4."""
 from labkit import *
-Z = ziplink("btx"); GR = ("GNU Radio", "https://wiki.gnuradio.org/index.php/InstallingGR"); OC = ("GNU Octave", "https://octave.org/"); XN = ("xnec2c", "https://www.xnec2c.org/"); N4 = ("4nec2 (Windows)", "https://www.qsl.net/4nec2/"); SP = ("SPLAT!", "https://www.qsl.net/kd2bd/splat.html"); RM = ("Radio Mobile Online", "https://www.ve2dbe.com/rmonline_s.asp"); FF = ("FFmpeg", "https://ffmpeg.org/download.html"); VL = ("VLC", "https://www.videolan.org/"); LO = ("LibreOffice", "https://www.libreoffice.org/")
+Z = ziplink("btx"); GR = ("GNU Radio", "https://wiki.gnuradio.org/index.php/InstallingGR"); OC = ("GNU Octave", "https://octave.org/"); XN = ("xnec2c", "https://www.xnec2c.org/"); N4 = ("4nec2 (Windows)", "https://www.qsl.net/4nec2/"); SP = ("SPLAT!", "https://www.qsl.net/kd2bd/splat.html"); RM = ("Radio Mobile Online", "https://ve2dbe.com/rmonlineinfoeng.html"); FF = ("FFmpeg", "https://ffmpeg.org/download.html"); VL = ("VLC", "https://www.videolan.org/"); LO = ("LibreOffice", "https://www.libreoffice.org/")
 SETUP = r"""
 In this course you build the way from the studio to the listener: transmitter, antenna, coverage, cable and internet.
 
@@ -117,7 +117,7 @@ steps="""
 6. Ten times the power: change the last line of `station.lrp` to 10000. How many dB more?
 7. Double the height: 60 m. Which towns get more, which one almost nothing? Look at the profile (`-p profile.png`).
 8. Map: `splat -t station.qth -L 10 -metric -d . -R 60 -o map`. Find the shadows behind the mountains.
-9. Make the same map for a real FM station of your town with Radio Mobile Online.""",
+9. Make a map for a real hill of your town with Radio Mobile Online. It needs a free account and has only amateur frequencies, so take the 144 MHz band instead of FM.""",
 checks=r"""
 num :: ERP of the hand example :: 1995 :: 1 :: W :: 1000 · 10^0.3. :: 4.2 − 1.2 = 3 dB.
 num :: Field in free space at 22 km for 1 kW :: 80.1 :: 0.5 :: dBµV/m :: 10.1 mV/m. :: √49200/22000 V/m.

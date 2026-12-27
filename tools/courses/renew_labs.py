@@ -4,7 +4,7 @@ Z = ziplink("renew"); SAM = ("SAM (NREL)", "https://sam.nrel.gov/download.html")
 SETUP = r"""
 Each source of energy has its own tool. All of them are free.
 
-**SAM** (labs 3 and 8), the System Advisor Model, computes the energy and the price of solar plants. **ngspice** (labs 2 and 7) simulates cells and inverters. **XFOIL** or **QBlade** (lab 4) computes blades. **EPANET** (lab 5) computes pipes. **GNU Octave** (lab 4 and the project) and **LibreOffice or Excel** (labs 1, 5, 6, 8) do the rest.
+**SAM** (labs 3 and 8), the System Advisor Model, computes the energy and the price of solar plants. The download can ask for a free account. **ngspice** (labs 2 and 7) simulates cells and inverters. **XFOIL** or **QBlade** (lab 4) computes blades. **EPANET** (lab 5) computes pipes. **GNU Octave** (lab 4 and the project) and **LibreOffice or Excel** (labs 1, 5, 6, 8) do the rest.
 
 **The data:** `coast.csv` is a year of weather for a coast at 14.5° N, in the format of SAM. I made it with a program, so everybody has the same numbers. It is **not** a measurement. For real plans, download data from the NSRDB or PVGIS.
 

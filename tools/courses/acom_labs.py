@@ -1,6 +1,6 @@
 """Labs of ECEN 461: GNU Radio, SPLAT!, GNU Octave, a spreadsheet. Files: tools/labs/acom. Run with GNU Radio 3.10.9, SPLAT! 1.4.2 and Octave 8.4."""
 from labkit import *
-Z = ziplink("acom"); GR = ("GNU Radio", "https://wiki.gnuradio.org/index.php/InstallingGR"); OC = ("GNU Octave", "https://octave.org/"); SP = ("SPLAT!", "https://www.qsl.net/kd2bd/splat.html"); RM = ("Radio Mobile Online", "https://www.ve2dbe.com/rmonline_s.asp"); LO = ("LibreOffice", "https://www.libreoffice.org/")
+Z = ziplink("acom"); GR = ("GNU Radio", "https://wiki.gnuradio.org/index.php/InstallingGR"); OC = ("GNU Octave", "https://octave.org/"); SP = ("SPLAT!", "https://www.qsl.net/kd2bd/splat.html"); RM = ("Radio Mobile Online", "https://ve2dbe.com/rmonlineinfoeng.html"); LO = ("LibreOffice", "https://www.libreoffice.org/")
 SETUP = r"""
 In this course you work with recordings of radio signals, with maps, and with measured data. The tools are free, and engineers really use them.
 
@@ -57,7 +57,7 @@ steps="""
 6. Find a relay on the ridge: write `relay.qth` with 14.5220, 238.5760 and 30 meters. Copy `hill.lrp` to `relay.lrp`.
 7. Compute both parts: HILL to RELAY, and RELAY to SCHOOL.
 8. Compute the received level at the end of each part. Is the margin now at least 20 dB?
-9. Do the same for two real places near you: in Radio Mobile Online, or with SRTM data (`srtm2sdf`) in SPLAT!.""",
+9. Do the same for two real places near you: in Radio Mobile Online (free account, amateur frequencies only: take the nearest one), or with SRTM data (`srtm2sdf`) in SPLAT!.""",
 checks=r"""
 num :: Free-space loss of the direct way :: 138.8 :: 0.2 :: dB :: 92.45 + 31.0 + 15.3. :: SPLAT! writes the same number.
 rng :: Loss of the direct way in the terrain model :: 205 :: 217 :: dB :: About 211 dB: 72 dB more than in free space. :: "ITWOM Version 3.0 path loss".
