@@ -102,8 +102,10 @@ def box(kind, title, body):
 
 
 def fgrid(rows):
-    """Formula grid: rows = [(name, latex), ...]."""
-    return '<div class="fgrid">' + "".join(f'<div class="fi"><div class="fn">{a}</div><div class="eq">\\[{b}\\]</div></div>' for a, b in rows) + "</div>"
+    """Formula grid: rows = [(name, latex), ...]. A value that starts with "T:" is a fact in words, shown as text."""
+    f = lambda a, b: (f'<div class="fi"><div class="fn"><b>{a}</b></div><div class="eq" style="margin-bottom:8px">{b[2:].strip()}</div></div>' if b.startswith("T:")
+                      else f'<div class="fi"><div class="fn">{a}</div><div class="eq">\\[{b}\\]</div></div>')
+    return '<div class="fgrid">' + "".join(f(a, b) for a, b in rows) + "</div>"
 
 
 def pol(z, unit="", n=4):

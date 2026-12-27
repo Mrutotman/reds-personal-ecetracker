@@ -265,7 +265,7 @@
     ["State space and PID control", ["ELEX-9.3"]]]},
 
   // ───────── YEAR 3 · SEM 2 ─────────
-  { code: "ECEN 308", title: "ECE Laws, Contracts, Ethics, Standards & Safety", y: 3, s: 2, units: 4, pre: [], kind: "board", modules: [
+  { code: "ECEN 308", title: "ECE Laws, Contracts, Ethics, Standards & Safety", y: 3, s: 2, units: 4, pre: [], kind: "board", content: "laws", reviewer: { path: "reviewers/laws/index.html", key: "laws-tracker-v1" }, modules: [
     ["Laws, obligations and contracts", ["GEAS-10.1"]],
     ["ECE pledge, Code of Ethics, CSC guidelines", ["GEAS-10.2"]],
     ["RA 9292, IRR and the board exam / PRC regulation", ["GEAS-10.2"]],

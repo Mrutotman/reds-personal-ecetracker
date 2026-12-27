@@ -149,7 +149,7 @@ class Course:
         S = [tuple(x.strip() for x in l.split("::", 1)) for l in sheet.strip().split("\n") if l.strip()]
         html = self.render(n, fill(lesson, self.env), dict(S))
         self.M[n] = dict(title=title, short=short, ref=ref, goals=[g.strip() for g in goals.strip().split("\n")], lesson=html,
-                         formulas=fgrid([(k, v.replace("<", r"\lt ").replace(">", r"\gt ")) for k, v in S]))
+                         formulas=fgrid([(k, "T:" + _subs(v[2:]) if v.startswith("T:") else v.replace("<", r"\lt ").replace(">", r"\gt ")) for k, v in S]))
         self.C[n] = []
         for l in fill(concepts, self.env).strip().split("\n"):
             if not l.strip(): continue
@@ -169,6 +169,7 @@ class Course:
             if s.startswith("@"):
                 k = s[1:].strip(); used.add(k); p = next((x.strip() for x in reversed(L[:j]) if x.strip()), "#")
                 # a formula with no sentence just before it gets its own name as the statement
+                if S[k].startswith("T:"): return f"<p><b>{b(k)}:</b> {b(S[k][2:].strip())}</p>", j + 1
                 return (f"<p><b>{b(k)}</b></p>" if re.match(r"[@#!|]|where:|ans:|\$ ", p) else "") + _split(S[k]), j + 1
             if s.startswith("$ "): return eqs(j)
             if s.startswith("where:"): return where(*[(q[0].strip(), b(q[1].strip())) for q in (p.split(" = ", 1) for p in s[6:].split(" ; "))]), j + 1
@@ -211,10 +212,18 @@ class Course:
                     g.__name__ = k; self.T[n][i] = g
         assert not set(D) - used, (self.a["slug"], "no template for", set(D) - used)
 
-    def build(self, fin_concept=2, fin_comp=8, extra=None):
+    def cases(self, n, stem, D, note="", extra=()):
+        """A template that gives one case and asks for its kind. D = {kind: [cases]}; ‹stem› holds {} for the case; note may hold {k} for the kind."""
+        D = {k: [x.strip() for x in v.split("|")] for k, v in D.items()}; b = lambda s: _subs(s)
+        def f(r):
+            k = r.choice(list(D)); w = [x for x in [*D, *extra] if x != k]; r.shuffle(w)
+            LAST["v"] = {}; return ("mcq", stem.format(r.choice(D[k])), [b(k), *map(b, w[:3])], b(note.format(k=f"<b>{k}</b>")) if note else f"This is {b(k[0].lower() + k[1:] if k[1:2].islower() else k)}.")
+        f.__name__ = f"cases{n}_{len(self.T.get(n, []))}"; assert len(D) + len(extra) >= 4, (n, stem); self.T.setdefault(n, []).append(f); return f
+
+    def build(self, fin_concept=2, fin_comp=8, extra=None, **kw):
         from pathlib import Path
         d = Path(__file__).resolve().parents[2] / "content" / self.a["slug"] / "fig"
-        r = assemble(**{k: self.a[k] for k in ("slug", "code", "title", "ref", "seed", "prefix", "blurb")}, M=self.M, C=self.C, T=self.T, fin_concept=fin_concept, fin_comp=fin_comp, unique=True, extra=extra or {})
+        r = assemble(**{k: self.a[k] for k in ("slug", "code", "title", "ref", "seed", "prefix", "blurb")}, M=self.M, C=self.C, T=self.T, fin_concept=fin_concept, fin_comp=fin_comp, unique=True, extra=extra or {}, **kw)
         miss = [f for f in getattr(self, "figs", ()) if not (d / f"{f}.svg").exists()]; print("figures missing:", miss) if miss else None
         for n in self.M: print(n, "lesson KB", round(len(self.M[n]["lesson"]) / 1024, 1), "concepts", len(self.C[n]), "templates", len(self.T[n]))
         return r
