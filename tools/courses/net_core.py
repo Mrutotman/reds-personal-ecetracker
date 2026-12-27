@@ -3,7 +3,7 @@ import ipaddress as ip
 from aic_core import eng, E_
 c = Course("net", "ECEN 361", "Advanced Networking",
            "Open references: IETF RFCs; open course notes on computer networks; Wireshark and Packet Tracer documentation",
-           "A hands-on course: plan addresses, write switch and router configurations, trace packets and set firewall rules. Eight labs and one final project.", 361, "NW")
+           "A hands-on course with real tools: build networks in Cisco Packet Tracer, configure VLANs, OSPF, tunnels and access lists, and analyze captures in Wireshark. Eight labs and one final project.", 361, "NW")
 ENV.update(eng=eng)
 def cd(t): return f"<code>{t}</code>"
 def ipr(r, pre=None):
