@@ -13,7 +13,7 @@
   const ico = d => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const I = { menu: '<path d="M4 6h16M4 12h16M4 18h16"/>', home: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>', exam: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.5h6V4M9 10h6M9 14h6"/>', miss: '<path d="M4 12a8 8 0 1 1 2.5 5.8M4 20v-5h5"/>',
     set: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>', all: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
-    book: '<path d="M12 6c-2-1.6-5-2-8-1.8v14c3-.2 6 .2 8 1.8 2-1.6 5-2 8-1.8v-14C17 4 14 4.4 12 6zM12 6v14"/>', fx: '<path d="M18 5H7l6 7-6 7h11"/>' };
+    book: '<path d="M12 6c-2-1.6-5-2-8-1.8v14c3-.2 6 .2 8 1.8 2-1.6 5-2 8-1.8v-14C17 4 14 4.4 12 6zM12 6v14"/>', lab: '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3M7.5 15h9"/>', fx: '<path d="M18 5H7l6 7-6 7h11"/>' };
 
   function boot() {
     const nav = document.querySelector("#side, #nav, nav"), view = document.querySelector("#view, #app"); if (!nav || document.querySelector(".mb-top")) return;
@@ -40,7 +40,7 @@
       let T;
       if (inReviewer) {
         const L = [...nav.querySelectorAll('a[href^="#"]')], find = re => (L.find(a => re.test(a.textContent)) || { getAttribute: () => "" }).getAttribute("href");
-        T = [["../../index.html", "Courses", I.all], [find(/^\s*Home/i) || "#home", "Tracker", I.home], ["menu", "Modules", I.book], [find(/\bformula/i), "Formulas", I.fx], [find(/\bmiss/i), "Misses", I.miss]];
+        T = [["../../index.html", "Courses", I.all], [find(/^\s*Home/i) || "#home", "Tracker", I.home], ["menu", "Modules", I.book], [find(/^\s*Labs\b/), "Labs", I.lab], [find(/\bformula/i), "Formulas", I.fx], [find(/\bmiss/i), "Misses", I.miss]];
       } else T = [["#/", "Home", I.home], ["menu", "Courses", I.book], ["#/exam", "Exam", I.exam], ["#/misses", "Misses", I.miss], ["#/settings", "Settings", I.set]];
       const h = location.hash || (inReviewer ? "#home" : "#/");
       const html = T.filter(t => t[0]).map(([u, n, i]) => { const act = u === "menu" ? (inReviewer ? /^#(m\d|day)/.test(h) : /^#\/(c|r)\//.test(h)) : h.split("?")[0] === u;

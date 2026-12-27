@@ -133,6 +133,12 @@ def _rows(t):
     return [x if "&" in x else x.replace("=", "&=", 1) for x in q] if "&" in t else q
 
 
+_E = lambda s: s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+def cb(t): return f'<pre class="lb-pre">{_E(t.strip(chr(10)))}</pre>'            # code block in a question
+def ic(s): return re.sub(r"`([^`]+)`", lambda m: "<code>" + _E(m[1]).replace("_", "&#95;") + "</code>", s)     # inline `code`; _ is protected from _subs
+ENV.update(cb=cb)
+
+
 class Course:
     def __init__(self, slug, code, title, ref, blurb, seed, prefix, env=None):
         self.a = dict(slug=slug, code=code, title=title, ref=ref, seed=seed, prefix=prefix, blurb=blurb); self.M, self.C, self.T, self.env = {}, {}, {}, env or {}
@@ -153,12 +159,12 @@ class Course:
         self.C[n] = []
         for l in fill(concepts, self.env).strip().split("\n"):
             if not l.strip(): continue
-            p = [x.strip() for x in l.split("::")]; assert len(p) == 6, (n, len(p), l[:80]); self.C[n].append((p[0], p[1:5], p[5]))
+            p = [ic(x.strip()) for x in l.split("::")]; assert len(p) == 6, (n, len(p), l[:80]); self.C[n].append((p[0], p[1:5], p[5]))
         assert len(self.C[n]) >= 12, (n, "concepts", len(self.C[n]))
 
     def render(self, n, text, S):
         used, out, L, i = set(), [], text.strip().split("\n"), 0
-        b = lambda s: _subs(re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", s))
+        b = lambda s: _subs(re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", ic(s)))
         def eqs(j):
             r = []
             while j < len(L) and L[j].startswith("$ "): r += _rows(L[j][2:].strip()); j += 1
@@ -187,6 +193,10 @@ class Course:
         while i < len(L):
             s = L[i].strip()
             if not s: i += 1; continue
+            if s == "```":
+                j = i + 1
+                while L[j].strip() != "```": j += 1
+                out.append(cb("\n".join(L[i + 1:j]))); i = j + 1; continue
             if s.startswith("# "): out.append(f"<h3>{s[2:]}</h3>"); i += 1; continue
             m = re.match(r"(ex|tip|trap):\s*(.*)", s)
             if m:
@@ -214,7 +224,7 @@ class Course:
 
     def cases(self, n, stem, D, note="", extra=()):
         """A template that gives one case and asks for its kind. D = {kind: [cases]}; ‹stem› holds {} for the case; note may hold {k} for the kind."""
-        D = {k: [x.strip() for x in v.split("|")] for k, v in D.items()}; b = lambda s: _subs(s)
+        D = {k: [ic(x.strip()) for x in v.split("|")] for k, v in D.items()}; b = lambda s: _subs(ic(s))
         def f(r):
             k = r.choice(list(D)); w = [x for x in [*D, *extra] if x != k]; r.shuffle(w)
             LAST["v"] = {}; return ("mcq", stem.format(r.choice(D[k])), [b(k), *map(b, w[:3])], b(note.format(k=f"<b>{k}</b>")) if note else f"This is {b(k[0].lower() + k[1:] if k[1:2].islower() else k)}.")

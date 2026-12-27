@@ -23,6 +23,12 @@ def scr(c, x, y, s=.5, triac=False, up=False):
         for k in (.3, -.3): c.line([(x - .8, y + k), (x + .8, y + k)], lw=2)
     else: c.poly([(x - .42, y + .3), (x + .42, y + .3), (x, y - .3)]); c.line([(x - .45, y - .3), (x + .45, y - .3)], lw=2)
     c.line([(x, y + 1), (x, y + .3)]); c.line([(x, y - .3), (x, y - 1)]); c.line([(x + (.5 if triac else .05), y - .3), (x + .75, y - .8), (x + 1.2, y - .8)])
+def mos(c, x, y, p=False, flip=False, t=None, k=INK):
+    """IC-style MOSFET. Channel leads end at (x, y ± .9); the gate lead ends at (x ∓ 1.1, y). Drain is up for NMOS, source is up for PMOS."""
+    d = -1 if flip else 1; g = x - .42 * d; c.line([(x, y + .9), (x, y + .38), (x - .28 * d, y + .38)], c=k); c.line([(x, y - .9), (x, y - .38), (x - .28 * d, y - .38)], c=k); c.line([(x - .28 * d, y - .5), (x - .28 * d, y + .5)], c=k, lw=2.8); c.line([(g, y - .38), (g, y + .38)], c=k, lw=2)
+    if p: c.circ((g - .1 * d, y), .1, fc="white", ec=k, lw=1.3); c.line([(g - .2 * d, y), (x - 1.1 * d, y)], c=k); c.arrow((x, y + .38), (x - .3 * d, y + .38), c=k, lw=1.2, head=9)
+    else: c.line([(g, y), (x - 1.1 * d, y)], c=k); c.arrow((x - .28 * d, y - .38), (x + .03 * d, y - .38), c=k, lw=1.2, head=9)
+    t and c.txt((x + .22 * d, y), t, ha="left" if d > 0 else "right", fs=10.5)
 def main(n=None):
     for n in sys.argv[1:] or FIG: FIG[n]()
     print(len(sys.argv[1:] or FIG), "figures")

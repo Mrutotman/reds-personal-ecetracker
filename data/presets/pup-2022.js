@@ -293,7 +293,7 @@
     ["BMS, HVAC and SCADA", ["ELEX-6.5", "EST-5.3"]],
     ["Security / surveillance, AV, lighting, fire and life safety", ["ELEX-6.5", "EST-5.3"]]]},
   // Electives: six strict pairs. ECE Electives 1 and 2 are in Y3 S2; Elective 3 (Y4 S1) follows your 1st pair, Elective 4 (Y4 S2) your 2nd. The app moves the 2nd pair's 4xx course to Y4 S2. Pick up to two pairs in Setup.
-  { code: "ECEN 351", title: "Analog IC Design", y: 3, s: 2, units: 4, pre: [], kind: "board", elective: true, pair: "ic", modules: [
+  { code: "ECEN 351", title: "Analog IC Design", y: 3, s: 2, units: 4, pre: [], kind: "board", elective: true, pair: "ic", content: "aic", reviewer: { path: "reviewers/aic/index.html", key: "aic-tracker-v1" }, modules: [
     ["IC fabrication and CMOS process", []],
     ["MOSFET models for IC design", []],
     ["Current mirrors and active loads", []],

@@ -70,7 +70,7 @@ function chunk(mods) {           // default study plan: blocks of 2–3 modules
 const rep = (a, b, all) => { if (!out.includes(a)) { console.error("template string not found:", a.slice(0, 60)); process.exit(1); }
   out = all ? out.split(a).join(b) : out.replace(a, b); };
 
-out = out.replace("</head>", '<style>ul.where{margin:2px 0 12px;padding-left:24px}ul.where li{margin:2px 0}.katex-display{margin:.8em 0}</style>\n</head>');
+out = out.replace("</head>", '<style>ul.where{margin:2px 0 12px;padding-left:24px}ul.where li{margin:2px 0}.katex-display{margin:.8em 0}.lb-pre{background:#1f2430;color:#e8eaf0;border-radius:6px;padding:10px 12px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow:auto;white-space:pre;margin:8px 0}p code,li code,td code,.qtext code,.opt code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em;background:rgba(127,127,127,.16);border-radius:4px;padding:0 4px}</style>\n</head>');
 rep("<title>Communication 2 Tracker</title>", `<title>${title} Tracker</title>`);
 out = out.replace(/<meta name="claude:search" content="[^"]*">/, `<meta name="description" content="${title} reviewer: lessons, quizzes, three final sets, formula sheet, missed-items review.">`);
 rep('const LS_KEY = "comm2-tracker-v1";', `const LS_KEY = "${slug}-tracker-v1";`);
@@ -97,6 +97,18 @@ out = out.replace(/three sets of 100 items \(10 per module, shuffled\)/g, `three
   .split("${FMASTER}/100").join("${FMASTER}/${FN}");
 out = out.replace(/Communication 2/g, title).replace(/#m10"/g, `#m${nMod}"`);
 if (/Comm(unication)? ?2|comm2/.test(out.replace(/data:[^"]+/g, ""))) console.warn("! leftover Comm 2 text — check the output");
+
+// ---------- labs (hands-on courses): content/<slug>/labs.json → labs.js with rendered math ----------
+const LJ = path.join(ROOT, "content", slug, "labs.json");
+out = out.replace(/<script src="[^"]*labs\.js[^"]*"><\/script>/g, "");
+if (fs.existsSync(LJ)) {
+  const L = JSON.parse(fs.readFileSync(LJ, "utf8")), h = html, ver = (out.match(/final-bar\.js\?v=([\d.]+)/) || [])[1];
+  for (const l of L.labs) { l.title = h(l.title); l.goal = h(l.goal); l.hand = h(l.hand); l.more = h(l.more); l.steps = l.steps.map(h); l.fixes = l.fixes.map(f => f.map(h));
+    for (const c of l.checks) { c.q = h(c.q); c.why = h(c.why); c.hint = h(c.hint); if (c.ch) c.ch = c.ch.map(h); if (c.exp) c.exp = h(c.exp); } if (l.code) l.code.intro = h(l.code.intro); }
+  fs.writeFileSync(path.join(ROOT, "content", slug, "labs.js"), `window.LABS = ${JSON.stringify(L.labs)}; window.LABS.setup = ${JSON.stringify(h(L.setup || ""))};\n`);
+  out = out.replace("</body>", `<script src="../../content/${slug}/labs.js?v=${ver}"></script><script src="../../assets/labs.js?v=${ver}"></script>\n</body>`);
+  console.log("labs:", L.labs.length, "checks:", L.labs.reduce((a, l) => a + l.checks.length, 0));
+}
 
 const dir = path.join(ROOT, "reviewers", slug);
 fs.mkdirSync(dir, { recursive: true });

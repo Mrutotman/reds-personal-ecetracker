@@ -214,3 +214,5 @@ body.font-tall select,body.font-tall input:not([type=checkbox]):not([type=radio]
 .two>*,.form>*{min-width:0}
 .form select,.form input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),.form textarea{width:100%;max-width:100%;min-width:0;box-sizing:border-box;text-overflow:ellipsis}
 input[type=range]{accent-color:var(--acc);height:22px;min-height:22px;width:100%;background:transparent}
+.lb-pre{background:#1f2430;color:#e8eaf0;border-radius:6px;padding:10px 12px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow:auto;white-space:pre;margin:8px 0}
+p code,li code,td code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em;background:rgba(127,127,127,.16);border-radius:4px;padding:0 4px}
