@@ -407,7 +407,7 @@ Working days :: t=\frac{\text{hours}}{8\,n}
 Price before tax :: P=DC\,(1+OCM)(1+\text{profit})
 Price with VAT :: P_{VAT}=1.12\,P
 Life-cycle cost :: LCC=\text{price}+n\,(\text{energy}+\text{maintenance})
-Progress payment :: \text{pay}=\text{price}\times\text{progress}-\text{down payment part}-\text{retention}
+Progress payment :: B=P\,g\,(1-d-r)
 Margin and markup :: \text{margin}=\frac{\text{profit}}{\text{price}}
 """, r"""
 # 8.1 The set of drawings
@@ -455,6 +455,7 @@ $ P&=500\,000(1.12)(1.10)=616\,000
 $ P_{VAT}&=1.12(616\,000)=689\,920
 ans: ₱689,920. Do not add 12% + 10% + 12% = 34% of the cost
 @Progress payment
+where: P = price of the contract ; g = finished part of the work ; d = part of the down payment ; r = retention
 A usual **retention** is 10%. It is paid after the defects are repaired.
 @Life-cycle cost
 where: n = years
