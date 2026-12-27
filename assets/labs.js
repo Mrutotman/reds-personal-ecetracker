@@ -25,6 +25,7 @@
       <div class="lb-list">${D.map(l => `<a class="lb-item" href="#lab${l.n}"><span class="lb-no">${l.project ? "★" : l.n}</span><span class="lb-t"><b>${l.title}</b><span class="mini">${l.project ? "Final project" : "Module " + l.m} · ${esc(l.tool)} · ${esc(l.time)}</span></span>${tag(l)}</a>`).join("")}</div>
       ${D.setup ? `<h2>Set up the tools</h2>${D.setup}` : ""}</div>`;
   }
+  const GH = "https://github.com/Mrutotman/reds-personal-ecetracker/raw/main/";
   function checkHtml(l, c, i) {
     const a = (peek(l.n).a || {})[i] || {}, cls = a.ok ? "right" : a.t ? "wrong" : "";
     let h = `<div class="lb-c ${cls}" data-i="${i}"><div class="lb-q"><b>${i + 1}.</b> ${c.q}</div>`;
@@ -42,7 +43,8 @@
       <div class="box box-tip"><div class="box-title">Goal</div><div class="box-body">${l.goal}</div></div>
       ${l.hand ? `<h2>Compute first</h2>${l.hand}` : ""}
       ${l.files.length || l.links.length ? `<h2>Files and tools</h2>` : ""}
-      ${l.links.length ? `<p class="lb-act" style="flex-wrap:wrap">${l.links.map(x => `<a class="btn small" href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])} ↗</a>`).join(" ")}</p>` : ""}
+      ${l.links.length ? `<p class="lb-act" style="flex-wrap:wrap">${l.links.map(x => /\.zip$/.test(x[1]) ? `<a class="btn small" href="${esc(x[1])}" download="${esc(x[1].split("/").pop())}" data-lb="zip">${esc(x[0])} ↓</a>` : `<a class="btn small" href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])} ↗</a>`).join(" ")}</p>` : ""}
+      ${l.links.filter(x => /\.zip$/.test(x[1])).map(x => `<p class="mini lb-zip" aria-live="polite">No download? <a href="${GH + esc(x[1].replace(/^[./]+/, ""))}" target="_blank" rel="noopener">Get the same file from GitHub</a>. In Messenger or Facebook, open this page in Chrome or Safari first.</p>`).join("")}
       ${l.files.map((f, k) => `<details class="lb-file" ${k ? "" : "open"}><summary><code>${esc(f.name)}</code></summary><div class="lb-act"><button type="button" class="btn small" data-lb="copy" data-f="${k}">Copy</button><button type="button" class="btn small" data-lb="dl" data-f="${k}">Download</button><span class="note" aria-live="polite"></span></div><pre tabindex="0"><code>${esc(f.text)}</code></pre></details>`).join("")}
       <h2>${l.project ? "Checklist" : "Steps"}</h2><ol class="lb-steps">${l.steps.map((s, k) => `<li><label><input type="checkbox" data-lb="step" data-k="${k}" ${(p.s || {})[k] ? "checked" : ""}><span>${s}</span></label></li>`).join("")}</ol>
       ${l.code ? `<h2>Write the code</h2>${l.code.intro}<div class="lb-code"><textarea spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Your code" rows="${Math.min(26, l.code.start.split("\n").length + 3)}">${esc(p.code == null ? l.code.start : p.code)}</textarea>
@@ -81,8 +83,20 @@
   const SI = { T: 1e12, G: 1e9, M: 1e6, k: 1e3, m: 1e-3, u: 1e-6, "µ": 1e-6, n: 1e-9, p: 1e-12, f: 1e-15 };
   function num(t) { const s = String(t).trim().replace(/[−–]/g, "-").replace(/,(?=\d{3}\b)/g, "").replace(/\s+/g, ""); const m = /^([-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?)([TGMkmuµnpf]?)$/i.exec(s); if (!m) return NaN; return +m[1] * (m[2] ? SI[m[2]] || NaN : 1); }
 
+  // ───── the zip: fetched here and saved from memory, so no new tab is needed. If this fails, the plain link still works. ─────
+  view.addEventListener("click", async e => {
+    const a = e.target.closest('[data-lb="zip"]'); if (!a || a.dataset.plain) return; e.preventDefault(); if (a.dataset.busy) return; a.dataset.busy = 1;
+    const note = $(".lb-zip"), name = a.getAttribute("download"), help = note.dataset.help || (note.dataset.help = note.innerHTML), say = t => { note.innerHTML = t + " " + help; }; say("Loading…");
+    try {
+      const r = await fetch(a.href, { cache: "no-store" }), b = await r.arrayBuffer(), h = new Uint8Array(b, 0, 2); if (!r.ok || h[0] !== 80 || h[1] !== 75) throw 0;
+      const u = URL.createObjectURL(new Blob([b], { type: "application/zip" })), t = document.createElement("a"); t.href = u; t.download = name; document.body.append(t); t.click(); t.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
+      say(`<b>${esc(name)}</b> (${Math.max(1, Math.round(b.byteLength / 1024))} KB) was sent to your Downloads folder. Unzip it before you start.`);
+    } catch (_) { a.dataset.plain = 1; say("The file did not load. Click the button once more, or use the second link."); }
+    delete a.dataset.busy;
+  });
   view.addEventListener("click", e => {
     const b = e.target.closest("[data-lb]"); if (!b) return; const pg = b.closest(".lb-page"), l = by(pg && pg.dataset.n); if (!l) return; const act = b.dataset.lb;
+    if (act === "zip") return;
     if (act === "copy" || act === "dl") {
       const f = l.files[+b.dataset.f], note = b.parentNode.querySelector(".note");
       if (act === "copy") (navigator.clipboard ? navigator.clipboard.writeText(f.text) : Promise.reject()).then(() => (note.textContent = "Copied."), () => (note.textContent = "Select the text and copy it."));
