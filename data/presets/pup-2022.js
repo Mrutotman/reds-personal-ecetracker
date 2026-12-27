@@ -283,7 +283,7 @@
     ["Analog and digital conversion", ["ELEX-8.5"]],
     ["Digital communication: UART, SPI, I2C, CAN", ["ELEX-8.5"]],
     ["Introduction to RTOS", ["ELEX-8.5"]]]},
-  { code: "ECEN 310", title: "Electronics 3: Electronic Systems and Design", y: 3, s: 2, units: 4, pre: ["ECEN 204"], kind: "board", modules: [
+  { code: "ECEN 310", title: "Electronics 3: Electronic Systems and Design", y: 3, s: 2, units: 4, pre: ["ECEN 204"], kind: "board", content: "elec3", reviewer: { path: "reviewers/elec3/index.html", key: "elec3-tracker-v1" }, modules: [
     ["Thyristors: SCR, TRIAC, DIAC", ["ELEX-6.1"]],
     ["UJT, PUT and trigger circuits", ["ELEX-6.1"]],
     ["Optoelectronic devices", ["ELEX-6.2", "EST-5.1"]],
