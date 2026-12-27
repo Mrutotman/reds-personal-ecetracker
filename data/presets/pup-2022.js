@@ -391,7 +391,7 @@
     ["Optical fiber system design", []],
     ["Network planning and traffic", []],
     ["Standards, regulation and project design", []]]},
-  { code: "ECEN 462", title: "Electronic Ancillary System", y: 4, s: 1, units: 4, pre: ["ECEN 362"], kind: "board", elective: true, pair: "arch", modules: [
+  { code: "ECEN 462", title: "Electronic Ancillary System", y: 4, s: 1, units: 4, pre: ["ECEN 362"], kind: "board", elective: true, pair: "arch", content: "ancil", reviewer: { path: "reviewers/ancil/index.html", key: "ancil-tracker-v1" }, modules: [
     ["Ancillary systems and building codes", []],
     ["Fire detection and alarm systems", []],
     ["CCTV and security systems", []],

@@ -1,0 +1,16 @@
+Item,Quantity,Unit,Unit price,Waste,Hours each,Material,Labor hours
+Smoke detector with base,40,pc,1850,0,1.5,=B2*D2*(1+E2),=B2*F2
+Horn with strobe,12,pc,2400,0,1.5,=B3*D3*(1+E3),=B3*F3
+Fire alarm panel with battery,1,set,95000,0,24,=B4*D4*(1+E4),=B4*F4
+IP camera 4 MP,16,pc,5800,0,3,=B5*D5*(1+E5),=B5*F5
+Data socket,60,pc,420,0,1.5,=B6*D6*(1+E6),=B6*F6
+Cat 6 cable (box of 305 m),12,box,7800,0,0,=B7*D7*(1+E7),=B7*F7
+Fire alarm cable,900,m,28,0.1,0,=B8*D8*(1+E8),=B8*F8
+Conduit 20 mm,600,m,35,0.1,0.1,=B9*D9*(1+E9),=B9*F9
+,,,,,Sum,=SUM(G2:G9),=SUM(H2:H9)
+,,,,,,,
+Labor rate for an hour,180,,,,Labor cost,=H10*B12,
+Tools and transport,25000,,,,Direct cost,=G10+G12+B13,
+OCM,0.12,,,,Price before VAT,=G13*(1+B14)*(1+B15),
+Profit,0.1,,,,VAT,=G14*B16,
+VAT,0.12,,,,Total,=G14+G15,
