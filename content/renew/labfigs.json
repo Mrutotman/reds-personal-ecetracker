@@ -2,7 +2,7 @@
 "1": [
 {
 "src": "../../content/renew/fig/lab1.svg",
-"cap": "One week from coast.csv: sun on a flat area, and wind speed at 10 m.",
+"cap": "One week from ilocos.csv: sun on a flat area, and wind speed at 10 m.",
 "pos": "a"
 },
 {
@@ -21,6 +21,11 @@
 "src": "../../content/renew/fig/lab2b.svg",
 "cap": "Current and power of a module over the voltage. The best point is at the knee.",
 "pos": "b"
+},
+{
+"src": "../../content/renew/fig/lab2b3.webp",
+"cap": "The live view with the thermal camera. Leaves cover one cell, and the bypass diodes are off: this cell gets the heat of the whole module.",
+"pos": "b"
 }
 ],
 "3": [
@@ -28,6 +33,11 @@
 "src": "../../content/renew/fig/lab3.svg",
 "cap": "Two angles of a roof: the tilt against the ground, and the azimuth as on a compass.",
 "pos": "a"
+},
+{
+"src": "../../content/renew/fig/lab3b3.webp",
+"cap": "The live roof in the sun of 21 March. Tilt, direction and day are yours to change.",
+"pos": "b"
 }
 ],
 "4": [
@@ -40,6 +50,11 @@
 "src": "../../content/renew/fig/lab4b.svg",
 "cap": "A blade is wide and turned at the hub, narrow and nearly flat at the tip. The program computes it in small rings.",
 "pos": "b"
+},
+{
+"src": "../../content/renew/fig/lab4b3.webp",
+"cap": "The start values of rotor.m as real blades. The width is the same everywhere: a poor rotor.",
+"pos": "b"
 }
 ],
 "5": [
@@ -51,6 +66,11 @@
 {
 "src": "../../content/renew/fig/lab5b.svg",
 "cap": "How to make the flow duration curve: sort all days from much water to little water. Q90 is the flow at 90% (example data).",
+"pos": "b"
+},
+{
+"src": "../../content/renew/fig/lab5b3.webp",
+"cap": "The live view of penstock.inp. The labels show diameter, speed, loss, and the pressure at each point.",
 "pos": "b"
 }
 ],
@@ -90,6 +110,16 @@
 "src": "../../content/renew/fig/lab9.svg",
 "cap": "The plant of the island: your program decides in each hour who works.",
 "pos": "a"
+},
+{
+"src": "../../content/renew/fig/lab9b3.webp",
+"cap": "The island of the project with the start values, in the live view.",
+"pos": "b"
+},
+{
+"src": "../../content/renew/fig/lab9b4.webp",
+"cap": "The power station: battery and diesel. The start program never uses the battery, and the diesel runs each evening.",
+"pos": "b"
 }
 ]
 }

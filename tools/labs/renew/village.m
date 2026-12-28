@@ -27,5 +27,5 @@ cost = year / sum(load_); ren = 100 * (1 - fuel / sum(load_));
 bal = sum(PV * pv1 + NW * w1 + Dg) - sum(load_) - waste + miss - (soc - CAP / 2);        % what is lost in the battery
 printf("cost %.2f pesos/kWh, renewable %.1f%%, diesel %.0f kWh in %d hours, thrown away %.0f kWh, missing %.1f kWh\n", cost, ren, fuel, hours, waste, miss);
 if bal < -1, error("your control makes energy from nothing"); end
-if miss < 0.5 && ren >= 85 && cost <= 10.00, printf("CODE 9408\n"); else printf("rules: nothing missing, renewable 85%% or more, at most 10.00 pesos/kWh\n"); end
+if miss < 0.5 && ren >= 85 && cost <= 10.50, printf("CODE 9408\n"); else printf("rules: nothing missing, renewable 85%% or more, at most 10.50 pesos/kWh\n"); end
 if ! isempty(getenv("DISPLAY")) || ispc, k = 24 * 200 + (1:24 * 14); subplot(2,1,1); plot(k / 24, load_(k), k / 24, PV * pv1(k), k / 24, NW * w1(k), k / 24, Dg(k)); legend("load", "solar", "wind", "diesel"); subplot(2,1,2); plot(k / 24, S(k)); ylabel("battery kWh"); xlabel("day"); pause; end

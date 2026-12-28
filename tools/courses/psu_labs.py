@@ -301,5 +301,5 @@ The output is 4.56 V :: The divider is wrong for 0.8 V.
 The ripple is large only at 15 V :: The loop is near oscillation. Less R2, or more C.
 "not completely connected" in check_board.py :: Press B in the board editor before you save. A thin line between two pads in KiCad shows what is missing.
 The output overshoots at the start :: Larger CSS: the time is CSS · 0.8 V/5 µA.
-""", sol="L = 10u with 40 mΩ, C = 66u with 4 mΩ, CIN = 20u, RA = 52.3k, RB = 10k, R2 = 13k, C1 = 6.8n, C2 = 47p, R3 = 330, C3 = 2.2n, CSS = 10n: 4.98 V, 2.42 A peak, dip 36 mV, no overshoot. The finished board is in solutions/board. Look at it only after your own.", more="Add an input for a solar panel, or a second output with 3.3 V.")
+""", sol="L = 10u with 40 mΩ, C = 66u with 4 mΩ, CIN = 20u, RA = 52.3k, RB = 10k, R2 = 13k, C1 = 6.8n, C2 = 47p, R3 = 330, C3 = 2.2n, CSS = 10n: 4.98 V, 2.42 A peak, dip 36 mV, no overshoot. A finished board is on GitHub: github.com/Mrutotman/reds-personal-ecetracker, folder tools/labs/psu/solutions/board. Look at it only after your own.", more="Add an input for a solar panel, or a second output with 3.3 V.")
 if __name__ == "__main__": write("psu", SETUP); pack("psu")

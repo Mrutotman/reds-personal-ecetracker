@@ -88,6 +88,8 @@ def groups(S, ok=lambda s: True):
 
 def main():
     d = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "board"); sch, pcb = os.path.join(d, "converter.kicad_sch"), os.path.join(d, "converter.kicad_pcb"); bad = []
+    for f in (sch, pcb):
+        if not os.path.isfile(f): print("I cannot find " + f + ". Give the folder of your project: python3 check_board.py board"); return 1
     def say(ok, good, wrong): print(("  ok    " if ok else "  WRONG ") + (good if ok else wrong)); bad.append(wrong) if not ok else None
     print("1. Schematic"); V = {}
     for s in all_(read(sch), "symbol"):

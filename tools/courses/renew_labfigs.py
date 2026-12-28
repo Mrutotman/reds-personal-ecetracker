@@ -2,9 +2,9 @@
 from labfig import *
 S = "renew"
 def data(f, skip=3): import csv; R = list(csv.reader(open(ckt.ROOT / "tools/labs/renew" / f)))[skip - 1:]; return {k: np.array([float(r[i]) for r in R[1:]]) for i, k in enumerate(R[0])}
-@lab(1, "One week from coast.csv: sun on a flat area, and wind speed at 10 m.")
+@lab(1, "One week from ilocos.csv: sun on a flat area, and wind speed at 10 m.")
 def f(k):
-    d = data("coast.csv"); i = slice(24 * 10, 24 * 17); t = np.arange(168) / 24; fig, A = plt.subplots(2, 1, figsize=(5.2, 3.2), sharex=True)
+    d = data("ilocos.csv"); i = slice(24 * 10, 24 * 17); t = np.arange(168) / 24; fig, A = plt.subplots(2, 1, figsize=(5.2, 3.2), sharex=True)
     for a, y, c_, n in ((A[0], d["GHI"][i], ORANGE, "sun, W/m²"), (A[1], d["Wspd"][i], BLUE, "wind, m/s")): a.plot(t, y, c=c_, lw=1.7); a.fill_between(t, 0, y, color=c_, alpha=.15); a.set_ylabel(n, fontsize=10.5); a.spines[["top", "right"]].set_visible(False); a.grid(alpha=.25); a.tick_params(labelsize=9.5); a.set_ylim(0)
     A[1].set_xlabel("day", fontsize=10.5); fig.tight_layout(); figkit.save(fig, S, k)
 @lab(1, "Wind power grows with the third power of the speed: double wind, eight times the power.", "b")
@@ -67,4 +67,7 @@ def f(k):
     c = Ckt(U=.42); bx(c, 5.4, 0, 3, 1.2, "your control", 1)
     for x, y, t, m in ((0, 2, "solar", 2), (0, 0, "wind", 0), (0, -2, "diesel", 4)): bx(c, x, y, 2.4, 1, t, m); ar(c, (1.2, y), (3.9, y * .2))
     bx(c, 5.4, -2.6, 2.6, 1, "battery", 3); ar(c, (5.4, -.6), (5.4, -2.1), INK, 1.5, True); bx(c, 11, .9, 2.6, 1, "village", 5); ar(c, (6.9, .25), (9.7, .9)); bx(c, 11, -1.2, 2.6, 1, "too much:\nthrown away", 4, 10); ar(c, (6.9, -.25), (9.7, -1.2)); c.save(S, k)
+for n, k, t, src in ((2, "b3", "The live view with the thermal camera. Leaves cover one cell, and the bypass diodes are off: this cell gets the heat of the whole module.", "rl2"), (3, "b3", "The live roof in the sun of 21 March. Tilt, direction and day are yours to change.", "rl3"),
+ (4, "b3", "The start values of rotor.m as real blades. The width is the same everywhere: a poor rotor.", "rl4"), (5, "b3", "The live view of penstock.inp. The labels show diameter, speed, loss, and the pressure at each point.", "rl5"),
+ (9, "b3", "The island of the project with the start values, in the live view.", "rl9"), (9, "b4", "The power station: battery and diesel. The start program never uses the battery, and the diesel runs each evening.", "rl9b")): lab(n, t, k)(picture(S, f"lab{n}{k}", src, (0, 42, 960, 860) if n == 2 else None))
 if __name__ == "__main__": go(S)

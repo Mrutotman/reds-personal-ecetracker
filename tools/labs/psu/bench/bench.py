@@ -168,7 +168,7 @@ def main():
     a = sys.argv[1] if len(sys.argv) > 1 else sys.exit(__doc__); f = next((x for x in (a, a + ".sp", os.path.join(UP, a), os.path.join(UP, a + ".sp")) if os.path.isfile(x)), None) or sys.exit(f"There is no file {a}.")
     name = os.path.splitext(os.path.basename(f))[0]
     if name not in LAB: sys.exit("The name of the file must stay: " + ", ".join(k + ".sp" for k in LAB))
-    spice(); w = Watch(f, name); w.start(); print(f"Lab {LAB[name]['n']}: {LAB[name]['title']}. Your file: {f}\nOpen this page: {serve(w)}\nSave your file, and the bench measures again. Ctrl+C ends it.", flush=True)
+    spice(); w = Watch(f, name); print(f"Lab {LAB[name]['n']}: {LAB[name]['title']}. Your file: {f}\nOpen this page: {serve(w)}\nSave your file, and the bench measures again. Ctrl+C ends it.", flush=True); w.start()
     try:
         while True: time.sleep(1)
     except KeyboardInterrupt: print()
