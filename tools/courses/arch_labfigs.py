@@ -80,4 +80,8 @@ def f(k):
     c = Ckt(U=.42); B = [("PC", 0, 1.2, 4), ("instruction\nmemory", 2.7, 2.4, 0), ("registers", 5.9, 2.2, 3), ("ALU", 9, 1.8, 2), ("data\nmemory", 11.8, 2, 1)]; [bx(c, x, 0, w, 1.8, t, m, 10.5) for t, x, w, m in B]
     for a, b in ((.6, 1.5), (3.9, 4.8), (7, 8.1), (9.9, 10.8)): ar(c, (a, .3), (b, .3))
     bx(c, 5.9, -2, 2.2, .8, "immediates", 5, 10.5); L(c, (4.3, .3), (4.3, -2), (4.8, -2)); L(c, (7, -2), (7.6, -2), (7.6, -.5)); ar(c, (7.6, -.5), (8.1, -.5)); L(c, (12.8, .3), (13.4, .3), (13.4, 2.1), (5.9, 2.1), c=RED); ar(c, (5.9, 2.1), (5.9, .9), RED); c.txt((9.6, 2.4), "result back to rd", c=RED, fs=10.5); L(c, (9, -.9), (9, -3.1), (0, -3.1), c=BLUE); ar(c, (0, -3.1), (0, -.9), BLUE); c.txt((3.5, -3.4), "next PC: +4, branch or jump", c=BLUE, fs=10.5); c.save(S, k)
+lab(9, "Your processor as a computer. It draws this picture itself, with 178 million instructions.", "c1")(picture(S, "lab9c1", "ac1"))
+lab(9, "The same processor plays a 3D game. Each column of the picture is one ray.", "c2")(picture(S, "lab9c2", "ac2"))
+lab(9, "The board on the desk. The LEDs show what the program writes to address 80000010.", "c3")(picture(S, "lab9c3", "ac3", (0, 42, 950, 820)))
+lab(9, "A processor in the FPGA iCE40-HX8K: each square holds 8 logic cells. The colors show the parts. Make this picture of your own design.", "c4")(picture(S, "lab9c4", "chip", (0, 0, 1200, 1185)))
 if __name__ == "__main__": go(S)

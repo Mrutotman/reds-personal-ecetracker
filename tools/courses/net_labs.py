@@ -73,7 +73,7 @@ steps="""
 4. PC in LAN A: ping its gateway, then R2. The second one fails on the way back. Why?
 5. Static routes: on R1 one route to LAN C. On R2 **one** summary route for LAN A and LAN B.
 6. `show ip route`: which letters do you see? Ping from LAN A to LAN C, and look at the TTL.
-7. IPv6: `ipv6 unicast-routing`, networks 2001:db8:40:a::/64, :b::/64, :c::/64 and the link 2001:db8:40:ff::/64. Add static routes, and ping again.
+7. IPv6: `ipv6 unicast-routing`, networks 2001:db8:40:a::/64, :b::/64, :c::/64 and the link 2001:db8:40:ff::/64. Add static routes, and ping again. (I could not test this IPv6 step in the live network, because my workspace has no IPv6.)
 8. Click the cable between R1 and R2: now it is cut. What happens to the static route in the table? Click again to repair it.
 9. Press "Test my network".""",
 checks=r"""

@@ -100,15 +100,16 @@ def build(name,b):
         n,q,e=b["jump"]
         for u,v in(((q[0],q[1]),(q[0]+8,4.5)),((q[0]+8,4.5),(e[0]-14,4.5)),((e[0]-14,4.5),e)):
             t=pcbnew.PCB_TRACK(bd); t.SetStart(VECTOR2I(mm(u[0]),mm(u[1]))); t.SetEnd(VECTOR2I(mm(v[0]),mm(v[1]))); t.SetWidth(mm(5)); t.SetLayer(pcbnew.B_Cu); t.SetNet(net(n)); bd.Add(t)
-    tx=pcbnew.PCB_TEXT(bd); tx.SetText(("ECEN 452  " if name=="inverter" else "ECEN 352  ")+name.upper()); tx.SetPosition(VECTOR2I(mm(W-9),mm(H-3))); tx.SetLayer(pcbnew.F_SilkS); tx.SetTextSize(VECTOR2I(mm(1.8),mm(1.8))); tx.SetTextThickness(mm(.3)); tx.SetHorizJustify(pcbnew.GR_TEXT_H_ALIGN_RIGHT); bd.Add(tx)
+    tx=pcbnew.PCB_TEXT(bd); tx.SetText({"inverter":"ECEN 452  ","fpga":"ECEN 362  "}.get(name,"ECEN 352  ")+name.upper()); tx.SetPosition(VECTOR2I(mm(W-9),mm(H-3))); tx.SetLayer(pcbnew.F_SilkS); tx.SetTextSize(VECTOR2I(mm(1.8),mm(1.8))); tx.SetTextThickness(mm(.3)); tx.SetHorizJustify(pcbnew.GR_TEXT_H_ALIGN_RIGHT); bd.Add(tx)
     f=f"{TMP}/{name}.kicad_pcb"; pcbnew.SaveBoard(f,bd); bd=pcbnew.LoadBoard(f); pcbnew.ZONE_FILLER(bd).Fill(bd.Zones()); pcbnew.SaveBoard(f,bd); json.dump(J,open(f"{OUT}/{name}.json","w"),separators=(",",":")); picture(f,f"{OUT}/{name}.webp",W,H); return J
 def picture(f,out,W,H,px=16):
     from PIL import Image, ImageFilter; import numpy as np
-    L={}
-    for l in("F.Cu","F.Mask","F.Silkscreen"):
-        s=f"{TMP}/{l}.svg"; subprocess.run(["kicad-cli","pcb","export","svg","-l",l+",Edge.Cuts" if l!="x" else l,"--black-and-white","--exclude-drawing-sheet","--page-size-mode","2","-o",s,f],check=True,stdout=subprocess.DEVNULL)
-        p=s[:-3]+"png"; subprocess.run(["rsvg-convert","-w",str(int(W*px)),"-h",str(int(H*px)),"-b","white",s,"-o",p],check=True)
-        a=255-np.asarray(Image.open(p).convert("L").resize((int(W*px),int(H*px)))).astype(np.float32); L[l]=(a/255)[...,None]
+    L={}; cut=None
+    for l in("Edge.Cuts","F.Cu","F.Mask","F.Silkscreen"):
+        s=f"{TMP}/{l}.svg"; subprocess.run(["kicad-cli","pcb","export","svg","-l",l if l=="Edge.Cuts" else l+",Edge.Cuts","--black-and-white","--exclude-drawing-sheet","--page-size-mode","2","-o",s,f],check=True,stdout=subprocess.DEVNULL)
+        p=s[:-3]+"png"; subprocess.run(["rsvg-convert","-w",str(int(W*px*1.1)),"--keep-aspect-ratio","-b","white",s,"-o",p],check=True); im=Image.open(p).convert("L")
+        if l=="Edge.Cuts": y,x=np.where(np.asarray(im)<128); cut=(x.min(),y.min(),x.max()+1,y.max()+1); continue   # parts can stand over the edge: cut the picture to the board
+        a=255-np.asarray(im.crop(cut).resize((int(W*px),int(H*px)),Image.LANCZOS)).astype(np.float32); L[l]=(a/255)[...,None]
     cu,mk,sk=L["F.Cu"],L["F.Mask"],L["F.Silkscreen"]; c=lambda *v:np.array(v,np.float32)
     e=np.asarray(Image.fromarray((cu[...,0]*255).astype("uint8")).filter(ImageFilter.GaussianBlur(1.4))).astype(np.float32)/255; edge=(e-np.roll(e,(2,2),(0,1)))[...,None]
     im=c(9,62,40)*(1-cu)+c(20,98,58)*cu; im=im+edge*60; n=np.random.default_rng(1).normal(0,1.2,im.shape[:2])[...,None]; im+=n

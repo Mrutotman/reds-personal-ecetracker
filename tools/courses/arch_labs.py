@@ -10,6 +10,8 @@ In this course you program a processor, look inside it, and at the end you build
 
 **Icarus Verilog** (labs 3, 6 and the project) simulates hardware. Ubuntu or WSL: `sudo apt install iverilog gtkwave yosys`. You can also use EDA Playground in the browser.
 
+**Your own computer** (project): your processor gets memory, a screen and a keyboard, and runs C programs, also a 3D game. It needs Python 3, and Verilator for full speed: `sudo apt install verilator g++ make`.
+
 **GCC** (lab 8): `sudo apt install build-essential` in Ubuntu or WSL.
 
 The test in each file prints a **CODE** when your work is right. Type it into the page.
@@ -239,8 +241,8 @@ mc :: Each thread has its own counter, but the counters are neighbors in memory.
 The result of `good` is too large :: `total` is added inside the loop and again at the end.
 """, sol="static void *good(void *p) {\n  long id = (long)p, n = 0;\n  for (long i = from(id); i < from(id + 1); i++) if (data[i] > 99) n++;\n  pthread_mutex_lock(&mu); total += n; pthread_mutex_unlock(&mu);\n  return 0;\n}", more="Write the same with OpenMP in one line: `#pragma omp parallel for reduction(+:n)`.")
 
-lab(9, "Final project: build your own RISC-V processor", m=8, project=True, tool="Icarus Verilog, Yosys", time="6 to 10 hours", tested="Tested with Icarus Verilog 12. The right results come from RARS 1.6", links=[Z, IV, ("RISC-V manual", "https://riscv.org/specifications/ratified/")],
-goal="""Build a processor in Verilog that runs real RISC-V programs: all RV32I instructions for calculation, memory and jumps, one in each clock. Use your own ALU from Lab 3.
+lab(9, "Final project: build your own RISC-V processor", m=8, project=True, tool="Icarus Verilog, Verilator, Yosys", time="8 to 12 hours", tested="Tested with Icarus Verilog 12, Verilator 5.020, Yosys 0.33 and nextpnr 0.6. The right results come from RARS 1.6. The FPGA file was simulated after synthesis, but not loaded into a real board", links=[Z, IV, ("RISC-V manual", "https://riscv.org/specifications/ratified/")],
+goal="""Build a processor in Verilog that runs real RISC-V programs: all RV32I instructions for calculation, memory and jumps, one in each clock. Use your own ALU from Lab 3. Then pass the official tests, play a 3D game on your processor, and fit it into a real FPGA.
 
 | Program | It needs
 | 1 registers | addi, add, shifts, compare, then lui and sw
@@ -262,9 +264,13 @@ steps="""
 7. **Program 4:** `jal` and `jalr` write pc + 4.
 8. **Program 5:** `auipc`, and all together.
 9. If something is wrong: `vvp t +wave=3` writes `cpu.vcd`. Open it in GTKWave, and compare the PC with single steps in RARS.
-10. Synthesis: `yosys -p "read_verilog cpu.v alu.v; synth -flatten -top cpu; stat"`. How many flip-flops do you have, and where are they?
-11. Write your own program, assemble it with RARS (`dump .text HexText`), and run it on your processor.
-12. Write one page: datapath, results, number of cells, and what you would change for a pipeline.""",
+10. **Official tests:** `python3 official/run.py`. These 41 programs come from RISC-V International. They find errors that the five programs do not see. A second CODE comes when all are right.
+11. **Your computer:** `python3 computer/computer.py`, then open http://localhost:8393/. Your processor draws a picture. Then press "Maze", and walk with the arrows. Put the clock to 5 Hz, and read the instructions one by one.
+12. How many instructions does one picture of the maze need? How many pictures can your processor make at 10 MHz?
+13. **Your own program in C:** take `computer/src/hello.c` as an example, and start `python3 computer/computer.py my.c`.
+14. Synthesis: `yosys -p "read_verilog cpu.v alu.v; synth -flatten -top cpu; stat"`. How many flip-flops do you have, and where are they?
+15. **A real chip:** `sh fpga/build.sh` fits your processor into an iCE40-HX8K. Read the number of logic cells and the largest clock, and open `chip.svg`: which part needs the most place?
+16. Write one page: datapath, results, number of cells, and what you would change for a pipeline.""",
 checks=r"""
 num :: The CODE :: 7490 :: 0 ::  :: All 5 programs. :: vvp t.
 num :: How far does `0xff9ff06f` jump? (bytes, with sign) :: -8 :: 0 ::  :: jal x0, −8. :: The immediate bits are mixed: 20, 10 to 1, 11, 19 to 12.
@@ -272,10 +278,17 @@ num :: Instructions of program 4 (recursion) :: 4648 :: 0.1 ::  :: One in each c
 num :: Result of the CRC-32 program, first two hexadecimal digits as a decimal number :: 203 :: 0 ::  :: CBF43926: the known check value. :: CB = 12 · 16 + 11.
 rng :: Flip-flops in Yosys (all `DFF` cells together) :: 1020 :: 1090 ::  :: 32 · 32 for the registers and 32 for the PC. A few can disappear. :: Our design has 1055.
 mc :: Why can this processor not have a high clock? :: One clock must be long enough for the longest way: instruction memory, registers, ALU, data memory, register :: It has too many registers :: Verilog is slow :: The ALU has no carry :: This is the reason for the pipeline.
+num :: The CODE of the official tests :: 3940 :: 0 ::  :: 41 of 41. :: python3 official/run.py.
+rng :: Instructions for one picture of the maze, at the start, in thousands :: 330 :: 430 ::  :: About 370,000. :: The text output shows it after 100 pictures. Do not move.
+num :: The picture of "hello" needs 177.8 million instructions. How long does this take on a real chip with 1.5 million instructions each second? :: 118.5 :: 2 :: s :: 177.8/1.5. :: Two minutes: now you know why processors have caches, pipelines and multipliers.
+rng :: Logic cells of your processor in the iCE40-HX8K (ICESTORM_LC, with memory control) :: 3000 :: 5500 ::  :: Our design needs 3907 of 7680. :: The end of build.sh.
+mc :: Look at `chip.svg`. Which part needs the most logic cells? :: The registers and the multiplexers that read them :: The adder of the ALU :: The program counter :: The LEDs :: 32 registers with 32 bits, and two of them are read at the same time.
 """, fixes="""
 Program 1 gives a result, but a wrong one :: Compare each register with RARS. Often: `srai`, or a write to x0.
 No result, and the PC runs away :: A jump or a branch is missing, or an immediate has a wrong sign.
 Program 2 is wrong :: `lb` and `lh` must copy the sign. `sb` must move the data to the right byte.
+"FAIL case 5" in the official tests :: Open the source of this test on GitHub, and look for the test case with this number: it shows the instruction, the two values and the right result.
+The screen of the computer stays black :: First make all official tests right. The programs use every instruction.
 The result has x :: A register was read before it was written. Set all registers to 0 at reset.
-""", sol="Open only after your own try: tools/labs/arch/solutions/cpu.v in the repository. The idea of the branches:\n\nwire take = (f3[2:1] == 2'b00 ? a == b : f3[2:1] == 2'b10 ? lt : ltu) ^ f3[0];", more="Put it on an FPGA board (for example Tang Nano 9K), and let program 5 show its result on the LEDs. Or cut it into two pipeline stages.")
+""", sol="Open only after your own try: tools/labs/arch/solutions/cpu.v in the repository. The idea of the branches:\n\nwire take = (f3[2:1] == 2'b00 ? a == b : f3[2:1] == 2'b10 ? lt : ltu) ^ f3[0];", more="Load `fpga/top.bin` into an iCE40-HX8K board: a running light means that the CRC-32 is right. Or cut the processor into two pipeline stages, and compare the largest clock.")
 if __name__ == "__main__": write("arch", SETUP); pack("arch")

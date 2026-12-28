@@ -95,6 +95,26 @@
 "src": "../../content/arch/fig/lab9.svg",
 "cap": "The datapath of the project: one instruction in each clock, from left to right.",
 "pos": "a"
+},
+{
+"src": "../../content/arch/fig/lab9c1.webp",
+"cap": "Your processor as a computer. It draws this picture itself, with 178 million instructions.",
+"pos": "a"
+},
+{
+"src": "../../content/arch/fig/lab9c2.webp",
+"cap": "The same processor plays a 3D game. Each column of the picture is one ray.",
+"pos": "a"
+},
+{
+"src": "../../content/arch/fig/lab9c3.webp",
+"cap": "The board on the desk. The LEDs show what the program writes to address 80000010.",
+"pos": "a"
+},
+{
+"src": "../../content/arch/fig/lab9c4.webp",
+"cap": "A processor in the FPGA iCE40-HX8K: each square holds 8 logic cells. The colors show the parts. Make this picture of your own design.",
+"pos": "a"
 }
 ]
 }
