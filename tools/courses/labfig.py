@@ -1,6 +1,6 @@
 """Figures of the labs: content/<slug>/fig/lab<n><part>.svg or .webp, and the captions in content/<slug>/labfigs.json (labkit.write reads them).
-part "" = below the goal, part "b" = after the steps. Run: python3 <slug>_labfigs.py [names]"""
-import json, sys, os
+part "" = below the goal, part "b" = after the steps, <slug>_stepfigs.py = inside the steps. Run: python3 <slug>_labfigs.py [names]"""
+import json, sys, os, re
 from figkit import *
 import figkit, ckt
 import matplotlib.pyplot as plt
@@ -25,8 +25,14 @@ def shot(slug, name, src, crop=None, width=1000):
     im.save(ckt.ROOT / "content" / slug / "fig" / f"{name}.webp", quality=82, method=6)
 def picture(slug, name, src, crop=None): return lambda k: shot(slug, name, src, crop)
 def go(slug):
-    names = sys.argv[1:] or list(REG)
-    for k in names: REG[k][3](k)
+    import importlib, pathlib
+    if (pathlib.Path(__file__).parent / f"{slug}_stepfigs.py").exists(): importlib.import_module(f"{slug}_stepfigs")   # pictures inside the steps
+    names = [k for a in sys.argv[1:] for k in REG if k == a or a not in REG and re.fullmatch(a, k)] or list(REG)   # names or regular expressions
+    bad = 0
+    for k in names:
+        try: REG[k][3](k)
+        except Exception as e: bad += 1; print("ERROR", k, repr(e)[:300])
+    if bad: sys.exit(1)
     d = ckt.ROOT / "content" / slug; out = {}
     for k, (n, pos, cap, _) in REG.items():
         f = next((x for x in (f"{k}.svg", f"{k}.webp") if (d / "fig" / x).exists()), None); assert f, k; out.setdefault(str(n), []).append(dict(src=f"../../content/{slug}/fig/{f}", cap=cap, pos=pos))

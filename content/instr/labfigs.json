@@ -8,7 +8,27 @@
 {
 "src": "../../content/instr/fig/lab1b.svg",
 "cap": "Three kinds of error. Dashed: the ideal line.",
-"pos": "b"
+"pos": "s2"
+},
+{
+"src": "../../content/instr/fig/lab1s2.webp",
+"cap": "The printed table: one line for each point. The value at 4 bar is covered.",
+"pos": "s2"
+},
+{
+"src": "../../content/instr/fig/lab1s2p.webp",
+"cap": "The plot of calib.m: the error of each point.",
+"pos": "s2"
+},
+{
+"src": "../../content/instr/fig/lab1s3.webp",
+"cap": "Your five parts go behind these comments.",
+"pos": "s3"
+},
+{
+"src": "../../content/instr/fig/lab1s8.webp",
+"cap": "The form of a certificate. Fill in your own results.",
+"pos": "s8"
 }
 ],
 "2": [
@@ -16,6 +36,26 @@
 "src": "../../content/instr/fig/lab2.svg",
 "cap": "The bridge with the strain gauge, the instrumentation amplifier with its gain resistor RG, and the RC filter.",
 "pos": "a"
+},
+{
+"src": "../../content/instr/fig/lab2s2.webp",
+"cap": "The printed values of the first run.",
+"pos": "s2"
+},
+{
+"src": "../../content/instr/fig/lab2s3.webp",
+"cap": "R8 stands near the end of the amplifier.",
+"pos": "s3"
+},
+{
+"src": "../../content/instr/fig/lab2s4.webp",
+"cap": "The first lines of the file: here you change RG, and later Cf.",
+"pos": "s4"
+},
+{
+"src": "../../content/instr/fig/lab2s5.webp",
+"cap": "The filter over the frequency (dB, start values). The curve is still flat at 60 Hz.",
+"pos": "s5"
 }
 ],
 "3": [
@@ -27,12 +67,52 @@
 {
 "src": "../../content/instr/fig/lab3b.svg",
 "cap": "The orifice: the narrow place makes a pressure difference. The flow follows the square root of it.",
-"pos": "b"
+"pos": "s5"
 },
 {
 "src": "../../content/instr/fig/lab3b3.webp",
 "cap": "The live plant of this lab. The orifice sits between two flanges, and the reference meter stands behind it. The start program already runs in the PLC, and its flow is wrong.",
-"pos": "b"
+"pos": "s10"
+},
+{
+"src": "../../content/instr/fig/lab3s2.webp",
+"cap": "The start of the test program. Each number is one test: the inputs, then what must come out.",
+"pos": "s2"
+},
+{
+"src": "../../content/instr/fig/lab3s3u.svg",
+"cap": "The way into the OpenPLC Runtime (drawing). Open http://localhost:8080 in the browser, and follow the four boxes.",
+"pos": "s3"
+},
+{
+"src": "../../content/instr/fig/lab3s3m.webp",
+"cap": "The page Monitoring with the start program (drawing): FAIL shows the number of the first wrong test.",
+"pos": "s3"
+},
+{
+"src": "../../content/instr/fig/lab3s4.webp",
+"cap": "The place for SCALE.",
+"pos": "s4"
+},
+{
+"src": "../../content/instr/fig/lab3s5c.webp",
+"cap": "The place for FLOW, and for the sum of the next step.",
+"pos": "s5"
+},
+{
+"src": "../../content/instr/fig/lab3s9.webp",
+"cap": "The program writes scale_live.st into the folder of your file.",
+"pos": "s9"
+},
+{
+"src": "../../content/instr/fig/lab3s10t.webp",
+"cap": "The plant stays connected until you press Ctrl+C.",
+"pos": "s10"
+},
+{
+"src": "../../content/instr/fig/lab3s11.webp",
+"cap": "The panel at the right side: values, trend, the switches of the plant, and the button at the bottom. At the top right, “PLC connected” must be green.",
+"pos": "s11"
 }
 ],
 "4": [
@@ -44,7 +124,37 @@
 {
 "src": "../../content/instr/fig/lab4b3.webp",
 "cap": "The live hot water tank. The element glows, and it stays hot for a while after the contactor goes off.",
-"pos": "b"
+"pos": "s8"
+},
+{
+"src": "../../content/instr/fig/lab4s2.webp",
+"cap": "ONOFF in the start file: one line, no hysteresis.",
+"pos": "s2"
+},
+{
+"src": "../../content/instr/fig/lab4s2u.svg",
+"cap": "The way into the OpenPLC Runtime (drawing). Open http://localhost:8080 in the browser, and follow the four boxes.",
+"pos": "s2"
+},
+{
+"src": "../../content/instr/fig/lab4s3.svg",
+"cap": "What the block does in each zone. Between the two limits, nothing changes.",
+"pos": "s3"
+},
+{
+"src": "../../content/instr/fig/lab4s7.webp",
+"cap": "The program writes heater_live.st into the folder of your file.",
+"pos": "s7"
+},
+{
+"src": "../../content/instr/fig/lab4s8t.webp",
+"cap": "The plant stays connected until you press Ctrl+C.",
+"pos": "s8"
+},
+{
+"src": "../../content/instr/fig/lab4s9.webp",
+"cap": "The panel at the right side: values, trend, the switches of the plant, and the button at the bottom. At the top right, “PLC connected” must be green.",
+"pos": "s9"
 }
 ],
 "5": [
@@ -56,12 +166,47 @@
 {
 "src": "../../content/instr/fig/lab5b.svg",
 "cap": "The loop with your PI controller. The dead time comes from the way between heater and sensor.",
-"pos": "b"
+"pos": "s7"
 },
 {
 "src": "../../content/instr/fig/lab5b3.webp",
 "cap": "The live heat exchanger. The valve is at the left, the sensor far away at the right: this is the dead time.",
-"pos": "b"
+"pos": "s11"
+},
+{
+"src": "../../content/instr/fig/lab5s2.webp",
+"cap": "The plot of the step test in part A.",
+"pos": "s2"
+},
+{
+"src": "../../content/instr/fig/lab5s4.webp",
+"cap": "Part B: your two values.",
+"pos": "s4"
+},
+{
+"src": "../../content/instr/fig/lab5s4t.webp",
+"cap": "The output with the start values. Your settings must pass both lines.",
+"pos": "s4"
+},
+{
+"src": "../../content/instr/fig/lab5s9.webp",
+"cap": "The start of pi.st: only a P part, and the numbers are wrong.",
+"pos": "s9"
+},
+{
+"src": "../../content/instr/fig/lab5s10.webp",
+"cap": "The program writes pi_live.st into the folder of your file.",
+"pos": "s10"
+},
+{
+"src": "../../content/instr/fig/lab5s11t.webp",
+"cap": "The plant stays connected until you press Ctrl+C.",
+"pos": "s11"
+},
+{
+"src": "../../content/instr/fig/lab5s12.webp",
+"cap": "The panel at the right side: values, trend, the switches of the plant, and the button at the bottom. At the top right, “PLC connected” must be green.",
+"pos": "s12"
 }
 ],
 "6": [
@@ -73,12 +218,52 @@
 {
 "src": "../../content/instr/fig/lab6b.svg",
 "cap": "The order of the start: button, horn, motor.",
-"pos": "b"
+"pos": "s5"
 },
 {
 "src": "../../content/instr/fig/lab6b3.webp",
 "cap": "The live conveyor with a real light barrier, push buttons and motor protection. Click the buttons on the panel, or beside it.",
-"pos": "b"
+"pos": "s10"
+},
+{
+"src": "../../content/instr/fig/lab6s1.svg",
+"cap": "One line of a ladder diagram, with the seal-in contact WANT below START. It is only a part of the solution.",
+"pos": "s1"
+},
+{
+"src": "../../content/instr/fig/lab6s2.webp",
+"cap": "The inputs of the block.",
+"pos": "s2"
+},
+{
+"src": "../../content/instr/fig/lab6s3.webp",
+"cap": "The timer, the two edges and the memory are ready. Write your lines after TODO.",
+"pos": "s3"
+},
+{
+"src": "../../content/instr/fig/lab6s7.webp",
+"cap": "The numbers of the tests stand at the right, in the comments.",
+"pos": "s7"
+},
+{
+"src": "../../content/instr/fig/lab6s7u.svg",
+"cap": "The way into the OpenPLC Runtime (drawing). Open http://localhost:8080 in the browser, and follow the four boxes.",
+"pos": "s7"
+},
+{
+"src": "../../content/instr/fig/lab6s9.webp",
+"cap": "The program writes conveyor_live.st into the folder of your file.",
+"pos": "s9"
+},
+{
+"src": "../../content/instr/fig/lab6s10t.webp",
+"cap": "The plant stays connected until you press Ctrl+C.",
+"pos": "s10"
+},
+{
+"src": "../../content/instr/fig/lab6s11.webp",
+"cap": "The panel at the right side: values, trend, the switches of the plant, and the button at the bottom. At the top right, “PLC connected” must be green.",
+"pos": "s11"
 }
 ],
 "7": [
@@ -90,7 +275,47 @@
 {
 "src": "../../content/instr/fig/lab7b3.webp",
 "cap": "The live tank. The surface moves, and the start program makes an alarm for each wave.",
-"pos": "b"
+"pos": "s10"
+},
+{
+"src": "../../content/instr/fig/lab7s2.webp",
+"cap": "The three events in the test program.",
+"pos": "s2"
+},
+{
+"src": "../../content/instr/fig/lab7s3.webp",
+"cap": "The block HI_ALARM: LATE is ready, the rest is your work.",
+"pos": "s3"
+},
+{
+"src": "../../content/instr/fig/lab7s4.svg",
+"cap": "One event with a dead band. The alarm begins at HI_SP, and ends only below HI_SP − BAND.",
+"pos": "s4"
+},
+{
+"src": "../../content/instr/fig/lab7s7u.svg",
+"cap": "The way into the OpenPLC Runtime (drawing). Open http://localhost:8080 in the browser, and follow the four boxes.",
+"pos": "s7"
+},
+{
+"src": "../../content/instr/fig/lab7s8.webp",
+"cap": "The table for this step.",
+"pos": "s8"
+},
+{
+"src": "../../content/instr/fig/lab7s9.webp",
+"cap": "The program writes alarm_live.st into the folder of your file.",
+"pos": "s9"
+},
+{
+"src": "../../content/instr/fig/lab7s10t.webp",
+"cap": "The plant stays connected until you press Ctrl+C.",
+"pos": "s10"
+},
+{
+"src": "../../content/instr/fig/lab7s11.webp",
+"cap": "The panel at the right side: values, trend, the switches of the plant, and the button at the bottom. At the top right, “PLC connected” must be green.",
+"pos": "s11"
 }
 ],
 "8": [
@@ -102,7 +327,32 @@
 {
 "src": "../../content/instr/fig/lab8a2.webp",
 "cap": "The capture modbus.pcap in Wireshark.",
-"pos": "a"
+"pos": "s2"
+},
+{
+"src": "../../content/instr/fig/lab8s3.webp",
+"cap": "The filter modbus, frame 7, and the open line Modbus/TCP. Open “Modbus” in the same way.",
+"pos": "s3"
+},
+{
+"src": "../../content/instr/fig/lab8s6.webp",
+"cap": "Only one frame is left. It is the answer. The request has the same transaction number.",
+"pos": "s6"
+},
+{
+"src": "../../content/instr/fig/lab8s7.webp",
+"cap": "Two frames: the write, and its confirmation. Open “Modbus” to see register and value.",
+"pos": "s7"
+},
+{
+"src": "../../content/instr/fig/lab8s10.svg",
+"cap": "Three programs on one computer (drawing). Wireshark listens on the loopback interface between them.",
+"pos": "s10"
+},
+{
+"src": "../../content/instr/fig/lab8s11.webp",
+"cap": "The panel of the plant with the button START.",
+"pos": "s11"
 }
 ],
 "9": [
@@ -114,7 +364,42 @@
 {
 "src": "../../content/instr/fig/lab9b3.webp",
 "cap": "The live batch tank with pump, mixer, heater, two valves and the panel of the operator.",
-"pos": "b"
+"pos": "s12"
+},
+{
+"src": "../../content/instr/fig/lab9s1.svg",
+"cap": "The states of the block. Write at each arrow the condition: this is your work.",
+"pos": "s1"
+},
+{
+"src": "../../content/instr/fig/lab9s3.webp",
+"cap": "The list of rules in the file.",
+"pos": "s3"
+},
+{
+"src": "../../content/instr/fig/lab9s5.webp",
+"cap": "A table for the outputs. Fill it in before you write the lines.",
+"pos": "s5"
+},
+{
+"src": "../../content/instr/fig/lab9s7u.svg",
+"cap": "The way into the OpenPLC Runtime (drawing). Open http://localhost:8080 in the browser, and follow the four boxes.",
+"pos": "s7"
+},
+{
+"src": "../../content/instr/fig/lab9s11.webp",
+"cap": "The program writes batch_live.st into the folder of your file.",
+"pos": "s11"
+},
+{
+"src": "../../content/instr/fig/lab9s12t.webp",
+"cap": "The plant stays connected until you press Ctrl+C.",
+"pos": "s12"
+},
+{
+"src": "../../content/instr/fig/lab9s13.webp",
+"cap": "The panel at the right side: values, trend, the switches of the plant, and the button at the bottom. At the top right, “PLC connected” must be green.",
+"pos": "s13"
 }
 ]
 }

@@ -1,0 +1,63 @@
+"""Pictures inside the steps of the Analog IC labs."""
+from labfig import picture
+from stepfig import *
+import ckt
+S = "aic"; V = r"= +(\S+)"
+ED = "Text editor: "
+def nl(n, k, cap, f, a, b, hl, notes={}, part="", **o): step(n, k, cap, part)(code(S, f"aic/{f}", a, b, hl=hl, notes=notes, com="*", title=ED + f, **o))
+# 1 SiliWiz, a local copy of the real program (github.com/wokwi/siliwiz)
+C = (217, 8, 1092, 520)
+step(1, 1, "SiliWiz with its example. Left: the layers. Middle: your drawing from above. Right: click CROSS SECTION to see the cut along the thin line.")(picture(S, "lab1s1", "sw1", (0, 0, 1095, 600)))
+step(1, 2, "A strip of polysilicon. Click the layer first, then drag with the mouse.")(picture(S, "lab1s2", "sw2", C))
+step(1, 3, "Diffusion with poly across it. In the cut, the diffusion has a gap under the poly: this is the channel.")(picture(S, "lab1s3", "sw3", C))
+step(1, 4, "A via and metal 1 on each side. In the cut, each green via connects metal and diffusion.")(picture(S, "lab1s4", "sw4", C))
+step(1, 5, "An NMOS with labels in SiliWiz (preset nmos.json): in, out, vdd and vss.")(picture(S, "lab1s5", "sw5", C))
+step(1, 6, "A narrower poly strip: L is the width of the strip, from source to drain.")(picture(S, "lab1s6", "sw6", C))
+step(1, 7, "A longer crossing: W is the length of the poly over the diffusion.")(picture(S, "lab1s7", "sw7", C))
+nl(2, 1, "The line of M1 in the file. The order of the four pins is always drain, gate, source, body.", "nmos_iv.sp", "VG g 0", 9, ["M1 d"])
+step(2, 2, "Type the command in the folder of the file. Your three numbers stand where the boxes are.")(ng(S, "aic/nmos_iv.sp", [V]))
+step(2, 2, "At the same time, ngspice opens the plot window.", "w")(ngplot(S, "aic/nmos_iv.sp"))
+here(2, "b", 5)
+nl(2, 6, "Change this line, save the file, and run it again.", "nmos_iv.sp", "VG g 0", 3, ["VB b"], {"VB b 0 0": "write −0.5 here"})
+step(3, 1, "The three printed currents.")(ng(S, "aic/mirror.sp", [r"i_15 +" + V]))
+step(3, 2, "The plot window of mirror.sp. Move the mouse to the bend: that is where the copy begins to work.")(ngplot(S, "aic/mirror.sp"))
+nl(3, 4, "The number of equal transistors stands at the end of the line.", "mirror.sp", "VDD vdd", 4, ["M2 out"], {"M2 out": "add m=4"})
+step(3, 5, "cascode.sp prints two currents, at 1.2 V and at 1.6 V.")(ng(S, "aic/cascode.sp", [V]))
+here(3, "b", 7)
+step(4, 1, "The two results of cs.sp.")(ng(S, "aic/cs.sp", [V]))
+step(4, 3, "The real plot window: the output falls from rail to rail in a very small range of the input.")(ngplot(S, "aic/cs.sp"))
+here(4, "b", 3)
+step(4, 4, "The plot of ota.sp: gain in dB over the frequency.")(ngplot(S, "aic/ota.sp"))
+nl(4, 5, "The load capacitor.", "ota.sp", "M5 s", 4, ["CL out"], {"CL out": "1p → 2p"})
+nl(4, 6, "The input pair: change both lines.", "ota.sp", "M1 x", 4, ["M1 x", "M2 out"], {"M1 x": "W = 80u", "M2 out": "W = 80u"})
+step(5, 1, "The plot of miller.sp. The gain is flat, then it falls: f3 is 3 dB below the flat part.")(ngplot(S, "aic/miller.sp"))
+nl(5, 2, "A * at the beginning of the line turns it into a comment.", "miller.sp", "VDD vdd", 6, ["CF g"], {"CF g": "write * before it"})
+step(5, 5, "noise.sp prints one number: the total noise in volts.")(ng(S, "aic/noise.sp", [V]))
+here(5, "b", 5)
+nl(5, 6, "Here are R1 and C1.", "noise.sp", "VIN in", 3, ["R1 in", "C1 out"], {"C1 out": "step 6", "R1 in": "step 7"})
+nl(6, 1, "The netlist of the op-amp with its parts.", "opamp.sp", "M1 x", 14, ["RC1", "CC1"], {"M1 x": "stage 1", "M2 y": "stage 1", "M6 out": "stage 2", "M7 out": "stage 2", "RC1": "nulling resistor", "CC1": "compensation"})
+step(6, 2, "The plot window: gain in dB and phase in degrees.")(ngplot(S, "aic/opamp.sp"))
+here(6, "b", 2)
+nl(6, 3, "Both values stand in one line.", "opamp.sp", ".param", 1, [".param"], {".param": "CC here, RZ in step 5"})
+step(7, 1, "The five results of the first run. Three of them are the output at the three temperatures.")(ng(S, "aic/bandgap.sp", [r"(?:v_room|dvbe) +" + V]))
+step(7, 2, "The plot of the first run: output over temperature.")(ngplot(S, "aic/bandgap.sp"))
+nl(7, 3, "R2 is used two times, but you change it only here.", "bandgap.sp", ".param", 3, [".param"], {".param": "change R2"})
+@step(8, 1, "Your sheet of paper: first write the dummies, then fill the empty places. Measure the center of A and of B from the left end.")
+def f(k):
+    c = ckt.Ckt(U=.5)
+    for i in range(6):
+        e = i in (0, 5); c.line([(i * 1.7, 0), (i * 1.7 + 1.4, 0), (i * 1.7 + 1.4, 1.8), (i * 1.7, 1.8), (i * 1.7, 0)]); c.txt((i * 1.7 + .7, .9), "D" if e else "?"); c.txt((i * 1.7 + .7, -.6), "" if e else f"place {i}")
+    c.save(S, k)
+step(8, 2, "The code box on this page, with the function that you change.")(picture(S, "lab8s2", "pg_aic8a"))
+step(8, 3, "The first run of the tests with the given code. The red lines tell you what is wrong.")(picture(S, "lab8s3", "pg_aic8b", (0, 320, 816, 684)))
+nl(9, 1, "Lab 9 begins with ota.sp of Lab 4. These are the lines that you change.", "ota.sp", "M1 x", 7, ["M1 x", "M2 out", "M3 x", "M4 out", "M5 s", "M6 b", "IB vdd", "CL out"], {"M1 x": "input pair", "M3 x": "mirror", "M5 s": "tail", "IB vdd": "reference", "CL out": "2p"})
+OP = [("CL out 0 1p", "CL out 0 2p"), (".control\n", ".control\nop\nprint -i(VDD) v(s) v(x) v(out) @m5[vdsat]\n")]
+def ota():
+    t = (LABS / "aic/ota.sp").read_text()
+    for a, b in OP: assert a in t; t = t.replace(a, b)
+    return t
+step(9, 4, "Add two lines after .control: op computes the operating point, print shows it.", "a")(code(S, "", "M6 b", 9, hl=["op\n", "print"], text=ota, com="*", title=ED + "ota.sp"))
+step(9, 4, "The result with the start values: supply current, three voltages, and the smallest VDS that M5 needs.", "b")(ng(S, "aic/ota.sp", [], sub=OP, keep="-i|v\\(|@"))
+step(9, 5, "The AC plot of the start values with 2 pF. Your curve must be higher at low frequencies.")(ngplot(S, "aic/ota.sp", OP))
+@step(9, 6, "A table for your runs. Change one size in each run, and you see what it does.")
+def f(k): sheet(S, k, [["Run", "Change", "av", "GBW (MHz)", "I (µA)", "ok?"], ["1", "start values", "", "", "", ""], ["2", "", "", "", "", ""], ["3", "", "", "", "", ""], ["4", "", "", "", "", ""]], widths=[70, 250, 110, 140, 110, 80])

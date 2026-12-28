@@ -8,7 +8,32 @@
 {
 "src": "../../content/arch/fig/lab1b.svg",
 "cap": "Single cycle: one long clock. Pipeline: short clocks, and five instructions at work at the same time.",
-"pos": "b"
+"pos": "s5"
+},
+{
+"src": "../../content/arch/fig/lab1s2.webp",
+"cap": "File, Load Program: choose “Source file”, then your file.",
+"pos": "s2"
+},
+{
+"src": "../../content/arch/fig/lab1s2b.webp",
+"cap": "The chip icon at the top left opens the list of processors. M must have a check mark.",
+"pos": "s2"
+},
+{
+"src": "../../content/arch/fig/lab1s3.webp",
+"cap": "After the run: the sum in the console, and “Execution info” beside it (covered here).",
+"pos": "s3"
+},
+{
+"src": "../../content/arch/fig/lab1s4.webp",
+"cap": "The table of this lab.",
+"pos": "s4"
+},
+{
+"src": "../../content/arch/fig/lab1s6.webp",
+"cap": "The pipeline diagram of dot.s. Each line is an instruction, each column a clock. A “-” is a clock in which the instruction waits.",
+"pos": "s6"
 }
 ],
 "2": [
@@ -16,6 +41,31 @@
 "src": "../../content/arch/fig/lab2.svg",
 "cap": "The stack while fact(3) calls fact(2) and so on. Each call needs its own frame for ra and s0.",
 "pos": "a"
+},
+{
+"src": "../../content/arch/fig/lab2s2.webp",
+"cap": "The tab Editor: your program at the left, the machine instructions at the right.",
+"pos": "s2"
+},
+{
+"src": "../../content/arch/fig/lab2s2b.webp",
+"cap": "The part “your work” in func.s. Write above each ret.",
+"pos": "s2"
+},
+{
+"src": "../../content/arch/fig/lab2s6.webp",
+"cap": "The first run without your work. The console counts the right tests.",
+"pos": "s6"
+},
+{
+"src": "../../content/arch/fig/lab2s7.webp",
+"cap": "The tab Memory. With “Go to register” and sp, you jump to the stack.",
+"pos": "s7"
+},
+{
+"src": "../../content/arch/fig/lab2s8.webp",
+"cap": "In the list “Instruction memory”, a click into the column BP sets a breakpoint. sp stands in the registers above.",
+"pos": "s8"
 }
 ],
 "3": [
@@ -27,7 +77,32 @@
 {
 "src": "../../content/arch/fig/lab3b.webp",
 "cap": "The multiplier in GTKWave: st starts it, n counts the steps, done ends it.",
-"pos": "b"
+"pos": "s7"
+},
+{
+"src": "../../content/arch/fig/lab3s1.webp",
+"cap": "alu.v: the missing parts are marked.",
+"pos": "s1"
+},
+{
+"src": "../../content/arch/fig/lab3s4.webp",
+"cap": "One example with 4 bits: 6 × 5. In each clock: add a to the upper half if the last bit is 1, then shift right. After 4 clocks, p is 30.",
+"pos": "s4"
+},
+{
+"src": "../../content/arch/fig/lab3s5.webp",
+"cap": "The start of the multiplier: your counter and your always block go to the marked line.",
+"pos": "s5"
+},
+{
+"src": "../../content/arch/fig/lab3s6.webp",
+"cap": "The first run: every line shows inputs, your result and the right result.",
+"pos": "s6"
+},
+{
+"src": "../../content/arch/fig/lab3s8.webp",
+"cap": "The end of the Yosys report for the start file. Your finished ALU has more cells.",
+"pos": "s8"
 }
 ],
 "4": [
@@ -39,7 +114,22 @@
 {
 "src": "../../content/arch/fig/lab4b.svg",
 "cap": "Unrolling: one round does the work of four. Fewer counters, fewer jumps.",
-"pos": "b"
+"pos": "s5"
+},
+{
+"src": "../../content/arch/fig/lab4s1.webp",
+"cap": "The loop of axpy.s. A load-use pair: a load, and directly after it an instruction that needs the value.",
+"pos": "s1"
+},
+{
+"src": "../../content/arch/fig/lab4s3.webp",
+"cap": "How the diagram looks (here for dot.s): “-” marks the stall between lw and mul.",
+"pos": "s3"
+},
+{
+"src": "../../content/arch/fig/lab4s4.webp",
+"cap": "Cycles stand in “Execution info”.",
+"pos": "s4"
 }
 ],
 "5": [
@@ -51,7 +141,27 @@
 {
 "src": "../../content/arch/fig/lab5b.svg",
 "cap": "Memory keeps a matrix row after row. One cache line holds four neighbors of a row.",
-"pos": "b"
+"pos": "s4"
+},
+{
+"src": "../../content/arch/fig/lab5s2.webp",
+"cap": "The tab Cache, with the numbers for this step: 5, 0 and 2 are powers of two.",
+"pos": "s2"
+},
+{
+"src": "../../content/arch/fig/lab5s3.webp",
+"cap": "Hit rate, hits and misses stand under “Statistics”.",
+"pos": "s3"
+},
+{
+"src": "../../content/arch/fig/lab5s4.webp",
+"cap": "The two loops of rows.s.",
+"pos": "s4"
+},
+{
+"src": "../../content/arch/fig/lab5s6.webp",
+"cap": "The data of twins.s: b begins exactly 512 bytes after a.",
+"pos": "s6"
 }
 ],
 "6": [
@@ -63,7 +173,27 @@
 {
 "src": "../../content/arch/fig/lab6b.webp",
 "cap": "One translation in GTKWave: two reads (req), then done.",
-"pos": "b"
+"pos": "s8"
+},
+{
+"src": "../../content/arch/fig/lab6s2.svg",
+"cap": "The five states. The memory answers one clock after the request: so there is a WAIT before each READ. The arrows for errors and large pages go from READ1 back to IDLE.",
+"pos": "s2"
+},
+{
+"src": "../../content/arch/fig/lab6s3.webp",
+"cap": "The place for the check of level 1.",
+"pos": "s3"
+},
+{
+"src": "../../content/arch/fig/lab6s6.webp",
+"cap": "The place for level 0.",
+"pos": "s6"
+},
+{
+"src": "../../content/arch/fig/lab6s7.webp",
+"cap": "The first run. Each line is one address: what you gave, and what is right.",
+"pos": "s7"
 }
 ],
 "7": [
@@ -75,19 +205,69 @@
 {
 "src": "../../content/arch/fig/lab7b.webp",
 "cap": "uart.s in RARS after “Assemble”: the program on top, the data below, the registers on the right.",
-"pos": "b"
+"pos": "s7"
+},
+{
+"src": "../../content/arch/fig/lab7s1.webp",
+"cap": "uart.s in RARS (File, Open).",
+"pos": "s1"
+},
+{
+"src": "../../content/arch/fig/lab7s2.webp",
+"cap": "The handler. Your lines go to the marked place.",
+"pos": "s2"
+},
+{
+"src": "../../content/arch/fig/lab7s7b.webp",
+"cap": "The result of the start file. In RARS it stands in the tab “Run I/O”.",
+"pos": "s7"
+},
+{
+"src": "../../content/arch/fig/lab7s6.webp",
+"cap": "The function get.",
+"pos": "s6"
+},
+{
+"src": "../../content/arch/fig/lab7s8.webp",
+"cap": "In the tab Execute, a check mark in the column Bkpt sets a breakpoint. The handler begins at the line “csrci uip, 1”.",
+"pos": "s8"
 }
 ],
 "8": [
 {
 "src": "../../content/arch/fig/lab8b.svg",
 "cap": "Why total++ loses counts: both threads load the same old value.",
-"pos": "b"
+"pos": "s2"
 },
 {
 "src": "../../content/arch/fig/lab8b2.svg",
 "cap": "Four counters in one cache line: the line jumps from core to core. With padding, each core keeps its own.",
-"pos": "b"
+"pos": "s6"
+},
+{
+"src": "../../content/arch/fig/lab8s1.webp",
+"cap": "The output on a computer with 2 cores. Your times are different.",
+"pos": "s1"
+},
+{
+"src": "../../content/arch/fig/lab8s2.webp",
+"cap": "Five runs, five results: no one is right.",
+"pos": "s2"
+},
+{
+"src": "../../content/arch/fig/lab8s4.webp",
+"cap": "The function that you change.",
+"pos": "s4"
+},
+{
+"src": "../../content/arch/fig/lab8s7.webp",
+"cap": "The table for the drawing. Do not write the times of another computer.",
+"pos": "s7"
+},
+{
+"src": "../../content/arch/fig/lab8s8.webp",
+"cap": "ThreadSanitizer finds the race, and names both places in the code.",
+"pos": "s8"
 }
 ],
 "9": [
@@ -99,22 +279,47 @@
 {
 "src": "../../content/arch/fig/lab9c1.webp",
 "cap": "Your processor as a computer. It draws this picture itself, with 178 million instructions.",
-"pos": "a"
+"pos": "s11"
 },
 {
 "src": "../../content/arch/fig/lab9c2.webp",
 "cap": "The same processor plays a 3D game. Each column of the picture is one ray.",
-"pos": "a"
+"pos": "s11"
 },
 {
 "src": "../../content/arch/fig/lab9c3.webp",
 "cap": "The board on the desk. The LEDs show what the program writes to address 80000010.",
-"pos": "a"
+"pos": "s15"
 },
 {
 "src": "../../content/arch/fig/lab9c4.webp",
 "cap": "A processor in the FPGA iCE40-HX8K: each square holds 8 logic cells. The colors show the parts. Make this picture of your own design.",
-"pos": "a"
+"pos": "s15"
+},
+{
+"src": "../../content/arch/fig/lab9s2.webp",
+"cap": "The first run: no program ends yet. That is right.",
+"pos": "s2"
+},
+{
+"src": "../../content/arch/fig/lab9s3.webp",
+"cap": "Behind immI, you write the other four.",
+"pos": "s3"
+},
+{
+"src": "../../content/arch/fig/lab9s4.webp",
+"cap": "The block that decides: what is written, where, and which instruction comes next.",
+"pos": "s4"
+},
+{
+"src": "../../content/arch/fig/lab9s10.webp",
+"cap": "The end of the first run with the start file.",
+"pos": "s10"
+},
+{
+"src": "../../content/arch/fig/lab9s13.webp",
+"cap": "The example hello.c.",
+"pos": "s13"
 }
 ]
 }

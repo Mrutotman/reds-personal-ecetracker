@@ -4,6 +4,41 @@
 "src": "../../content/aic/fig/lab1.svg",
 "cap": "One NMOS from above, and the cut through the silicon under it. Where the poly crosses the diffusion, there is the gate.",
 "pos": "a"
+},
+{
+"src": "../../content/aic/fig/lab1s1.webp",
+"cap": "SiliWiz with its example. Left: the layers. Middle: your drawing from above. Right: click CROSS SECTION to see the cut along the thin line.",
+"pos": "s1"
+},
+{
+"src": "../../content/aic/fig/lab1s2.webp",
+"cap": "A strip of polysilicon. Click the layer first, then drag with the mouse.",
+"pos": "s2"
+},
+{
+"src": "../../content/aic/fig/lab1s3.webp",
+"cap": "Diffusion with poly across it. In the cut, the diffusion has a gap under the poly: this is the channel.",
+"pos": "s3"
+},
+{
+"src": "../../content/aic/fig/lab1s4.webp",
+"cap": "A via and metal 1 on each side. In the cut, each green via connects metal and diffusion.",
+"pos": "s4"
+},
+{
+"src": "../../content/aic/fig/lab1s5.webp",
+"cap": "An NMOS with labels in SiliWiz (preset nmos.json): in, out, vdd and vss.",
+"pos": "s5"
+},
+{
+"src": "../../content/aic/fig/lab1s6.webp",
+"cap": "A narrower poly strip: L is the width of the strip, from source to drain.",
+"pos": "s6"
+},
+{
+"src": "../../content/aic/fig/lab1s7.webp",
+"cap": "A longer crossing: W is the length of the poly over the diffusion.",
+"pos": "s7"
 }
 ],
 "2": [
@@ -15,7 +50,27 @@
 {
 "src": "../../content/aic/fig/lab2b.svg",
 "cap": "The square root of the current is a straight line. Extend it to zero, and you find VT.",
-"pos": "b"
+"pos": "s5"
+},
+{
+"src": "../../content/aic/fig/lab2s1.webp",
+"cap": "The line of M1 in the file. The order of the four pins is always drain, gate, source, body.",
+"pos": "s1"
+},
+{
+"src": "../../content/aic/fig/lab2s2.webp",
+"cap": "Type the command in the folder of the file. Your three numbers stand where the boxes are.",
+"pos": "s2"
+},
+{
+"src": "../../content/aic/fig/lab2s2w.webp",
+"cap": "At the same time, ngspice opens the plot window.",
+"pos": "s2"
+},
+{
+"src": "../../content/aic/fig/lab2s6.webp",
+"cap": "Change this line, save the file, and run it again.",
+"pos": "s6"
 }
 ],
 "3": [
@@ -27,7 +82,27 @@
 {
 "src": "../../content/aic/fig/lab3b.svg",
 "cap": "What the plot shows: the simple mirror still climbs with the voltage. Below the bend, the copy fails.",
-"pos": "b"
+"pos": "s7"
+},
+{
+"src": "../../content/aic/fig/lab3s1.webp",
+"cap": "The three printed currents.",
+"pos": "s1"
+},
+{
+"src": "../../content/aic/fig/lab3s2.webp",
+"cap": "The plot window of mirror.sp. Move the mouse to the bend: that is where the copy begins to work.",
+"pos": "s2"
+},
+{
+"src": "../../content/aic/fig/lab3s4.webp",
+"cap": "The number of equal transistors stands at the end of the line.",
+"pos": "s4"
+},
+{
+"src": "../../content/aic/fig/lab3s5.webp",
+"cap": "cascode.sp prints two currents, at 1.2 V and at 1.6 V.",
+"pos": "s5"
 }
 ],
 "4": [
@@ -39,7 +114,32 @@
 {
 "src": "../../content/aic/fig/lab4b.svg",
 "cap": "The common-source stage: only in a few millivolts does the output move. Outside, it sticks at a rail.",
-"pos": "b"
+"pos": "s3"
+},
+{
+"src": "../../content/aic/fig/lab4s1.webp",
+"cap": "The two results of cs.sp.",
+"pos": "s1"
+},
+{
+"src": "../../content/aic/fig/lab4s3.webp",
+"cap": "The real plot window: the output falls from rail to rail in a very small range of the input.",
+"pos": "s3"
+},
+{
+"src": "../../content/aic/fig/lab4s4.webp",
+"cap": "The plot of ota.sp: gain in dB over the frequency.",
+"pos": "s4"
+},
+{
+"src": "../../content/aic/fig/lab4s5.webp",
+"cap": "The load capacitor.",
+"pos": "s5"
+},
+{
+"src": "../../content/aic/fig/lab4s6.webp",
+"cap": "The input pair: change both lines.",
+"pos": "s6"
 }
 ],
 "5": [
@@ -51,7 +151,27 @@
 {
 "src": "../../content/aic/fig/lab5b.svg",
 "cap": "A switch is a small resistor, and a resistor makes noise. When it opens, the noise stays on the capacitor.",
-"pos": "b"
+"pos": "s5"
+},
+{
+"src": "../../content/aic/fig/lab5s1.webp",
+"cap": "The plot of miller.sp. The gain is flat, then it falls: f3 is 3 dB below the flat part.",
+"pos": "s1"
+},
+{
+"src": "../../content/aic/fig/lab5s2.webp",
+"cap": "A * at the beginning of the line turns it into a comment.",
+"pos": "s2"
+},
+{
+"src": "../../content/aic/fig/lab5s5.webp",
+"cap": "noise.sp prints one number: the total noise in volts.",
+"pos": "s5"
+},
+{
+"src": "../../content/aic/fig/lab5s6.webp",
+"cap": "Here are R1 and C1.",
+"pos": "s6"
 }
 ],
 "6": [
@@ -63,7 +183,22 @@
 {
 "src": "../../content/aic/fig/lab6b.svg",
 "cap": "How to read the phase margin: go to the frequency where the gain is 0 dB, and see how far the phase is above −180°.",
-"pos": "b"
+"pos": "s2"
+},
+{
+"src": "../../content/aic/fig/lab6s1.webp",
+"cap": "The netlist of the op-amp with its parts.",
+"pos": "s1"
+},
+{
+"src": "../../content/aic/fig/lab6s2.webp",
+"cap": "The plot window: gain in dB and phase in degrees.",
+"pos": "s2"
+},
+{
+"src": "../../content/aic/fig/lab6s3.webp",
+"cap": "Both values stand in one line.",
+"pos": "s3"
 }
 ],
 "7": [
@@ -76,6 +211,21 @@
 "src": "../../content/aic/fig/lab7a2.svg",
 "cap": "The circuit of bandgap.sp. The amplifier holds a and b at the same voltage.",
 "pos": "a"
+},
+{
+"src": "../../content/aic/fig/lab7s1.webp",
+"cap": "The five results of the first run. Three of them are the output at the three temperatures.",
+"pos": "s1"
+},
+{
+"src": "../../content/aic/fig/lab7s2.webp",
+"cap": "The plot of the first run: output over temperature.",
+"pos": "s2"
+},
+{
+"src": "../../content/aic/fig/lab7s3.webp",
+"cap": "R2 is used two times, but you change it only here.",
+"pos": "s3"
 }
 ],
 "8": [
@@ -83,6 +233,21 @@
 "src": "../../content/aic/fig/lab8.svg",
 "cap": "The threshold voltage changes slowly over the chip. If all A lie left and all B lie right, they are not equal.",
 "pos": "a"
+},
+{
+"src": "../../content/aic/fig/lab8s1.svg",
+"cap": "Your sheet of paper: first write the dummies, then fill the empty places. Measure the center of A and of B from the left end.",
+"pos": "s1"
+},
+{
+"src": "../../content/aic/fig/lab8s2.webp",
+"cap": "The code box on this page, with the function that you change.",
+"pos": "s2"
+},
+{
+"src": "../../content/aic/fig/lab8s3.webp",
+"cap": "The first run of the tests with the given code. The red lines tell you what is wrong.",
+"pos": "s3"
 }
 ],
 "9": [
@@ -95,6 +260,31 @@
 "src": "../../content/aic/fig/lab9a2.svg",
 "cap": "Which value moves which line of the table.",
 "pos": "a"
+},
+{
+"src": "../../content/aic/fig/lab9s1.webp",
+"cap": "Lab 9 begins with ota.sp of Lab 4. These are the lines that you change.",
+"pos": "s1"
+},
+{
+"src": "../../content/aic/fig/lab9s4a.webp",
+"cap": "Add two lines after .control: op computes the operating point, print shows it.",
+"pos": "s4"
+},
+{
+"src": "../../content/aic/fig/lab9s4b.webp",
+"cap": "The result with the start values: supply current, three voltages, and the smallest VDS that M5 needs.",
+"pos": "s4"
+},
+{
+"src": "../../content/aic/fig/lab9s5.webp",
+"cap": "The AC plot of the start values with 2 pF. Your curve must be higher at low frequencies.",
+"pos": "s5"
+},
+{
+"src": "../../content/aic/fig/lab9s6.webp",
+"cap": "A table for your runs. Change one size in each run, and you see what it does.",
+"pos": "s6"
 }
 ]
 }

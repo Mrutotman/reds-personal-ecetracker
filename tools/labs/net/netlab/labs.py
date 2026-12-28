@@ -180,7 +180,9 @@ def check9(n, T):
         L = [n.dev[d].dhcp() for d in D]; T(f"{g}: both devices get an address from DHCP", all(L) and all(str(x["ip"].network) == net for x in L) and L[0]["ip"] != L[1]["ip"], ", ".join(str(x["ip"]) if x else "no answer" for x in L))
     for d in ("STAFF1", "LAB1", "GUEST1", "SERVER"): r = n.ping(d, "8.8.8.8", 3); T(f"{d} reaches the internet", good(r), why(r))
     seen = set(); L = n.link("R1-ISP"); w = lambda k, p, f, e, q: seen.add(q.src) if k is L and q and p is L.a else None; n.watchers.append(w); x = n.tcp("STAFF1", "93.184.215.14", 443); y = n.tcp("GUEST1", "93.184.215.14", 80); n.watchers.remove(w); T("staff and guest open a website", x is True and y is True); T("outside, only the address 203.0.113.2 is visible (NAT)", seen == {"203.0.113.2"}, ", ".join(sorted(seen)))
-    s = ip(n, "SERVER"); T("staff opens the server", n.tcp("STAFF1", s, 443) is True); T("a guest cannot open the server", n.tcp("GUEST1", s, 443) is False); T("a guest cannot reach a staff PC", not good(n.ping("GUEST1", getattr(n.dev["STAFF1"], "ip", "10.20.30.10"), 2))); T("a guest cannot reach the lab", not good(n.ping("GUEST2", getattr(n.dev["LAB1"], "ip", "10.20.30.140"), 2)))
+    s = ip(n, "SERVER")
+    if not s: T("the server has its fixed address", False, "write the line  ip ADDRESS MASK GATEWAY  in SERVER.cfg"); return
+    T("staff opens the server", n.tcp("STAFF1", s, 443) is True); T("a guest cannot open the server", n.tcp("GUEST1", s, 443) is False); T("a guest cannot reach a staff PC", not good(n.ping("GUEST1", getattr(n.dev["STAFF1"], "ip", None) or "10.20.30.10", 2))); T("a guest cannot reach the lab", not good(n.ping("GUEST2", getattr(n.dev["LAB1"], "ip", "10.20.30.140"), 2)))
 
 
 CHECK = {"2": check2, "3": check3, "4": check4, "5": check5, "7": check7, "8": check8, "9": check9}

@@ -8,7 +8,32 @@
 {
 "src": "../../content/dic/fig/lab1b.svg",
 "cap": "The noise margins: how much disturbance a 0 and a 1 can take before the next gate reads them wrong.",
-"pos": "b"
+"pos": "s4"
+},
+{
+"src": "../../content/dic/fig/lab1s1.webp",
+"cap": "The printed values of the first run. Read yours.",
+"pos": "s1"
+},
+{
+"src": "../../content/dic/fig/lab1s2.webp",
+"cap": "The plot window. The straight line is the input. The place where it meets the output is VM.",
+"pos": "s2"
+},
+{
+"src": "../../content/dic/fig/lab1s3.webp",
+"cap": "Change only this number. MP uses it.",
+"pos": "s3"
+},
+{
+"src": "../../content/dic/fig/lab1s5.webp",
+"cap": "The plot of inv_tran.sp: input and output over the time.",
+"pos": "s5"
+},
+{
+"src": "../../content/dic/fig/lab1s6.webp",
+"cap": "The same line in the second file.",
+"pos": "s6"
 }
 ],
 "2": [
@@ -20,7 +45,22 @@
 {
 "src": "../../content/dic/fig/lab2b.svg",
 "cap": "A chain of inverters for a large load: each one is larger than the one before.",
-"pos": "b"
+"pos": "s6"
+},
+{
+"src": "../../content/dic/fig/lab2s1.webp",
+"cap": "The plot of nand2.sp: input A and the output.",
+"pos": "s1"
+},
+{
+"src": "../../content/dic/fig/lab2s3.webp",
+"cap": "The width of both NMOS transistors stands here.",
+"pos": "s3"
+},
+{
+"src": "../../content/dic/fig/lab2s4.webp",
+"cap": "The two sources change their roles.",
+"pos": "s4"
 }
 ],
 "3": [
@@ -28,6 +68,31 @@
 "src": "../../content/dic/fig/lab3.svg",
 "cap": "The state diagram of the starter. The red arrows are not finished: where do they go?",
 "pos": "a"
+},
+{
+"src": "../../content/dic/fig/lab3s2.webp",
+"cap": "The first run. The testbench tells you at which time your output is wrong.",
+"pos": "s2"
+},
+{
+"src": "../../content/dic/fig/lab3s3.webp",
+"cap": "The two unfinished lines of the state machine, for this step and the next one.",
+"pos": "s3"
+},
+{
+"src": "../../content/dic/fig/lab3s5.webp",
+"cap": "The output register at the end of the file.",
+"pos": "s5"
+},
+{
+"src": "../../content/dic/fig/lab3s6.webp",
+"cap": "How it looks when all is right.",
+"pos": "s6"
+},
+{
+"src": "../../content/dic/fig/lab3s7.webp",
+"cap": "GTKWave with dump.vcd: click on tb at the left, mark the signals, and press Append.",
+"pos": "s7"
 }
 ],
 "4": [
@@ -39,7 +104,32 @@
 {
 "src": "../../content/dic/fig/lab4b.svg",
 "cap": "The voltages of wire.sp. The edge becomes slower along the wire.",
-"pos": "b"
+"pos": "s4"
+},
+{
+"src": "../../content/dic/fig/lab4s1.webp",
+"cap": "The ten equal parts of the wire.",
+"pos": "s1"
+},
+{
+"src": "../../content/dic/fig/lab4s3.webp",
+"cap": "tw and tr are the last two lines of the output.",
+"pos": "s3"
+},
+{
+"src": "../../content/dic/fig/lab4s4w.webp",
+"cap": "The same in the plot window of ngspice.",
+"pos": "s4"
+},
+{
+"src": "../../content/dic/fig/lab4s5.webp",
+"cap": "RD is the resistance of the driver.",
+"pos": "s5"
+},
+{
+"src": "../../content/dic/fig/lab4s7.svg",
+"cap": "The wire with the repeater: two halves, and a gate between them. Compute each half like one short wire, then add.",
+"pos": "s7"
 }
 ],
 "5": [
@@ -51,7 +141,32 @@
 {
 "src": "../../content/dic/fig/lab5b.svg",
 "cap": "The read of the starter cell. Look at the small bump of q: it must stay small.",
-"pos": "b"
+"pos": "s2"
+},
+{
+"src": "../../content/dic/fig/lab5s1.webp",
+"cap": "The netlist of the cell.",
+"pos": "s1"
+},
+{
+"src": "../../content/dic/fig/lab5s2.webp",
+"cap": "The three results of the read.",
+"pos": "s2"
+},
+{
+"src": "../../content/dic/fig/lab5s3.webp",
+"cap": "WA is the width of both access transistors.",
+"pos": "s3"
+},
+{
+"src": "../../content/dic/fig/lab5s4.webp",
+"cap": "The table for this lab. The cell ratio is the width of the driver divided by WA.",
+"pos": "s4"
+},
+{
+"src": "../../content/dic/fig/lab5s6.webp",
+"cap": "The plot window of the read, with both sides of the cell.",
+"pos": "s6"
 }
 ],
 "6": [
@@ -64,6 +179,26 @@
 "src": "../../content/dic/fig/lab6a2.svg",
 "cap": "Inside: all operations are ready at the same time, and op chooses one of them.",
 "pos": "a"
+},
+{
+"src": "../../content/dic/fig/lab6s1.webp",
+"cap": "The first run: for each operation, the testbench shows the first mistake.",
+"pos": "s1"
+},
+{
+"src": "../../content/dic/fig/lab6s2.webp",
+"cap": "The last lines of the module.",
+"pos": "s2"
+},
+{
+"src": "../../content/dic/fig/lab6s3.webp",
+"cap": "Here you add one line for each operation.",
+"pos": "s3"
+},
+{
+"src": "../../content/dic/fig/lab6s6.webp",
+"cap": "How to read a message: the inputs, then your output, then the right answer.",
+"pos": "s6"
 }
 ],
 "7": [
@@ -75,7 +210,27 @@
 {
 "src": "../../content/dic/fig/lab7b.svg",
 "cap": "A latch lets the input through while its gate is open. A flip-flop looks only at the clock edge.",
-"pos": "b"
+"pos": "s4"
+},
+{
+"src": "../../content/dic/fig/lab7s1.webp",
+"cap": "Yosys works through the script and prints a long report.",
+"pos": "s1"
+},
+{
+"src": "../../content/dic/fig/lab7s2.webp",
+"cap": "The last table of the report: name of the cell at the left, number at the right.",
+"pos": "s2"
+},
+{
+"src": "../../content/dic/fig/lab7s4.webp",
+"cap": "The sentence that you search for. In your report, it names the signal.",
+"pos": "s4"
+},
+{
+"src": "../../content/dic/fig/lab7s5.webp",
+"cap": "The case of the design. mode has two bits, so there are four values.",
+"pos": "s5"
 }
 ],
 "8": [
@@ -83,6 +238,21 @@
 "src": "../../content/dic/fig/lab8.svg",
 "cap": "A stuck-at-0 fault, and how a test finds it: first make the net 1 (excite), then let the change reach an output (propagate).",
 "pos": "a"
+},
+{
+"src": "../../content/dic/fig/lab8s1.webp",
+"cap": "The first run.",
+"pos": "s1"
+},
+{
+"src": "../../content/dic/fig/lab8s2.webp",
+"cap": "The six lines that describe the circuit.",
+"pos": "s2"
+},
+{
+"src": "../../content/dic/fig/lab8s4.webp",
+"cap": "Write your vectors here, one line for each.",
+"pos": "s4"
 }
 ],
 "9": [
@@ -95,6 +265,21 @@
 "src": "../../content/dic/fig/lab9a2.svg",
 "cap": "The three registers of the transmitter.",
 "pos": "a"
+},
+{
+"src": "../../content/dic/fig/lab9s4.webp",
+"cap": "The start code sends nothing: the testbench waits, and gives up.",
+"pos": "s4"
+},
+{
+"src": "../../content/dic/fig/lab9s3.webp",
+"cap": "The start file. Everything between the comment and endmodule is your work.",
+"pos": "s3"
+},
+{
+"src": "../../content/dic/fig/lab9s5.webp",
+"cap": "The beginning of one byte in GTKWave. Put the cursor on the first edge of tx, then hold the middle button and drag: the time between both stands at the top.",
+"pos": "s5"
 }
 ]
 }

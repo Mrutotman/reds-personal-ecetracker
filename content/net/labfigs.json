@@ -9,6 +9,36 @@
 "src": "../../content/net/fig/lab1b.svg",
 "cap": "What the capture contains. Time runs from top to bottom.",
 "pos": "b"
+},
+{
+"src": "../../content/net/fig/lab1s2.webp",
+"cap": "One line is one frame. Click a line: the parts of the frame stand at the left, its bytes at the right.",
+"pos": "s2"
+},
+{
+"src": "../../content/net/fig/lab1s3.webp",
+"cap": "View, Time Display Format, Seconds Since Previous Displayed Packet. Now each time is the pause before the frame. Your two values stand under the gray boxes.",
+"pos": "s3"
+},
+{
+"src": "../../content/net/fig/lab1s5.webp",
+"cap": "Click a frame from the server, and open “Internet Protocol Version 4”: here stands “Time to Live”.",
+"pos": "s5"
+},
+{
+"src": "../../content/net/fig/lab1s6.webp",
+"cap": "Follow, TCP Stream: red is the request of the PC, blue is the answer of the server.",
+"pos": "s6"
+},
+{
+"src": "../../content/net/fig/lab1s7.webp",
+"cap": "Type the filter into the green line, and press Enter. Only four frames are left. The frame numbers are covered here.",
+"pos": "s7"
+},
+{
+"src": "../../content/net/fig/lab1s9.webp",
+"cap": "Without a file, Wireshark shows a list of your network cards. Double click the one with a moving line.",
+"pos": "s9"
 }
 ],
 "2": [
@@ -20,12 +50,52 @@
 {
 "src": "../../content/net/fig/lab2b.svg",
 "cap": "VLSM: the largest network first. Each network starts where the one before it ends.",
-"pos": "b"
+"pos": "s1"
 },
 {
 "src": "../../content/net/fig/lab2a2.webp",
 "cap": "The live network at the start: all cables are red, because the ports are off.",
 "pos": "a"
+},
+{
+"src": "../../content/net/fig/lab2s2z.webp",
+"cap": "Start the program in the folder netlab. Open the address that it prints, with the key at the end.",
+"pos": "s2"
+},
+{
+"src": "../../content/net/fig/lab2s3a.webp",
+"cap": "The start file of R1 in the tab Configuration.",
+"pos": "s3"
+},
+{
+"src": "../../content/net/fig/lab2s3b.webp",
+"cap": "Example with other addresses (your plan is different): address, mask, and “no shutdown” for each port.",
+"pos": "s3"
+},
+{
+"src": "../../content/net/fig/lab2s3c.webp",
+"cap": "The same example as a picture. All cables are blue: the ports are on.",
+"pos": "s3"
+},
+{
+"src": "../../content/net/fig/lab2s4.webp",
+"cap": "Click a PC, then type the ping into the line at the bottom.",
+"pos": "s4"
+},
+{
+"src": "../../content/net/fig/lab2s6.webp",
+"cap": "The routing table of the example. C = connected, L = the own address, S = the static route.",
+"pos": "s6"
+},
+{
+"src": "../../content/net/fig/lab2s8.webp",
+"cap": "Click a cable to cut it. It turns red.",
+"pos": "s8"
+},
+{
+"src": "../../content/net/fig/lab2s9.webp",
+"cap": "The test at the start. Each FAIL tells you what is missing, and in brackets what the program found.",
+"pos": "s9"
 }
 ],
 "3": [
@@ -37,7 +107,42 @@
 {
 "src": "../../content/net/fig/lab3b.webp",
 "cap": "A ping from PC1 to PC2. On the trunk, each packet carries its VLAN tag, 10 or 20.",
-"pos": "b"
+"pos": "s7"
+},
+{
+"src": "../../content/net/fig/lab3s2.webp",
+"cap": "The network of this lab. The switch stands in the middle, the router above it.",
+"pos": "s2"
+},
+{
+"src": "../../content/net/fig/lab3s2z.webp",
+"cap": "Start the program in the folder netlab. Open the address that it prints, with the key at the end.",
+"pos": "s2"
+},
+{
+"src": "../../content/net/fig/lab3s3.webp",
+"cap": "The start file of SW1: one VLAN and one port are ready. Continue in the same way.",
+"pos": "s3"
+},
+{
+"src": "../../content/net/fig/lab3s4.webp",
+"cap": "The start file of R1. The address stands at the physical port: this is wrong for a router on a stick.",
+"pos": "s4"
+},
+{
+"src": "../../content/net/fig/lab3s5.webp",
+"cap": "How it looks when all works. The second ping goes through the router: the TTL is one smaller.",
+"pos": "s5"
+},
+{
+"src": "../../content/net/fig/lab3s6.webp",
+"cap": "The two switch commands.",
+"pos": "s6"
+},
+{
+"src": "../../content/net/fig/lab3s8.webp",
+"cap": "The test at the start.",
+"pos": "s8"
 }
 ],
 "4": [
@@ -49,7 +154,37 @@
 {
 "src": "../../content/net/fig/lab4b.webp",
 "cap": "The live network with OSPF: R1 has two neighbors in the state Full.",
-"pos": "b"
+"pos": "s5"
+},
+{
+"src": "../../content/net/fig/lab4s2.webp",
+"cap": "The square with all addresses. PC1 to PC4 stand behind the routers.",
+"pos": "s2"
+},
+{
+"src": "../../content/net/fig/lab4s4.webp",
+"cap": "The start file of R1. Your lines go to the end.",
+"pos": "s4"
+},
+{
+"src": "../../content/net/fig/lab4s5.webp",
+"cap": "Two neighbors, both Full.",
+"pos": "s5"
+},
+{
+"src": "../../content/net/fig/lab4s6.webp",
+"cap": "The first number in the brackets is always 110 for OSPF. The second one is the cost: compare it with yours.",
+"pos": "s6"
+},
+{
+"src": "../../content/net/fig/lab4s8.webp",
+"cap": "The cable R1–R3 is cut.",
+"pos": "s8"
+},
+{
+"src": "../../content/net/fig/lab4s9.webp",
+"cap": "The test at the start.",
+"pos": "s9"
 }
 ],
 "5": [
@@ -61,12 +196,37 @@
 {
 "src": "../../content/net/fig/lab5b.svg",
 "cap": "One packet in the tunnel: the inner packet gets a second IP header.",
-"pos": "b"
+"pos": "s7"
 },
 {
 "src": "../../content/net/fig/lab5b2.webp",
 "cap": "A ping through the tunnel: ICMP in the offices, GRE at the providers.",
-"pos": "b"
+"pos": "s9"
+},
+{
+"src": "../../content/net/fig/lab5s2.webp",
+"cap": "Two sites and two providers.",
+"pos": "s2"
+},
+{
+"src": "../../content/net/fig/lab5s3.webp",
+"cap": "The start file of SITE-A.",
+"pos": "s3"
+},
+{
+"src": "../../content/net/fig/lab5s4.webp",
+"cap": "The BGP table. The AS path stands at the end of each entry, here in a new line.",
+"pos": "s4"
+},
+{
+"src": "../../content/net/fig/lab5s5.webp",
+"cap": "When the tunnel works, PC-A reaches PC-B with its private address.",
+"pos": "s5"
+},
+{
+"src": "../../content/net/fig/lab5s7.webp",
+"cap": "Click a line to open it. GRE stands between two lines “Internet Protocol”.",
+"pos": "s7"
 }
 ],
 "6": [
@@ -78,7 +238,42 @@
 {
 "src": "../../content/net/fig/lab6b.svg",
 "cap": "An access point on channel 6 with 20 MHz also covers its neighbors. Which channels do not touch it?",
-"pos": "b"
+"pos": "s7"
+},
+{
+"src": "../../content/net/fig/lab6s1.webp",
+"cap": "Channel and signal of the first frame, under “802.11 radio information”.",
+"pos": "s1"
+},
+{
+"src": "../../content/net/fig/lab6s2.webp",
+"cap": "Right click on a line, then “Apply as Column”.",
+"pos": "s2"
+},
+{
+"src": "../../content/net/fig/lab6s3.webp",
+"cap": "The menu.",
+"pos": "s3"
+},
+{
+"src": "../../content/net/fig/lab6s3b.webp",
+"cap": "The window WLAN Traffic: one line for each access point. The channels are covered here.",
+"pos": "s3"
+},
+{
+"src": "../../content/net/fig/lab6s4.webp",
+"cap": "The table for this step.",
+"pos": "s4"
+},
+{
+"src": "../../content/net/fig/lab6s5.webp",
+"cap": "Open “IEEE 802.11 Wireless Management”, then “Tagged parameters”. RSN Information stands near the end.",
+"pos": "s5"
+},
+{
+"src": "../../content/net/fig/lab6s8.svg",
+"cap": "An example of such a plan (invented). Write level and channel at each place where you stood.",
+"pos": "s8"
 }
 ],
 "7": [
@@ -90,12 +285,42 @@
 {
 "src": "../../content/net/fig/lab7b.svg",
 "cap": "How a router reads a list: from top to bottom, the first match decides.",
-"pos": "b"
+"pos": "s2"
 },
 {
 "src": "../../content/net/fig/lab7b2.webp",
 "cap": "A guest pings a staff PC. The router throws the packets away, and tells the guest.",
-"pos": "b"
+"pos": "s6"
+},
+{
+"src": "../../content/net/fig/lab7s1.webp",
+"cap": "The network: a guest, the staff, three servers, and the internet.",
+"pos": "s1"
+},
+{
+"src": "../../content/net/fig/lab7s1b.webp",
+"cap": "At the start, the guest even reaches SSH.",
+"pos": "s1"
+},
+{
+"src": "../../content/net/fig/lab7s3.webp",
+"cap": "The start file of R1. The list GUEST-IN still permits everything.",
+"pos": "s3"
+},
+{
+"src": "../../content/net/fig/lab7s6.webp",
+"cap": "The guest after the work: ping and SSH are blocked, HTTPS works.",
+"pos": "s6"
+},
+{
+"src": "../../content/net/fig/lab7s6c.webp",
+"cap": "The counters with the start list. Each line counts its packets.",
+"pos": "s6"
+},
+{
+"src": "../../content/net/fig/lab7s7.webp",
+"cap": "The test at the start. PASS is green, FAIL is red.",
+"pos": "s7"
 }
 ],
 "8": [
@@ -107,12 +332,42 @@
 {
 "src": "../../content/net/fig/lab8b.webp",
 "cap": "The capture voip.pcap after “Decode As RTP”.",
-"pos": "b"
+"pos": "s3"
 },
 {
 "src": "../../content/net/fig/lab8b2.webp",
 "cap": "The live test: two calls (RTP) and a download (TCP) share the slow line.",
-"pos": "b"
+"pos": "s7"
+},
+{
+"src": "../../content/net/fig/lab8s2.webp",
+"cap": "Right click on a frame, then “Decode As…”.",
+"pos": "s2"
+},
+{
+"src": "../../content/net/fig/lab8s2b.webp",
+"cap": "The window “Decode As”. Double click the last word (none), and choose RTP. Press + for the second port.",
+"pos": "s2"
+},
+{
+"src": "../../content/net/fig/lab8s3.webp",
+"cap": "Telephony, RTP, RTP Streams: two lines, one for each call. Move the bar at the bottom to the right: there stand lost packets and jitter.",
+"pos": "s3"
+},
+{
+"src": "../../content/net/fig/lab8s7.webp",
+"cap": "The test at the start: both calls sound bad.",
+"pos": "s7"
+},
+{
+"src": "../../content/net/fig/lab8s8.webp",
+"cap": "The start file of R2.",
+"pos": "s8"
+},
+{
+"src": "../../content/net/fig/lab8s10.webp",
+"cap": "iperf3 on one computer that talks with itself. Between two computers, your numbers are much smaller.",
+"pos": "s10"
 }
 ],
 "9": [
@@ -125,6 +380,36 @@
 "src": "../../content/net/fig/lab9a2.webp",
 "cap": "The project at the start: the devices ask for an address, and nobody answers yet.",
 "pos": "a"
+},
+{
+"src": "../../content/net/fig/lab9s3.webp",
+"cap": "The start file of the switch: one VLAN is ready, three are missing.",
+"pos": "s3"
+},
+{
+"src": "../../content/net/fig/lab9s4.webp",
+"cap": "The start file of the router. The part for STAFF is ready, and shows you the form for the other three.",
+"pos": "s4"
+},
+{
+"src": "../../content/net/fig/lab9s8.webp",
+"cap": "Six devices without an address, a server, and the provider.",
+"pos": "s8"
+},
+{
+"src": "../../content/net/fig/lab9s9.webp",
+"cap": "A staff PC when all works: address from DHCP, then a ping and a website in the internet.",
+"pos": "s9"
+},
+{
+"src": "../../content/net/fig/lab9s9b.webp",
+"cap": "The NAT table of R1 after this.",
+"pos": "s9"
+},
+{
+"src": "../../content/net/fig/lab9s9c.webp",
+"cap": "The test at the start.",
+"pos": "s9"
 }
 ]
 }
