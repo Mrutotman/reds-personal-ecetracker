@@ -61,4 +61,11 @@ def f(k):
     for x, y, t, m in P_.values(): bx(c, x, y, 2.8, 1.3, t, m, 10.5)
     for a, b in (((1.4, 0), (2.2, 0)), ((5, 0), (6, 0)), ((8.8, 0), (9.6, 0)), ((11, -.65), (11, -2.15)), ((9.6, -2.8), (8.8, -2.8)), ((6, -2.8), (5, -2.8)), ((3.6, -2.15), (3.6, -.65)), ((7.4, -4.15), (7.4, -3.45))): ar(c, a, b)
     c.save(S, k)
+CAP = {1: "The live bench with the closed supply. The oscilloscope shows only the ripple.", 2: "The live bench of this lab with the thermal camera on. At 17 V, the transistor on the heat sink is much too hot.",
+ 3: "The live bench with the start values. The diode conducts now: the current goes in a circle through diode, inductor and capacitor.", 4: "The start values kill the switch: it gets 808 V. The transformer has a core EF25, and its yellow turns come from your n.",
+ 5: "Your inductor on the board. Turns, wire and gap come from your file, and the core has the sizes of the catalog.", 6: "The live bench with the start values: after the load step, the swings become larger and larger.",
+ 7: "Half a period of the mains. The current is one short needle. The small part in the large outline is the choke with 1 µH.", 8: "The live charger with the start values. The oscilloscope shows voltage, current and charge of the cell.", 9: "The live bench of the project. The start values miss four rules."}
+for n, t in CAP.items(): lab(n, t, "b3")(picture(S, f"lab{n}b3", f"pb{n}"))
+lab(9, "The schematic in KiCad, as you get it. Three values are wrong.", "c1")(picture(S, "lab9c1", "pbs", (320, 610, 2300, 1000)))
+lab(9, "The goal: the finished board in 3D. All parts of the input loop sit close together.", "c2")(picture(S, "lab9c2", "pb10", (0, 45, 960, 560)))
 if __name__ == "__main__": go(S)

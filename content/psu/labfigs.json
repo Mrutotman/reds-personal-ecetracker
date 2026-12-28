@@ -9,6 +9,11 @@
 "src": "../../content/psu/fig/lab1b.webp",
 "cap": "The ripple of the box with a load of 3 A. The slow wave and the fast one have different reasons.",
 "pos": "b"
+},
+{
+"src": "../../content/psu/fig/lab1b3.webp",
+"cap": "The live bench with the closed supply. The oscilloscope shows only the ripple.",
+"pos": "b"
 }
 ],
 "2": [
@@ -16,6 +21,11 @@
 "src": "../../content/psu/fig/lab2.svg",
 "cap": "The regulator from single parts. The divider R₁, R₂ is compared with the reference, and Q1 is moved until both fit.",
 "pos": "a"
+},
+{
+"src": "../../content/psu/fig/lab2b3.webp",
+"cap": "The live bench of this lab with the thermal camera on. At 17 V, the transistor on the heat sink is much too hot.",
+"pos": "b"
 }
 ],
 "3": [
@@ -27,6 +37,11 @@
 {
 "src": "../../content/psu/fig/lab3b.svg",
 "cap": "The waves with the start values: voltage at the switch, and current of the inductor. Your ripple must be smaller.",
+"pos": "b"
+},
+{
+"src": "../../content/psu/fig/lab3b3.webp",
+"cap": "The live bench with the start values. The diode conducts now: the current goes in a circle through diode, inductor and capacitor.",
 "pos": "b"
 }
 ],
@@ -40,6 +55,11 @@
 "src": "../../content/psu/fig/lab4b.svg",
 "cap": "The voltage at the open switch has three parts. All three together must stay below the limit of the switch.",
 "pos": "b"
+},
+{
+"src": "../../content/psu/fig/lab4b3.webp",
+"cap": "The start values kill the switch: it gets 808 V. The transformer has a core EF25, and its yellow turns come from your n.",
+"pos": "b"
 }
 ],
 "5": [
@@ -51,6 +71,11 @@
 {
 "src": "../../content/psu/fig/lab5b.svg",
 "cap": "The inductor current with the start values. The peaks show that the core saturates.",
+"pos": "b"
+},
+{
+"src": "../../content/psu/fig/lab5b3.webp",
+"cap": "Your inductor on the board. Turns, wire and gap come from your file, and the core has the sizes of the catalog.",
 "pos": "b"
 }
 ],
@@ -64,6 +89,11 @@
 "src": "../../content/psu/fig/lab6b.svg",
 "cap": "The output with the start values after a load step: it oscillates and does not come to rest.",
 "pos": "b"
+},
+{
+"src": "../../content/psu/fig/lab6b3.webp",
+"cap": "The live bench with the start values: after the load step, the swings become larger and larger.",
+"pos": "b"
 }
 ],
 "7": [
@@ -75,6 +105,11 @@
 {
 "src": "../../content/psu/fig/lab7b.svg",
 "cap": "Mains voltage (gray) and current (red) with the start values. The current flows only in short needles.",
+"pos": "b"
+},
+{
+"src": "../../content/psu/fig/lab7b3.webp",
+"cap": "Half a period of the mains. The current is one short needle. The small part in the large outline is the choke with 1 µH.",
 "pos": "b"
 }
 ],
@@ -88,12 +123,32 @@
 "src": "../../content/psu/fig/lab8a2.svg",
 "cap": "Four resistors set the charger.",
 "pos": "a"
+},
+{
+"src": "../../content/psu/fig/lab8b3.webp",
+"cap": "The live charger with the start values. The oscilloscope shows voltage, current and charge of the cell.",
+"pos": "b"
 }
 ],
 "9": [
 {
 "src": "../../content/psu/fig/lab9.svg",
 "cap": "The whole converter: power stage on top, control below.",
+"pos": "a"
+},
+{
+"src": "../../content/psu/fig/lab9b3.webp",
+"cap": "The live bench of the project. The start values miss four rules.",
+"pos": "b"
+},
+{
+"src": "../../content/psu/fig/lab9c1.webp",
+"cap": "The schematic in KiCad, as you get it. Three values are wrong.",
+"pos": "a"
+},
+{
+"src": "../../content/psu/fig/lab9c2.webp",
+"cap": "The goal: the finished board in 3D. All parts of the input loop sit close together.",
 "pos": "a"
 }
 ]
