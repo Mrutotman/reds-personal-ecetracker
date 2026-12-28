@@ -8,7 +8,22 @@
 {
 "src": "../../content/renew/fig/lab1b.svg",
 "cap": "Wind power grows with the third power of the speed: double wind, eight times the power.",
-"pos": "b"
+"pos": "s6"
+},
+{
+"src": "../../content/renew/fig/lab1s2.webp",
+"cap": "ilocos.csv in LibreOffice (some columns are hidden here). Line 3 has the names. The formula in the bar adds one month.",
+"pos": "s2"
+},
+{
+"src": "../../content/renew/fig/lab1s7.webp",
+"cap": "The column v³, the table with COUNTIFS, and the histogram.",
+"pos": "s7"
+},
+{
+"src": "../../content/renew/fig/lab1s10.webp",
+"cap": "Between two lines of the power curve, take the straight line. The example is 9.4 m/s.",
+"pos": "s10"
 }
 ],
 "2": [
@@ -20,12 +35,37 @@
 {
 "src": "../../content/renew/fig/lab2b.svg",
 "cap": "Current and power of a module over the voltage. The best point is at the knee.",
-"pos": "b"
+"pos": "s3"
 },
 {
 "src": "../../content/renew/fig/lab2b3.webp",
 "cap": "The live view with the thermal camera. Leaves cover one cell, and the bypass diodes are off: this cell gets the heat of the whole module.",
-"pos": "b"
+"pos": "s6"
+},
+{
+"src": "../../content/renew/fig/lab2s2.webp",
+"cap": "The line with all your values.",
+"pos": "s2"
+},
+{
+"src": "../../content/renew/fig/lab2s2m.webp",
+"cap": "The first run: this module is not like the data sheet.",
+"pos": "s2"
+},
+{
+"src": "../../content/renew/fig/lab2s4z.webp",
+"cap": "Start the live view in the folder of your file. It watches the file: save it, and the picture changes.",
+"pos": "s4"
+},
+{
+"src": "../../content/renew/fig/lab2s4p.webp",
+"cap": "The plot window of ngspice: current over voltage (start values).",
+"pos": "s4"
+},
+{
+"src": "../../content/renew/fig/lab2s5o.webp",
+"cap": "The curve with one shaded cell has steps (here with the bypass diodes off).",
+"pos": "s5"
 }
 ],
 "3": [
@@ -37,7 +77,42 @@
 {
 "src": "../../content/renew/fig/lab3b3.webp",
 "cap": "The live roof in the sun of 21 March. Tilt, direction and day are yours to change.",
-"pos": "b"
+"pos": "s9"
+},
+{
+"src": "../../content/renew/fig/lab3s4.webp",
+"cap": "The page System Design of SAM as a drawing: these are the fields that you fill in.",
+"pos": "s4"
+},
+{
+"src": "../../content/renew/fig/lab3s3.webp",
+"cap": "The way in SAM (drawing).",
+"pos": "s3"
+},
+{
+"src": "../../content/renew/fig/lab3s6.webp",
+"cap": "The table for the tilt.",
+"pos": "s6"
+},
+{
+"src": "../../content/renew/fig/lab3s7.svg",
+"cap": "The azimuth from above.",
+"pos": "s7"
+},
+{
+"src": "../../content/renew/fig/lab3s9z.webp",
+"cap": "Start the live view in the folder of your file. It watches the file: save it, and the picture changes.",
+"pos": "s9"
+},
+{
+"src": "../../content/renew/fig/lab3s9o.webp",
+"cap": "One day in the live view: the sun on flat ground, and the power of the modules.",
+"pos": "s9"
+},
+{
+"src": "../../content/renew/fig/lab3s10.svg",
+"cap": "A string: the voltages add up. The coldest morning decides.",
+"pos": "s10"
 }
 ],
 "4": [
@@ -49,12 +124,42 @@
 {
 "src": "../../content/renew/fig/lab4b.svg",
 "cap": "A blade is wide and turned at the hub, narrow and nearly flat at the tip. The program computes it in small rings.",
-"pos": "b"
+"pos": "s5"
 },
 {
 "src": "../../content/renew/fig/lab4b3.webp",
 "cap": "The start values of rotor.m as real blades. The width is the same everywhere: a poor rotor.",
-"pos": "b"
+"pos": "s7"
+},
+{
+"src": "../../content/renew/fig/lab4s2.webp",
+"cap": "The commands. An empty line leaves a menu, or says “no file”.",
+"pos": "s2"
+},
+{
+"src": "../../content/renew/fig/lab4s3.webp",
+"cap": "The head and the first lines of the polar: the columns alpha, CL and CD are the ones that you need.",
+"pos": "s3"
+},
+{
+"src": "../../content/renew/fig/lab4s5.webp",
+"cap": "The five lines for your design.",
+"pos": "s5"
+},
+{
+"src": "../../content/renew/fig/lab4s6.webp",
+"cap": "The start file: a blade with the same width and twist everywhere.",
+"pos": "s6"
+},
+{
+"src": "../../content/renew/fig/lab4s7z.webp",
+"cap": "Start the live view in the folder of your file. It watches the file: save it, and the picture changes.",
+"pos": "s7"
+},
+{
+"src": "../../content/renew/fig/lab4s7o.webp",
+"cap": "Cp of the start blade over the tip speed ratio. Your curve must be higher at 6.",
+"pos": "s7"
 }
 ],
 "5": [
@@ -66,12 +171,32 @@
 {
 "src": "../../content/renew/fig/lab5b.svg",
 "cap": "How to make the flow duration curve: sort all days from much water to little water. Q90 is the flow at 90% (example data).",
-"pos": "b"
+"pos": "s3"
 },
 {
 "src": "../../content/renew/fig/lab5b3.webp",
 "cap": "The live view of penstock.inp. The labels show diameter, speed, loss, and the pressure at each point.",
-"pos": "b"
+"pos": "s9"
+},
+{
+"src": "../../content/renew/fig/lab5s2.webp",
+"cap": "The sorted flow with its rank, and the flow duration curve.",
+"pos": "s2"
+},
+{
+"src": "../../content/renew/fig/lab5s5.webp",
+"cap": "penstock.inp: points, and pipes with their diameter. EPANET shows the same as a drawing.",
+"pos": "s5"
+},
+{
+"src": "../../content/renew/fig/lab5s7.webp",
+"cap": "The table.",
+"pos": "s7"
+},
+{
+"src": "../../content/renew/fig/lab5s9z.webp",
+"cap": "Start the live view in the folder of your file. It watches the file: save it, and the picture changes.",
+"pos": "s9"
 }
 ],
 "6": [
@@ -83,7 +208,17 @@
 {
 "src": "../../content/renew/fig/lab6b.svg",
 "cap": "The first six days with 100 kWp and 200 kWh. Your columns should look like this.",
-"pos": "b"
+"pos": "s6"
+},
+{
+"src": "../../content/renew/fig/lab6s5.webp",
+"cap": "The sheet with the first hours. In the bar stands the formula of the column battery.",
+"pos": "s5"
+},
+{
+"src": "../../content/renew/fig/lab6s8.webp",
+"cap": "The table for the drawing.",
+"pos": "s8"
 }
 ],
 "7": [
@@ -95,12 +230,32 @@
 {
 "src": "../../content/renew/fig/lab7b.webp",
 "cap": "The output with the start values: pulses of the switches still sit on the sine.",
-"pos": "b"
+"pos": "s3"
 },
 {
 "src": "../../content/renew/fig/lab7b3.webp",
 "cap": "The inverter on the live bench with the start values. The current of the ripple burns the resistor RD.",
-"pos": "b"
+"pos": "s3"
+},
+{
+"src": "../../content/renew/fig/lab7s2.webp",
+"cap": "The line with your five values.",
+"pos": "s2"
+},
+{
+"src": "../../content/renew/fig/lab7s3z.webp",
+"cap": "The live bench is in the folder of the power supply labs, and also in the ZIP file of this course.",
+"pos": "s3"
+},
+{
+"src": "../../content/renew/fig/lab7s5o.webp",
+"cap": "Above: the pulses of the bridge. In the middle: the current in L1, its thick band is the ripple. Below: the output.",
+"pos": "s5"
+},
+{
+"src": "../../content/renew/fig/lab7s8.webp",
+"cap": "The answer for the start values.",
+"pos": "s8"
 }
 ],
 "8": [
@@ -108,6 +263,16 @@
 "src": "../../content/renew/fig/lab8.svg",
 "cap": "Pay once, save each year. Later money counts less: the dark part is its value today (example).",
 "pos": "a"
+},
+{
+"src": "../../content/renew/fig/lab8s2.webp",
+"cap": "The beginning of the table. The bar shows the formula of the discount factor.",
+"pos": "s2"
+},
+{
+"src": "../../content/renew/fig/lab8s6.webp",
+"cap": "The LCOE Calculator of SAM as a drawing.",
+"pos": "s6"
 }
 ],
 "9": [
@@ -119,12 +284,47 @@
 {
 "src": "../../content/renew/fig/lab9b3.webp",
 "cap": "The island of the project with the start values, in the live view.",
-"pos": "b"
+"pos": "s4"
 },
 {
 "src": "../../content/renew/fig/lab9b4.webp",
 "cap": "The power station: battery and diesel. The start program never uses the battery, and the diesel runs each evening.",
-"pos": "b"
+"pos": "s4"
+},
+{
+"src": "../../content/renew/fig/lab9s2.svg",
+"cap": "The first question of the flow chart. Continue below both arrows.",
+"pos": "s2"
+},
+{
+"src": "../../content/renew/fig/lab9s3.webp",
+"cap": "The place for your control. The line with gen lets the diesel do everything.",
+"pos": "s3"
+},
+{
+"src": "../../content/renew/fig/lab9s4.webp",
+"cap": "The start file.",
+"pos": "s4"
+},
+{
+"src": "../../content/renew/fig/lab9s4z.webp",
+"cap": "Start the live view in the folder of your file. It watches the file: save it, and the picture changes.",
+"pos": "s4"
+},
+{
+"src": "../../content/renew/fig/lab9s4o.webp",
+"cap": "One week: load, sun, wind, diesel, and the level of the battery.",
+"pos": "s4"
+},
+{
+"src": "../../content/renew/fig/lab9s5.webp",
+"cap": "The table for your designs. The first line is the start file.",
+"pos": "s5"
+},
+{
+"src": "../../content/renew/fig/lab9s9.svg",
+"cap": "The beginning of a single-line diagram: each line stands for all wires of a cable.",
+"pos": "s9"
 }
 ]
 }

@@ -8,12 +8,37 @@
 {
 "src": "../../content/psu/fig/lab1b.webp",
 "cap": "The ripple of the box with a load of 3 A. The slow wave and the fast one have different reasons.",
-"pos": "b"
+"pos": "s5"
 },
 {
 "src": "../../content/psu/fig/lab1b3.webp",
 "cap": "The live bench with the closed supply. The oscilloscope shows only the ripple.",
-"pos": "b"
+"pos": "s5"
+},
+{
+"src": "../../content/psu/fig/lab1s2.webp",
+"cap": "The only line that you change.",
+"pos": "s2"
+},
+{
+"src": "../../content/psu/fig/lab1s3.webp",
+"cap": "The result for one load: mean value, highest and lowest value, and the ripple in mV.",
+"pos": "s3"
+},
+{
+"src": "../../content/psu/fig/lab1s3t.webp",
+"cap": "The table.",
+"pos": "s3"
+},
+{
+"src": "../../content/psu/fig/lab1s5z.webp",
+"cap": "Start the bench in the folder of your file. It watches the file: save it, and the bench computes again.",
+"pos": "s5"
+},
+{
+"src": "../../content/psu/fig/lab1s7.svg",
+"cap": "What a current limit does (a principle, not the values of the box): up to the limit the voltage stays, then it breaks down, and the current hardly grows.",
+"pos": "s7"
 }
 ],
 "2": [
@@ -25,7 +50,37 @@
 {
 "src": "../../content/psu/fig/lab2b3.webp",
 "cap": "The live bench of this lab with the thermal camera on. At 17 V, the transistor on the heat sink is much too hot.",
-"pos": "b"
+"pos": "s7"
+},
+{
+"src": "../../content/psu/fig/lab2s2.webp",
+"cap": "The four transistors and diodes of the circuit in the netlist.",
+"pos": "s2"
+},
+{
+"src": "../../content/psu/fig/lab2s3.webp",
+"cap": "Your three values stand in one line.",
+"pos": "s3"
+},
+{
+"src": "../../content/psu/fig/lab2s6m.webp",
+"cap": "The answer for the start values: each sentence names a rule that is not kept.",
+"pos": "s6"
+},
+{
+"src": "../../content/psu/fig/lab2s7z.webp",
+"cap": "Start the bench in the folder of your file. It watches the file: save it, and the bench computes again.",
+"pos": "s7"
+},
+{
+"src": "../../content/psu/fig/lab2s7o.webp",
+"cap": "The oscilloscope: the input rises slowly from 9 to 20 V, the output should stay a flat line.",
+"pos": "s7"
+},
+{
+"src": "../../content/psu/fig/lab2s9.svg",
+"cap": "The way of the heat: compute it like resistors in series.",
+"pos": "s9"
 }
 ],
 "3": [
@@ -37,12 +92,37 @@
 {
 "src": "../../content/psu/fig/lab3b.svg",
 "cap": "The waves with the start values: voltage at the switch, and current of the inductor. Your ripple must be smaller.",
-"pos": "b"
+"pos": "s6"
 },
 {
 "src": "../../content/psu/fig/lab3b3.webp",
 "cap": "The live bench with the start values. The diode conducts now: the current goes in a circle through diode, inductor and capacitor.",
-"pos": "b"
+"pos": "s4"
+},
+{
+"src": "../../content/psu/fig/lab3s2.webp",
+"cap": "The line with your values.",
+"pos": "s2"
+},
+{
+"src": "../../content/psu/fig/lab3s2m.webp",
+"cap": "The start values break three rules.",
+"pos": "s2"
+},
+{
+"src": "../../content/psu/fig/lab3s4z.webp",
+"cap": "Start the bench in the folder of your file. It watches the file: save it, and the bench computes again.",
+"pos": "s4"
+},
+{
+"src": "../../content/psu/fig/lab3s4o.webp",
+"cap": "The oscilloscope with two periods. On-time: the switch node is high, and the inductor current rises.",
+"pos": "s4"
+},
+{
+"src": "../../content/psu/fig/lab3s8b.webp",
+"cap": "The load stands in the second line.",
+"pos": "s8"
 }
 ],
 "4": [
@@ -54,12 +134,37 @@
 {
 "src": "../../content/psu/fig/lab4b.svg",
 "cap": "The voltage at the open switch has three parts. All three together must stay below the limit of the switch.",
-"pos": "b"
+"pos": "s4"
 },
 {
 "src": "../../content/psu/fig/lab4b3.webp",
 "cap": "The start values kill the switch: it gets 808 V. The transformer has a core EF25, and its yellow turns come from your n.",
-"pos": "b"
+"pos": "s3"
+},
+{
+"src": "../../content/psu/fig/lab4s2.webp",
+"cap": "The values, and below them the leakage inductance LEAK.",
+"pos": "s2"
+},
+{
+"src": "../../content/psu/fig/lab4s3z.webp",
+"cap": "Start the bench in the folder of your file. It watches the file: save it, and the bench computes again.",
+"pos": "s3"
+},
+{
+"src": "../../content/psu/fig/lab4s3r.webp",
+"cap": "The list of problems for the start values.",
+"pos": "s3"
+},
+{
+"src": "../../content/psu/fig/lab4s7o.webp",
+"cap": "The voltage at the switch (above): after the switch opens come spike, flat part and ringing.",
+"pos": "s7"
+},
+{
+"src": "../../content/psu/fig/lab4s8.svg",
+"cap": "Two sides of a real adapter: nothing may cross the line except parts that are made for it.",
+"pos": "s8"
 }
 ],
 "5": [
@@ -71,12 +176,32 @@
 {
 "src": "../../content/psu/fig/lab5b.svg",
 "cap": "The inductor current with the start values. The peaks show that the core saturates.",
-"pos": "b"
+"pos": "s3"
 },
 {
 "src": "../../content/psu/fig/lab5b3.webp",
 "cap": "Your inductor on the board. Turns, wire and gap come from your file, and the core has the sizes of the catalog.",
-"pos": "b"
+"pos": "s3"
+},
+{
+"src": "../../content/psu/fig/lab5s2.webp",
+"cap": "Turns, air gap in mm, and the copper area of the wire in mm².",
+"pos": "s2"
+},
+{
+"src": "../../content/psu/fig/lab5s3z.webp",
+"cap": "Start the bench in the folder of your file. It watches the file: save it, and the bench computes again.",
+"pos": "s3"
+},
+{
+"src": "../../content/psu/fig/lab5s4r.webp",
+"cap": "Below “Measured”, bmax is the flux density in T, and ipp the ripple.",
+"pos": "s4"
+},
+{
+"src": "../../content/psu/fig/lab5s8.svg",
+"cap": "The skin effect at 150 kHz: only the dark ring carries current. Many thin wires use all their copper.",
+"pos": "s8"
 }
 ],
 "6": [
@@ -88,12 +213,27 @@
 {
 "src": "../../content/psu/fig/lab6b.svg",
 "cap": "The output with the start values after a load step: it oscillates and does not come to rest.",
-"pos": "b"
+"pos": "s2"
 },
 {
 "src": "../../content/psu/fig/lab6b3.webp",
 "cap": "The live bench with the start values: after the load step, the swings become larger and larger.",
-"pos": "b"
+"pos": "s2"
+},
+{
+"src": "../../content/psu/fig/lab6s2z.webp",
+"cap": "Start the bench in the folder of your file. It watches the file: save it, and the bench computes again.",
+"pos": "s2"
+},
+{
+"src": "../../content/psu/fig/lab6s3.webp",
+"cap": "The five parts of the compensator in one line.",
+"pos": "s3"
+},
+{
+"src": "../../content/psu/fig/lab6s6m.webp",
+"cap": "The start values: fc is the crossover, pm the phase margin. A negative margin means unstable.",
+"pos": "s6"
 }
 ],
 "7": [
@@ -105,12 +245,37 @@
 {
 "src": "../../content/psu/fig/lab7b.svg",
 "cap": "Mains voltage (gray) and current (red) with the start values. The current flows only in short needles.",
-"pos": "b"
+"pos": "s3"
 },
 {
 "src": "../../content/psu/fig/lab7b3.webp",
 "cap": "Half a period of the mains. The current is one short needle. The small part in the large outline is the choke with 1 µH.",
-"pos": "b"
+"pos": "s3"
+},
+{
+"src": "../../content/psu/fig/lab7s2.webp",
+"cap": "The two lines with your values: part A and part B.",
+"pos": "s2"
+},
+{
+"src": "../../content/psu/fig/lab7s3z.webp",
+"cap": "Start the bench in the folder of your file. It watches the file: save it, and the bench computes again.",
+"pos": "s3"
+},
+{
+"src": "../../content/psu/fig/lab7s3m.webp",
+"cap": "The printed values of the start file. The power factor is covered.",
+"pos": "s3"
+},
+{
+"src": "../../content/psu/fig/lab7s4.webp",
+"cap": "The table.",
+"pos": "s4"
+},
+{
+"src": "../../content/psu/fig/lab7s7.svg",
+"cap": "The filter of part B: the choke stops the noise in both wires, the Y capacitors lead it to the case.",
+"pos": "s7"
 }
 ],
 "8": [
@@ -127,7 +292,27 @@
 {
 "src": "../../content/psu/fig/lab8b3.webp",
 "cap": "The live charger with the start values. The oscilloscope shows voltage, current and charge of the cell.",
-"pos": "b"
+"pos": "s5"
+},
+{
+"src": "../../content/psu/fig/lab8s2.webp",
+"cap": "The values that you choose.",
+"pos": "s2"
+},
+{
+"src": "../../content/psu/fig/lab8s3m.webp",
+"cap": "The answer for the start values. Read the second sentence twice.",
+"pos": "s3"
+},
+{
+"src": "../../content/psu/fig/lab8s5z.webp",
+"cap": "Start the bench in the folder of your file. It watches the file: save it, and the bench computes again.",
+"pos": "s5"
+},
+{
+"src": "../../content/psu/fig/lab8s6o.webp",
+"cap": "The oscilloscope with voltage, current and charge. Where the current begins to fall, the constant voltage begins.",
+"pos": "s6"
 }
 ],
 "9": [
@@ -139,17 +324,62 @@
 {
 "src": "../../content/psu/fig/lab9b3.webp",
 "cap": "The live bench of the project. The start values miss four rules.",
-"pos": "b"
+"pos": "s7"
 },
 {
 "src": "../../content/psu/fig/lab9c1.webp",
 "cap": "The schematic in KiCad, as you get it. Three values are wrong.",
-"pos": "a"
+"pos": "s8"
 },
 {
 "src": "../../content/psu/fig/lab9c2.webp",
 "cap": "The goal: the finished board in 3D. All parts of the input loop sit close together.",
-"pos": "a"
+"pos": "s10"
+},
+{
+"src": "../../content/psu/fig/lab9s2.webp",
+"cap": "The beginning of project.sp: power stage, divider, compensator, soft start.",
+"pos": "s2"
+},
+{
+"src": "../../content/psu/fig/lab9s6m.webp",
+"cap": "The first run: the file tests 9 V and 15 V one after the other.",
+"pos": "s6"
+},
+{
+"src": "../../content/psu/fig/lab9s7z.webp",
+"cap": "Start the bench in the folder of your file. It watches the file: save it, and the bench computes again.",
+"pos": "s7"
+},
+{
+"src": "../../content/psu/fig/lab9s7o.webp",
+"cap": "The start: the output rises slowly, because the soft start raises the target.",
+"pos": "s7"
+},
+{
+"src": "../../content/psu/fig/lab9s8s.webp",
+"cap": "The schematic editor. Put the mouse on a part, and press E to change its value.",
+"pos": "s8"
+},
+{
+"src": "../../content/psu/fig/lab9s9.webp",
+"cap": "The board editor at the start: the empty board at the left, the parts beside it. The thin lines show which pads belong together. (F8 works only when you came from converter.kicad_pro.)",
+"pos": "s9"
+},
+{
+"src": "../../content/psu/fig/lab9s10.webp",
+"cap": "A finished board in the editor (two values are covered). Red is the copper on the front, blue on the back.",
+"pos": "s10"
+},
+{
+"src": "../../content/psu/fig/lab9s11.webp",
+"cap": "The answer of the check for the empty board.",
+"pos": "s11"
+},
+{
+"src": "../../content/psu/fig/lab9s13.svg",
+"cap": "The short ground spring: the loop of the probe is small, so it does not pick up noise.",
+"pos": "s13"
 }
 ]
 }
