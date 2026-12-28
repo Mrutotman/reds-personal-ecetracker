@@ -8,7 +8,47 @@
 {
 "src": "../../content/robo/fig/lab1b.svg",
 "cap": "The wheels turn with different speed when the rover turns. The square ends where it started.",
-"pos": "b"
+"pos": "s5"
+},
+{
+"src": "../../content/robo/fig/lab1s1.webp",
+"cap": "Terminal 1 (shortened). Wait for the marked line, and leave this terminal open.",
+"pos": "s1"
+},
+{
+"src": "../../content/robo/fig/lab1s2.webp",
+"cap": "Terminal 2: the topics of the rover, the rate of the lidar, and who uses /cmd_vel.",
+"pos": "s2"
+},
+{
+"src": "../../content/robo/fig/lab1s3.webp",
+"cap": "Click into this terminal, then use the keys. The last line shows the speeds; q, w, e, z, x and c change them.",
+"pos": "s3"
+},
+{
+"src": "../../content/robo/fig/lab1s3j.webp",
+"cap": "The wheels at 0.3 m/s. The field velocity is in rad/s.",
+"pos": "s3"
+},
+{
+"src": "../../content/robo/fig/lab1s5.webp",
+"cap": "The place where you write.",
+"pos": "s5"
+},
+{
+"src": "../../content/robo/fig/lab1s6t.svg",
+"cap": "The turn error is the angle from the direction of the rover to the next corner.",
+"pos": "s6"
+},
+{
+"src": "../../content/robo/fig/lab1s7.webp",
+"cap": "The check with the start file. It ends with a CODE when every line says PASS.",
+"pos": "s7"
+},
+{
+"src": "../../content/robo/fig/lab1s8.webp",
+"cap": "The nodes (ovals) and topics (boxes) while your node drives. rqt_graph shows the same parts in its own style.",
+"pos": "s8"
 }
 ],
 "2": [
@@ -21,6 +61,46 @@
 "src": "../../content/robo/fig/lab2a2.svg",
 "cap": "Three frames. The lidar sees the point in its own frame, and you want it in the world frame.",
 "pos": "a"
+},
+{
+"src": "../../content/robo/fig/lab2s2.webp",
+"cap": "Terminal 1. Leave it open: it is the simulation.",
+"pos": "s2"
+},
+{
+"src": "../../content/robo/fig/lab2s3.webp",
+"cap": "The position and the turn of the lidar on the rover. The turn comes in three ways: quaternion, radian and degree.",
+"pos": "s3"
+},
+{
+"src": "../../content/robo/fig/lab2s3f.webp",
+"cap": "The frames in the PDF (drawn again without the small numbers). An arrow goes from the parent to the child.",
+"pos": "s3"
+},
+{
+"src": "../../content/robo/fig/lab2s4.webp",
+"cap": "RViz with grid, robot and lidar. The red points are the side of the post that the lidar sees.",
+"pos": "s4"
+},
+{
+"src": "../../content/robo/fig/lab2s5.webp",
+"cap": "The nearest lidar point, and the transformation from tf.",
+"pos": "s5"
+},
+{
+"src": "../../content/robo/fig/lab2s6.webp",
+"cap": "The place where you write.",
+"pos": "s6"
+},
+{
+"src": "../../content/robo/fig/lab2s7.webp",
+"cap": "The check when no node runs. Start locate first. A CODE comes when every line says PASS.",
+"pos": "s7"
+},
+{
+"src": "../../content/robo/fig/lab2s8.webp",
+"cap": "The display PointStamped in RViz (blue). It lies on the floor, below the points of the lidar. Add new displays with the button Add.",
+"pos": "s8"
 }
 ],
 "3": [
@@ -33,6 +113,36 @@
 "src": "../../content/robo/fig/lab3a2.svg",
 "cap": "Given is the goal (x, y). Wanted are the two angles. The elbow could also be on the other side.",
 "pos": "a"
+},
+{
+"src": "../../content/robo/fig/lab3s2.webp",
+"cap": "Terminal 1. Leave it open: it is the simulation.",
+"pos": "s2"
+},
+{
+"src": "../../content/robo/fig/lab3s3.webp",
+"cap": "Two controllers are active. The arm controller owns (claimed) the torque of both joints.",
+"pos": "s3"
+},
+{
+"src": "../../content/robo/fig/lab3s4.webp",
+"cap": "The arm after this command: joint 1 is at 0.5 rad (up), joint 2 at −0.5 rad (back down).",
+"pos": "s4"
+},
+{
+"src": "../../content/robo/fig/lab3s5.webp",
+"cap": "tf2_echo gives the position x, y, z of the tool. Compare x and z with your calculation.",
+"pos": "s5"
+},
+{
+"src": "../../content/robo/fig/lab3s6.webp",
+"cap": "The place where you write. Joint 1 sits at the height H.",
+"pos": "s6"
+},
+{
+"src": "../../content/robo/fig/lab3s7.webp",
+"cap": "The check with the start file. It ends with a CODE when every line says PASS.",
+"pos": "s7"
 }
 ],
 "4": [
@@ -44,7 +154,32 @@
 {
 "src": "../../content/robo/fig/lab4b.svg",
 "cap": "The gear trades speed for torque.",
-"pos": "b"
+"pos": "s3"
+},
+{
+"src": "../../content/robo/fig/lab4s2.webp",
+"cap": "The file with your choice in the last three lines.",
+"pos": "s2"
+},
+{
+"src": "../../content/robo/fig/lab4s3.webp",
+"cap": "The table with 16 lines. Fill in torque, speed and price, and then your verdict.",
+"pos": "s3"
+},
+{
+"src": "../../content/robo/fig/lab4s4.webp",
+"cap": "The first setting is too weak: the arm with 3 kg hangs down.",
+"pos": "s4"
+},
+{
+"src": "../../content/robo/fig/lab4s4t.webp",
+"cap": "The check with the first setting.",
+"pos": "s4"
+},
+{
+"src": "../../content/robo/fig/lab4s5.webp",
+"cap": "The second line shows the limits of your choice. Here it is still the first setting (M1 with gear 20).",
+"pos": "s5"
 }
 ],
 "5": [
@@ -57,6 +192,46 @@
 "src": "../../content/robo/fig/lab5a2.svg",
 "cap": "From pixels to meters: the same angle at the camera, once in the image and once on the table.",
 "pos": "a"
+},
+{
+"src": "../../content/robo/fig/lab5s2.webp",
+"cap": "Terminal 1. Leave it open: it is the simulation.",
+"pos": "s2"
+},
+{
+"src": "../../content/robo/fig/lab5s3.webp",
+"cap": "The picture of the camera above the table.",
+"pos": "s3"
+},
+{
+"src": "../../content/robo/fig/lab5s4.webp",
+"cap": "The same camera after the red block was moved. Compare it with the picture of step 3.",
+"pos": "s4"
+},
+{
+"src": "../../content/robo/fig/lab5s5.webp",
+"cap": "The place for the mask. The start value takes every pixel.",
+"pos": "s5"
+},
+{
+"src": "../../content/robo/fig/lab5s5h.webp",
+"cap": "The hue circle of OpenCV as a strip, from 0 to 180. Red is at both ends.",
+"pos": "s5"
+},
+{
+"src": "../../content/robo/fig/lab5s5m.webp",
+"cap": "What a good mask looks like: only the red block is white.",
+"pos": "s5"
+},
+{
+"src": "../../content/robo/fig/lab5s6.webp",
+"cap": "The place for the position.",
+"pos": "s6"
+},
+{
+"src": "../../content/robo/fig/lab5s7.webp",
+"cap": "The check when no node runs. Start find_block first. A CODE comes when every line says PASS.",
+"pos": "s7"
 }
 ],
 "6": [
@@ -68,7 +243,62 @@
 {
 "src": "../../content/robo/fig/lab6b.svg",
 "cap": "What a map looks like: free (white), wall (black), unknown (gray). The path of the planner keeps away from the walls.",
-"pos": "b"
+"pos": "s4"
+},
+{
+"src": "../../content/robo/fig/lab6s1.webp",
+"cap": "Two terminals: the simulation, and the program that makes the map.",
+"pos": "s1"
+},
+{
+"src": "../../content/robo/fig/lab6s2.webp",
+"cap": "RViz at the start: the map has only what the lidar sees from here. White is free, black is a wall, gray-green is unknown. Red is the lidar.",
+"pos": "s2"
+},
+{
+"src": "../../content/robo/fig/lab6s3.webp",
+"cap": "After the first meters the map is larger. Drive on until all three rooms are complete.",
+"pos": "s3"
+},
+{
+"src": "../../content/robo/fig/lab6s4.webp",
+"cap": "Saving makes two files: the picture and a small text file with the scale.",
+"pos": "s4"
+},
+{
+"src": "../../content/robo/fig/lab6s4m.webp",
+"cap": "The picture of a finished map (rooms_map.pgm, enlarged). Yours looks a little different.",
+"pos": "s4"
+},
+{
+"src": "../../content/robo/fig/lab6s5.webp",
+"cap": "The simulation again, then Nav2 with your map.",
+"pos": "s5"
+},
+{
+"src": "../../content/robo/fig/lab6s6.webp",
+"cap": "The rover on its way to room C. The green line is the global path. The colors around the walls are the cost map. Both buttons are at the top.",
+"pos": "s6"
+},
+{
+"src": "../../content/robo/fig/lab6s7.webp",
+"cap": "The list of places, with one place as an example.",
+"pos": "s7"
+},
+{
+"src": "../../content/robo/fig/lab6s7b.webp",
+"cap": "The place for the second try.",
+"pos": "s7"
+},
+{
+"src": "../../content/robo/fig/lab6s8.webp",
+"cap": "The check waits for your node. Then it looks when the rover reaches room C, room B and home. A CODE comes when every line says PASS.",
+"pos": "s8"
+},
+{
+"src": "../../content/robo/fig/lab6s9.webp",
+"cap": "The cost around the walls near the door of a room, calculated from the map. Dark red is close to a wall.",
+"pos": "s9"
 }
 ],
 "7": [
@@ -80,7 +310,62 @@
 {
 "src": "../../content/robo/fig/lab7b.svg",
 "cap": "How to read your plots: too little Kd swings, a good setting comes to rest quickly.",
-"pos": "b"
+"pos": "s5"
+},
+{
+"src": "../../content/robo/fig/lab7s2.webp",
+"cap": "Without a controller the arm hangs straight down.",
+"pos": "s2"
+},
+{
+"src": "../../content/robo/fig/lab7s3.webp",
+"cap": "Two terminals: your node, and the target 0 rad for both joints.",
+"pos": "s3"
+},
+{
+"src": "../../content/robo/fig/lab7s3c.webp",
+"cap": "The start file with only P. The target is 0 rad (dashed). Both joints swing, and they stay below it.",
+"pos": "s3"
+},
+{
+"src": "../../content/robo/fig/lab7s4.webp",
+"cap": "The place for the gravity model.",
+"pos": "s4"
+},
+{
+"src": "../../content/robo/fig/lab7s4c.webp",
+"cap": "The same P with your gravity model: the arm now swings around the target. Nothing brakes it yet.",
+"pos": "s4"
+},
+{
+"src": "../../content/robo/fig/lab7s5a.webp",
+"cap": "Higher Kp, but too little Kd: it is fast, but it still rings.",
+"pos": "s5"
+},
+{
+"src": "../../content/robo/fig/lab7s5g.webp",
+"cap": "A good setting: fast, and almost no overshoot.",
+"pos": "s5"
+},
+{
+"src": "../../content/robo/fig/lab7s6.webp",
+"cap": "Everything comes together in this line: P, I with a limit, D and gravity.",
+"pos": "s6"
+},
+{
+"src": "../../content/robo/fig/lab7s7.webp",
+"cap": "The two ways to plot. Quotes are needed because of the brackets.",
+"pos": "s7"
+},
+{
+"src": "../../content/robo/fig/lab7s8.webp",
+"cap": "The check with the start file. It ends with a CODE when every line says PASS.",
+"pos": "s8"
+},
+{
+"src": "../../content/robo/fig/lab7s9.webp",
+"cap": "Only the payload is different.",
+"pos": "s9"
 }
 ],
 "8": [
@@ -92,7 +377,57 @@
 {
 "src": "../../content/robo/fig/lab8a2.svg",
 "cap": "Your node sits between the driver and the wheels.",
-"pos": "a"
+"pos": "s2"
+},
+{
+"src": "../../content/robo/fig/lab8s2.webp",
+"cap": "Input and output of your node.",
+"pos": "s2"
+},
+{
+"src": "../../content/robo/fig/lab8s3.webp",
+"cap": "The place for the distance.",
+"pos": "s3"
+},
+{
+"src": "../../content/robo/fig/lab8s3d.svg",
+"cap": "The rover from above. The angle 0° of the lidar points to the left side. You need only the points in the gray part.",
+"pos": "s3"
+},
+{
+"src": "../../content/robo/fig/lab8s4.webp",
+"cap": "The place for the zones, the watchdog and the E-stop. Your changes stand before publish.",
+"pos": "s4"
+},
+{
+"src": "../../content/robo/fig/lab8s4g.webp",
+"cap": "The highest forward speed for each distance to the wall, for a driver who wants 0.4 m/s.",
+"pos": "s4"
+},
+{
+"src": "../../content/robo/fig/lab8s5.webp",
+"cap": "The place for the E-stop.",
+"pos": "s5"
+},
+{
+"src": "../../content/robo/fig/lab8s5g.webp",
+"cap": "The stop stays on after False. Only /reset ends it.",
+"pos": "s5"
+},
+{
+"src": "../../content/robo/fig/lab8s6.webp",
+"cap": "Both times are there already. Compare them with now().",
+"pos": "s6"
+},
+{
+"src": "../../content/robo/fig/lab8s7.webp",
+"cap": "The check with the start file: the commands go through, but nothing protects the rover.",
+"pos": "s7"
+},
+{
+"src": "../../content/robo/fig/lab8s8.webp",
+"cap": "The rover in front of a wall. With your node it must stop before it touches.",
+"pos": "s8"
 }
 ],
 "9": [
@@ -100,6 +435,41 @@
 "src": "../../content/robo/fig/lab9.svg",
 "cap": "Everything comes together: your mission node talks with all parts of the last labs.",
 "pos": "a"
+},
+{
+"src": "../../content/robo/fig/lab9s2.webp",
+"cap": "The map of Lab 6 for printing. Draw your places and what the camera sees from there.",
+"pos": "s2"
+},
+{
+"src": "../../content/robo/fig/lab9s4.webp",
+"cap": "The list of places, with one place as an example.",
+"pos": "s4"
+},
+{
+"src": "../../content/robo/fig/lab9s4b.webp",
+"cap": "The five parts of look().",
+"pos": "s4"
+},
+{
+"src": "../../content/robo/fig/lab9s5.webp",
+"cap": "What the camera of the rover sees in room C.",
+"pos": "s5"
+},
+{
+"src": "../../content/robo/fig/lab9s6.webp",
+"cap": "The check has moved the cube and waits for your node. A CODE comes when every line says PASS.",
+"pos": "s6"
+},
+{
+"src": "../../content/robo/fig/lab9s7.webp",
+"cap": "A table for the four runs. You need it for the report, too.",
+"pos": "s7"
+},
+{
+"src": "../../content/robo/fig/lab9s9.webp",
+"cap": "Stop the recording with Ctrl+C. Then look what is inside. This example is only a few seconds long.",
+"pos": "s9"
 }
 ]
 }
