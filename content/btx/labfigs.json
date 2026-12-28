@@ -8,7 +8,42 @@
 {
 "src": "../../content/btx/fig/lab1b.svg",
 "cap": "The stereo signal before the FM modulator: sum, pilot tone, and the difference around a carrier that is not there.",
-"pos": "b"
+"pos": "s8"
+},
+{
+"src": "../../content/btx/fig/lab1s2.webp",
+"cap": "The start file: both tones go into Add, then into the FM modulator.",
+"pos": "s2"
+},
+{
+"src": "../../content/btx/fig/lab1s3.webp",
+"cap": "The check of the start file: it lists what is missing.",
+"pos": "s3"
+},
+{
+"src": "../../content/btx/fig/lab1s4.webp",
+"cap": "Subtract gets the same two tones as Add: left into in0, right into in1.",
+"pos": "s4"
+},
+{
+"src": "../../content/btx/fig/lab1s5.webp",
+"cap": "The new Signal Source with 38 kHz, and Multiply behind Subtract.",
+"pos": "s5"
+},
+{
+"src": "../../content/btx/fig/lab1s6.webp",
+"cap": "The pilot: 19 kHz, amplitude 90m (= 0.09).",
+"pos": "s6"
+},
+{
+"src": "../../content/btx/fig/lab1s7.webp",
+"cap": "The last Add has three inputs: sum, difference, pilot. Its output goes to the throttle.",
+"pos": "s7"
+},
+{
+"src": "../../content/btx/fig/lab1s8c.webp",
+"cap": "The baseband in the running program. The pilot stands alone at 19 kHz.",
+"pos": "s8"
 }
 ],
 "2": [
@@ -20,7 +55,37 @@
 {
 "src": "../../content/btx/fig/lab2b.svg",
 "cap": "MER compares the ideal point with the error vector to the received point.",
-"pos": "b"
+"pos": "s5"
+},
+{
+"src": "../../content/btx/fig/lab2s2.webp",
+"cap": "The program writes the recording.",
+"pos": "s2"
+},
+{
+"src": "../../content/btx/fig/lab2s3.webp",
+"cap": "The line of “your work 1”.",
+"pos": "s3"
+},
+{
+"src": "../../content/btx/fig/lab2s4.webp",
+"cap": "The line of “your work 2”. hp has a value only at the carriers k(q).",
+"pos": "s4"
+},
+{
+"src": "../../content/btx/fig/lab2s4w.webp",
+"cap": "What interp1 does: the points are the pilots, the line is the channel between them (example).",
+"pos": "s4"
+},
+{
+"src": "../../content/btx/fig/lab2s5.webp",
+"cap": "The line of “your work 3”.",
+"pos": "s5"
+},
+{
+"src": "../../content/btx/fig/lab2s6.webp",
+"cap": "The start file.",
+"pos": "s6"
 }
 ],
 "3": [
@@ -32,7 +97,32 @@
 {
 "src": "../../content/btx/fig/lab3b.webp",
 "cap": "The start file yagi.nec in xnec2c.",
-"pos": "b"
+"pos": "s3"
+},
+{
+"src": "../../content/btx/fig/lab3s2.webp",
+"cap": "The four tubes: x is the third number, the ends in y are the fourth and the seventh.",
+"pos": "s2"
+},
+{
+"src": "../../content/btx/fig/lab3s3.webp",
+"cap": "The start file breaks two rules.",
+"pos": "s3"
+},
+{
+"src": "../../content/btx/fig/lab3s3p.webp",
+"cap": "xnec2c: View, Radiation Pattern, then the button Gain Pattern. The main lobe points to +x.",
+"pos": "s3"
+},
+{
+"src": "../../content/btx/fig/lab3s5.webp",
+"cap": "The first line of the table is the start file.",
+"pos": "s5"
+},
+{
+"src": "../../content/btx/fig/lab3s9.webp",
+"cap": "The line FR: 21 is the number of frequencies, 88 the first one, 1 the step in MHz.",
+"pos": "s9"
 }
 ],
 "4": [
@@ -44,7 +134,32 @@
 {
 "src": "../../content/btx/fig/lab4b.svg",
 "cap": "Behind a mountain, the field is weak. More height at the station helps to look over it.",
-"pos": "b"
+"pos": "s8"
+},
+{
+"src": "../../content/btx/fig/lab4s2.webp",
+"cap": "The map is ready.",
+"pos": "s2"
+},
+{
+"src": "../../content/btx/fig/lab4s3.webp",
+"cap": "station.lrp: frequency, polarization, and the power in the last line.",
+"pos": "s3"
+},
+{
+"src": "../../content/btx/fig/lab4s4.webp",
+"cap": "The important lines of one report (value covered).",
+"pos": "s4"
+},
+{
+"src": "../../content/btx/fig/lab4s5.webp",
+"cap": "The table for the towns.",
+"pos": "s5"
+},
+{
+"src": "../../content/btx/fig/lab4s6.webp",
+"cap": "The page of terra.py: the colors show the field, the list at the right waits for your reports.",
+"pos": "s6"
 }
 ],
 "5": [
@@ -56,7 +171,17 @@
 {
 "src": "../../content/btx/fig/lab5b.svg",
 "cap": "The link: power, distance and the size of the dish decide. Rain takes signal, and adds noise.",
-"pos": "b"
+"pos": "s6"
+},
+{
+"src": "../../content/btx/fig/lab5s2.webp",
+"cap": "The beginning of the sheet, with another satellite as an example. The bar above shows the formula of the distance.",
+"pos": "s2"
+},
+{
+"src": "../../content/btx/fig/lab5s8.svg",
+"cap": "A scale for the decision: compare your C/N in the rain with the needed value plus 2 dB.",
+"pos": "s8"
 }
 ],
 "6": [
@@ -64,6 +189,21 @@
 "src": "../../content/btx/fig/lab6.svg",
 "cap": "Three programs share one stream. Tables (PAT, PMT) say which packets belong together, and empty packets fill the rest.",
 "pos": "a"
+},
+{
+"src": "../../content/btx/fig/lab6s3.webp",
+"cap": "The numbers of the output streams: st=0 is the first -map, st=1 the second one.",
+"pos": "s3"
+},
+{
+"src": "../../content/btx/fig/lab6s7.webp",
+"cap": "The first line of a finished stream (the number of the stuffing packets is covered).",
+"pos": "s7"
+},
+{
+"src": "../../content/btx/fig/lab6s8.webp",
+"cap": "VLC: Playback, Program.",
+"pos": "s8"
 }
 ],
 "7": [
@@ -71,6 +211,26 @@
 "src": "../../content/btx/fig/lab7.svg",
 "cap": "Three versions, cut at the same times. The player can change the version at each border.",
 "pos": "a"
+},
+{
+"src": "../../content/btx/fig/lab7s4.svg",
+"cap": "The cuts of the pieces stand at the same time in all three versions. So the player can change at each line.",
+"pos": "s4"
+},
+{
+"src": "../../content/btx/fig/lab7s6.webp",
+"cap": "An example of master.m3u8: one line with data for each version, then its file.",
+"pos": "s6"
+},
+{
+"src": "../../content/btx/fig/lab7s6b.webp",
+"cap": "The beginning of v0.m3u8: the pieces with their length.",
+"pos": "s6"
+},
+{
+"src": "../../content/btx/fig/lab7s8.webp",
+"cap": "VLC: Media, Open Network Stream.",
+"pos": "s8"
 }
 ],
 "8": [
@@ -82,7 +242,17 @@
 {
 "src": "../../content/btx/fig/lab8b.svg",
 "cap": "How a slow fault looks (example): each day is noisy, but the mean of 24 hours shows when it starts.",
-"pos": "b"
+"pos": "s5"
+},
+{
+"src": "../../content/btx/fig/lab8s4.webp",
+"cap": "The new column. The IF keeps the hours without power empty.",
+"pos": "s4"
+},
+{
+"src": "../../content/btx/fig/lab8s10.webp",
+"cap": "The form of the work order.",
+"pos": "s10"
 }
 ],
 "9": [
@@ -94,7 +264,22 @@
 {
 "src": "../../content/btx/fig/lab9b.webp",
 "cap": "The four sites that you can rent, on the real mountains.",
-"pos": "b"
+"pos": "s2"
+},
+{
+"src": "../../content/btx/fig/lab9s3.webp",
+"cap": "The table with 20 numbers.",
+"pos": "s3"
+},
+{
+"src": "../../content/btx/fig/lab9s10.svg",
+"cap": "The parts of the site, seen from above (an example).",
+"pos": "s10"
+},
+{
+"src": "../../content/btx/fig/lab9s9.svg",
+"cap": "The limiter keeps the peaks below 75 kHz. Without it, loud voices go over the line.",
+"pos": "s9"
 }
 ]
 }

@@ -8,12 +8,47 @@
 {
 "src": "../../content/ancil/fig/lab1b.svg",
 "cap": "Layers are like clear sheets on top of each other. You can hide each one.",
-"pos": "b"
+"pos": "s2"
 },
 {
 "src": "../../content/ancil/fig/lab1b3.webp",
 "cap": "The same plan as a building: python3 building/walk.py school.dxf. No device is in it yet.",
-"pos": "b"
+"pos": "s9"
+},
+{
+"src": "../../content/ancil/fig/lab1s1.webp",
+"cap": "school.dxf after Auto Zoom (the button with four arrows). The plan stands at the left, the list of symbols beside it.",
+"pos": "s1"
+},
+{
+"src": "../../content/ancil/fig/lab1s2.webp",
+"cap": "The Layer List. A click on the eye hides a layer. A click on the name makes it the current layer.",
+"pos": "s2"
+},
+{
+"src": "../../content/ancil/fig/lab1s3.webp",
+"cap": "Tools, Info, Distance Point to Point. Then click two corners: the length appears in the command line.",
+"pos": "s3"
+},
+{
+"src": "../../content/ancil/fig/lab1s4.webp",
+"cap": "Tools, Dimension, Horizontal or Vertical. Click both ends, then the place for the number.",
+"pos": "s4"
+},
+{
+"src": "../../content/ancil/fig/lab1s7.webp",
+"cap": "An example of a title block. It stands in the lower right corner of the sheet.",
+"pos": "s7"
+},
+{
+"src": "../../content/ancil/fig/lab1s8.webp",
+"cap": "The menu File with Print Preview.",
+"pos": "s8"
+},
+{
+"src": "../../content/ancil/fig/lab1s9w.webp",
+"cap": "The program prints an address. Open it in the browser.",
+"pos": "s9"
 }
 ],
 "2": [
@@ -25,12 +60,47 @@
 {
 "src": "../../content/ancil/fig/lab2b.svg",
 "cap": "One detector line of a fire alarm: panel, devices, and a resistor at the end.",
-"pos": "b"
+"pos": "s8"
 },
 {
 "src": "../../content/ancil/fig/lab2b3.webp",
 "cap": "A fire in the canteen, 16 seconds old. The smoke runs along the ceiling to the detectors.",
-"pos": "b"
+"pos": "s10"
+},
+{
+"src": "../../content/ancil/fig/lab2s2.webp",
+"cap": "FIRE is the current layer: its name is blue, and the color box at the top left is red.",
+"pos": "s2"
+},
+{
+"src": "../../content/ancil/fig/lab2s3.webp",
+"cap": "An example with one single detector in 101 and one in the canteen. The block list has all symbols: select SMOKE, press the insert button, and click into the plan.",
+"pos": "s3"
+},
+{
+"src": "../../content/ancil/fig/lab2s3b.webp",
+"cap": "The Block List with the devices.",
+"pos": "s3"
+},
+{
+"src": "../../content/ancil/fig/lab2s7.webp",
+"cap": "The answer for the example with two detectors: each line tells you the room and one bad place.",
+"pos": "s7"
+},
+{
+"src": "../../content/ancil/fig/lab2s9.webp",
+"cap": "The form of the matrix. Put a cross where the cause starts the effect.",
+"pos": "s9"
+},
+{
+"src": "../../content/ancil/fig/lab2s10.webp",
+"cap": "“Reach of the detectors” in the example: green floor is protected, red floor is too far away.",
+"pos": "s10"
+},
+{
+"src": "../../content/ancil/fig/lab2s11.webp",
+"cap": "The beginning of a fire drill for the example.",
+"pos": "s11"
 }
 ],
 "3": [
@@ -42,12 +112,32 @@
 {
 "src": "../../content/ancil/fig/lab3b.svg",
 "cap": "Right angle and right distance: the camera must see the face, not the hair and not the side.",
-"pos": "b"
+"pos": "s4"
 },
 {
 "src": "../../content/ancil/fig/lab3b3.webp",
 "cap": "The same man with 118 pixels for each meter (12 m away) and with 304 pixels for each meter (4.7 m away).",
-"pos": "b"
+"pos": "s8"
+},
+{
+"src": "../../content/ancil/fig/lab3s2.webp",
+"cap": "The block CAMERA hangs at the mouse. Above the plan you can write the angle.",
+"pos": "s2"
+},
+{
+"src": "../../content/ancil/fig/lab3s3.webp",
+"cap": "After the click, the camera stays in the drawing. This place in the middle of the corridor is wrong: it does not see an exit.",
+"pos": "s3"
+},
+{
+"src": "../../content/ancil/fig/lab3s6.webp",
+"cap": "The answer without a camera.",
+"pos": "s6"
+},
+{
+"src": "../../content/ancil/fig/lab3s8w.webp",
+"cap": "The program prints an address. Open it in the browser.",
+"pos": "s8"
 }
 ],
 "4": [
@@ -60,6 +150,31 @@
 "src": "../../content/ancil/fig/lab4b.svg",
 "cap": "One Wiegand number has 26 bits: a parity bit at each end, and two numbers between them.",
 "pos": "b"
+},
+{
+"src": "../../content/ancil/fig/lab4s2.svg",
+"cap": "The first arrows of the drawing. The rest is your work: when is the alarm forced, and when is it held?",
+"pos": "s2"
+},
+{
+"src": "../../content/ancil/fig/lab4s3.webp",
+"cap": "The first part of your work.",
+"pos": "s3"
+},
+{
+"src": "../../content/ancil/fig/lab4s4.webp",
+"cap": "The second part: the four rules stand in the comments.",
+"pos": "s4"
+},
+{
+"src": "../../content/ancil/fig/lab4s5.webp",
+"cap": "The first run with the start file.",
+"pos": "s5"
+},
+{
+"src": "../../content/ancil/fig/lab4s7.svg",
+"cap": "The parts of the circuit in diagram.json (drawing). In Wokwi, click + for a new file, or paste the text into the tab with the same name.",
+"pos": "s7"
 }
 ],
 "5": [
@@ -71,7 +186,27 @@
 {
 "src": "../../content/ancil/fig/lab5b.svg",
 "cap": "How to measure: the time for a fall of 20 dB, times three, is RT60.",
-"pos": "b"
+"pos": "s4"
+},
+{
+"src": "../../content/ancil/fig/lab5s1.webp",
+"cap": "Audacity: right click on the numbers beside the wave, and choose “Logarithmic (dB)”.",
+"pos": "s1"
+},
+{
+"src": "../../content/ancil/fig/lab5s1b.webp",
+"cap": "Now the sound dies along a straight line.",
+"pos": "s1"
+},
+{
+"src": "../../content/ancil/fig/lab5s5.webp",
+"cap": "The menu Analyze with Plot Spectrum.",
+"pos": "s5"
+},
+{
+"src": "../../content/ancil/fig/lab5s6.webp",
+"cap": "Effect, EQ and Filters, Notch Filter.",
+"pos": "s6"
 }
 ],
 "6": [
@@ -83,7 +218,27 @@
 {
 "src": "../../content/ancil/fig/lab6b.svg",
 "cap": "The fixed cable goes from the patch panel to the socket. Short patch cables do the rest.",
-"pos": "b"
+"pos": "s7"
+},
+{
+"src": "../../content/ancil/fig/lab6s3.webp",
+"cap": "An example: three sockets at the lower wall of the office (blue triangles), and a rack in the corner of 101. Your plan needs more sockets, and a better place for the rack.",
+"pos": "s3"
+},
+{
+"src": "../../content/ancil/fig/lab6s5.webp",
+"cap": "The answer for this example.",
+"pos": "s5"
+},
+{
+"src": "../../content/ancil/fig/lab6s9w.webp",
+"cap": "The program prints an address. Open it in the browser.",
+"pos": "s9"
+},
+{
+"src": "../../content/ancil/fig/lab6s9.webp",
+"cap": "“Data cables” in the example. Each socket gets its own way from the rack.",
+"pos": "s9"
 }
 ],
 "7": [
@@ -95,7 +250,37 @@
 {
 "src": "../../content/ancil/fig/lab7a2.webp",
 "cap": "The start flow hall.json in Node-RED. Your blocks come between the hall and the machines.",
-"pos": "a"
+"pos": "s2"
+},
+{
+"src": "../../content/ancil/fig/lab7s1.webp",
+"cap": "The two commands. Node-RED runs until you press Ctrl+C.",
+"pos": "s1"
+},
+{
+"src": "../../content/ancil/fig/lab7s2.webp",
+"cap": "The menu at the top right: Import. Then “select a file to import”.",
+"pos": "s2"
+},
+{
+"src": "../../content/ancil/fig/lab7s3.webp",
+"cap": "The debug node “each minute” hangs at the first output (above) of the hall. It is in the palette at the left.",
+"pos": "s3"
+},
+{
+"src": "../../content/ancil/fig/lab7s4.webp",
+"cap": "The way of the light: two Switch nodes, two Change nodes.",
+"pos": "s4"
+},
+{
+"src": "../../content/ancil/fig/lab7s4b.webp",
+"cap": "The settings of the second Switch node: a double click on the node opens them. Each line has its own output.",
+"pos": "s4"
+},
+{
+"src": "../../content/ancil/fig/lab7s5.svg",
+"cap": "Hysteresis: the fan starts at the upper line, and stops only at the lower line.",
+"pos": "s5"
 }
 ],
 "8": [
@@ -103,6 +288,21 @@
 "src": "../../content/ancil/fig/lab8.svg",
 "cap": "From the plan to the price: each step is added on top of the one before.",
 "pos": "a"
+},
+{
+"src": "../../content/ancil/fig/lab8s2.webp",
+"cap": "The import window of LibreOffice: tick “Evaluate formulas”.",
+"pos": "s2"
+},
+{
+"src": "../../content/ancil/fig/lab8s3.webp",
+"cap": "The table after the import. Click a cell, and its formula stands in the bar above.",
+"pos": "s3"
+},
+{
+"src": "../../content/ancil/fig/lab8s6.webp",
+"cap": "Three columns more for the real prices.",
+"pos": "s6"
 }
 ],
 "9": [
@@ -114,12 +314,22 @@
 {
 "src": "../../content/ancil/fig/lab9a2.svg",
 "cap": "The four systems and the machine that each one ends in.",
-"pos": "a"
+"pos": "s7"
 },
 {
 "src": "../../content/ancil/fig/lab9b3.webp",
 "cap": "The clinic without devices. The furniture shows you what each room is for.",
-"pos": "b"
+"pos": "s6"
+},
+{
+"src": "../../content/ancil/fig/lab9s2.webp",
+"cap": "The beginning of the table.",
+"pos": "s2"
+},
+{
+"src": "../../content/ancil/fig/lab9s3.webp",
+"cap": "The answer for the empty plan: one line for each room.",
+"pos": "s3"
 }
 ]
 }

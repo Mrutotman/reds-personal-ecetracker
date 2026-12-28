@@ -8,7 +8,37 @@
 {
 "src": "../../content/bprod/fig/lab1b.svg",
 "cap": "4:2:2 and 4:2:0: brightness (dots) for each pixel, color (squares) for fewer pixels.",
-"pos": "b"
+"pos": "s2"
+},
+{
+"src": "../../content/bprod/fig/lab1s2.webp",
+"cap": "The answer for file1.mp4. The line “Video” has codec, sampling, size and frame rate.",
+"pos": "s2"
+},
+{
+"src": "../../content/bprod/fig/lab1s2t.webp",
+"cap": "The table for the five files.",
+"pos": "s2"
+},
+{
+"src": "../../content/bprod/fig/lab1s4.webp",
+"cap": "The two important lines of file2.mpg: tt means “top field first”, so it is interlaced.",
+"pos": "s4"
+},
+{
+"src": "../../content/bprod/fig/lab1s6.svg",
+"cap": "The way of the picture through the filters.",
+"pos": "s6"
+},
+{
+"src": "../../content/bprod/fig/lab1s7.webp",
+"cap": "What the check says about the old file: a list of all differences.",
+"pos": "s7"
+},
+{
+"src": "../../content/bprod/fig/lab1s8.webp",
+"cap": "A part of file2.mpg, enlarged: as it is (left), and after bwdif (right).",
+"pos": "s8"
 }
 ],
 "2": [
@@ -20,7 +50,32 @@
 {
 "src": "../../content/bprod/fig/lab2b.svg",
 "cap": "The order of the repair. The loudness always comes last.",
-"pos": "b"
+"pos": "s5"
+},
+{
+"src": "../../content/bprod/fig/lab2s3.webp",
+"cap": "The menu Analyze with Plot Spectrum (here with the file of another lab).",
+"pos": "s3"
+},
+{
+"src": "../../content/bprod/fig/lab2s4.webp",
+"cap": "voice.flac: the clicks are the thin high lines. Effect, Noise Removal and Repair, Repair works on at most 128 samples, so zoom in first.",
+"pos": "s4"
+},
+{
+"src": "../../content/bprod/fig/lab2s5.webp",
+"cap": "Effect, EQ and Filters: High-Pass Filter and Notch Filter.",
+"pos": "s5"
+},
+{
+"src": "../../content/bprod/fig/lab2s7.webp",
+"cap": "Effect, Volume and Compression: Loudness Normalization and Limiter.",
+"pos": "s7"
+},
+{
+"src": "../../content/bprod/fig/lab2s8.webp",
+"cap": "The check of the original recording.",
+"pos": "s8"
 }
 ],
 "3": [
@@ -32,12 +87,37 @@
 {
 "src": "../../content/bprod/fig/lab3b.svg",
 "cap": "The parade of the start picture. In the upper row of the chart, red, green and blue must become equal.",
-"pos": "b"
+"pos": "s3"
 },
 {
 "src": "../../content/bprod/fig/lab3b2.webp",
 "cap": "scene.mp4 from the same camera. Your correction must also bring the skin and the shirt back.",
-"pos": "b"
+"pos": "s9"
+},
+{
+"src": "../../content/bprod/fig/lab3s3s.webp",
+"cap": "The parade of the whole start picture: red, green, blue from left to right. The dashed lines are 16, 128 and 235.",
+"pos": "s3"
+},
+{
+"src": "../../content/bprod/fig/lab3s4s.webp",
+"cap": "After lift: the lowest line stands at 16 in all three channels.",
+"pos": "s4"
+},
+{
+"src": "../../content/bprod/fig/lab3s5s.webp",
+"cap": "After gain: the white field stands at 235 in all three channels. The middle is not right yet: this is the work of gamma.",
+"pos": "s5"
+},
+{
+"src": "../../content/bprod/fig/lab3s8.webp",
+"cap": "The check of the start picture.",
+"pos": "s8"
+},
+{
+"src": "../../content/bprod/fig/lab3s2.svg",
+"cap": "The place of the tools on the color page of DaVinci Resolve (a simple drawing).",
+"pos": "s2"
 }
 ],
 "4": [
@@ -49,7 +129,37 @@
 {
 "src": "../../content/bprod/fig/lab4b.webp",
 "cap": "The scene in OBS Studio with a first try of the key: folds, corners and edges are still green.",
-"pos": "b"
+"pos": "s4"
+},
+{
+"src": "../../content/bprod/fig/lab4s2.webp",
+"cap": "OBS: Settings, Video.",
+"pos": "s2"
+},
+{
+"src": "../../content/bprod/fig/lab4s3.webp",
+"cap": "The list Sources: the lowest line stands at the back. A right click on a source opens this menu: here is Transform, and at the end Filters.",
+"pos": "s3"
+},
+{
+"src": "../../content/bprod/fig/lab4s4.webp",
+"cap": "The window Filters: Chroma Key. Similarity and smoothness are covered: find your own values.",
+"pos": "s4"
+},
+{
+"src": "../../content/bprod/fig/lab4s5.webp",
+"cap": "The title: a colored box and a text above it, in the lower third.",
+"pos": "s5"
+},
+{
+"src": "../../content/bprod/fig/lab4s6.webp",
+"cap": "Show Transition stands in the menu of the group (right click).",
+"pos": "s6"
+},
+{
+"src": "../../content/bprod/fig/lab4s9.webp",
+"cap": "The check of the wall without a key.",
+"pos": "s9"
 }
 ],
 "5": [
@@ -61,12 +171,27 @@
 {
 "src": "../../content/bprod/fig/lab5b.svg",
 "cap": "In an edit list, “Out” is the first frame that is not in the edit any more.",
-"pos": "b"
+"pos": "s3"
 },
 {
 "src": "../../content/bprod/fig/lab5b2.webp",
 "cap": "The clips A to E with name, time code, and the strip that check.py reads. Film: Big Buck Bunny, © Blender Foundation, CC BY 3.0.",
-"pos": "b"
+"pos": "s2"
+},
+{
+"src": "../../content/bprod/fig/lab5s5.svg",
+"cap": "The two tracks after this step. Only the sound of shot 3 moves its beginning to the left; the sound of shot 2 becomes shorter.",
+"pos": "s5"
+},
+{
+"src": "../../content/bprod/fig/lab5s7.webp",
+"cap": "The check of clip A alone: it names the wrong shots one after the other.",
+"pos": "s7"
+},
+{
+"src": "../../content/bprod/fig/lab5s8.webp",
+"cap": "One line of an EDL (an example, not from your list): number, reel, track, cut, in and out of the source, in and out of the edit.",
+"pos": "s8"
 }
 ],
 "6": [
@@ -78,7 +203,22 @@
 {
 "src": "../../content/bprod/fig/lab6b.svg",
 "cap": "I frames are whole pictures and large. P and B frames only hold changes. A player can start only at an I frame.",
-"pos": "b"
+"pos": "s6"
+},
+{
+"src": "../../content/bprod/fig/lab6s4.webp",
+"cap": "The same part of one frame, enlarged: CRF 18 and CRF 33.",
+"pos": "s4"
+},
+{
+"src": "../../content/bprod/fig/lab6s3.webp",
+"cap": "The check of the file with CRF 33.",
+"pos": "s3"
+},
+{
+"src": "../../content/bprod/fig/lab6s5.webp",
+"cap": "The table for the four presets.",
+"pos": "s5"
 }
 ],
 "7": [
@@ -90,7 +230,32 @@
 {
 "src": "../../content/bprod/fig/lab7b.svg",
 "cap": "Before: each clip has its own loudness. After: all are on the same line, and nobody needs the remote control (example).",
-"pos": "b"
+"pos": "s3"
+},
+{
+"src": "../../content/bprod/fig/lab7s3.webp",
+"cap": "The end of the output. I is the loudness of the whole clip (covered).",
+"pos": "s3"
+},
+{
+"src": "../../content/bprod/fig/lab7s2.svg",
+"cap": "The list as a line of 60 seconds.",
+"pos": "s2"
+},
+{
+"src": "../../content/bprod/fig/lab7s4.webp",
+"cap": "The list file for -f concat (the names are an example).",
+"pos": "s4"
+},
+{
+"src": "../../content/bprod/fig/lab7s6.webp",
+"cap": "The check of a single clip: every place of the minute is tested.",
+"pos": "s6"
+},
+{
+"src": "../../content/bprod/fig/lab7s7.webp",
+"cap": "VLC: Media, Open Network Stream. Write udp://@:1234.",
+"pos": "s7"
 }
 ],
 "8": [
@@ -102,7 +267,32 @@
 {
 "src": "../../content/bprod/fig/lab8b.svg",
 "cap": "Timing: the caption starts with the voice, and never ends before it.",
-"pos": "b"
+"pos": "s4"
+},
+{
+"src": "../../content/bprod/fig/lab8s2.webp",
+"cap": "The waveform in the free program Aegisub. Subtitle Edit has the same parts: waveform, times, text, and the list below.",
+"pos": "s2"
+},
+{
+"src": "../../content/bprod/fig/lab8s4w.webp",
+"cap": "Drag the red line to the beginning of the voice, and the blue line to its end. The times in this example are not right yet.",
+"pos": "s4"
+},
+{
+"src": "../../content/bprod/fig/lab8s6.webp",
+"cap": "The column CPS: 20 is red, because it is too fast.",
+"pos": "s6"
+},
+{
+"src": "../../content/bprod/fig/lab8s8.webp",
+"cap": "The form of an .srt file: number, times, one or two lines, empty line.",
+"pos": "s8"
+},
+{
+"src": "../../content/bprod/fig/lab8s8t.webp",
+"cap": "What the check says about this example.",
+"pos": "s8"
 }
 ],
 "9": [
@@ -110,6 +300,26 @@
 "src": "../../content/bprod/fig/lab9.svg",
 "cap": "The plan of the 30 seconds. The voice lies under everything.",
 "pos": "a"
+},
+{
+"src": "../../content/bprod/fig/lab9s1.webp",
+"cap": "The beginning of a script (your text and shots may be different).",
+"pos": "s1"
+},
+{
+"src": "../../content/bprod/fig/lab9s4.svg",
+"cap": "The tracks of the project.",
+"pos": "s4"
+},
+{
+"src": "../../content/bprod/fig/lab9s5.webp",
+"cap": "Safe area: keep all text inside the inner frame (90% of width and height).",
+"pos": "s5"
+},
+{
+"src": "../../content/bprod/fig/lab9s9.webp",
+"cap": "The check of a single clip: the list of what a program needs.",
+"pos": "s9"
 }
 ]
 }

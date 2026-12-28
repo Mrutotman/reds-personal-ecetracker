@@ -8,12 +8,37 @@
 {
 "src": "../../content/acom/fig/lab1b.webp",
 "cap": "The running flowgraph shows the spectrum of the recording: four signals wait for you.",
-"pos": "b"
+"pos": "s2"
 },
 {
 "src": "../../content/acom/fig/lab1b2.svg",
 "cap": "The start of one real message from planes.bin. Four pulses say: here begins an airplane. Then each bit has two halves.",
-"pos": "b"
+"pos": "s11"
+},
+{
+"src": "../../content/acom/fig/lab1s1.webp",
+"cap": "GNU Radio Companion with band.grc. The triangle in the bar above starts the flowgraph.",
+"pos": "s1"
+},
+{
+"src": "../../content/acom/fig/lab1s4.webp",
+"cap": "Ctrl+F opens the search at the right. A double click on the name puts the block into the drawing. Then a double click on the block opens its settings.",
+"pos": "s4"
+},
+{
+"src": "../../content/acom/fig/lab1s6.webp",
+"cap": "The receiver when all is connected (with a small volume block before the sinks). The frequency is covered: it is your result of step 2.",
+"pos": "s6"
+},
+{
+"src": "../../content/acom/fig/lab1s10.webp",
+"cap": "The start file finds no message.",
+"pos": "s10"
+},
+{
+"src": "../../content/acom/fig/lab1s11c.webp",
+"cap": "The three places for your work.",
+"pos": "s11"
 }
 ],
 "2": [
@@ -25,7 +50,37 @@
 {
 "src": "../../content/acom/fig/lab2b.webp",
 "cap": "The direct way in the 3D view of terra.py: real heights of the San Bernardino Mountains. The red part of the ray is inside the rock. The profile below shows how much.",
-"pos": "b"
+"pos": "s4"
+},
+{
+"src": "../../content/acom/fig/lab2s1.webp",
+"cap": "The answer of terra.py: the area and the lowest and highest point.",
+"pos": "s1"
+},
+{
+"src": "../../content/acom/fig/lab2s2.webp",
+"cap": "One place in one file: name, latitude, longitude to the west, height of the antenna.",
+"pos": "s2"
+},
+{
+"src": "../../content/acom/fig/lab2s3.webp",
+"cap": "profile.png from SPLAT!: the ground between the two places, seen from Big Bear.",
+"pos": "s3"
+},
+{
+"src": "../../content/acom/fig/lab2s3t.webp",
+"cap": "The important lines of the report (values covered).",
+"pos": "s3"
+},
+{
+"src": "../../content/acom/fig/lab2s7.webp",
+"cap": "Keller Peak as a relay: the first part is good, the second part is blocked.",
+"pos": "s7"
+},
+{
+"src": "../../content/acom/fig/lab2s8.webp",
+"cap": "The form of relay.qth. The dots are your place.",
+"pos": "s8"
 }
 ],
 "3": [
@@ -37,7 +92,27 @@
 {
 "src": "../../content/acom/fig/lab3b.svg",
 "cap": "The received symbols of both modulations with the same signal power and noise. The dashed lines are the decision limits.",
-"pos": "b"
+"pos": "s5"
+},
+{
+"src": "../../content/acom/fig/lab3s2.webp",
+"cap": "The running flowgraph at 6 dB: four clouds. The bit error rate is covered.",
+"pos": "s2"
+},
+{
+"src": "../../content/acom/fig/lab3s3.webp",
+"cap": "The table for your measurements.",
+"pos": "s3"
+},
+{
+"src": "../../content/acom/fig/lab3s5.webp",
+"cap": "The changed blocks: k = 4, and a constellation object of the type “Variable Constellation” with your own points.",
+"pos": "s5"
+},
+{
+"src": "../../content/acom/fig/lab3s8.webp",
+"cap": "The table of ber.m for QPSK. The value at 4 dB and 6 dB is covered.",
+"pos": "s8"
 }
 ],
 "4": [
@@ -45,6 +120,31 @@
 "src": "../../content/acom/fig/lab4.svg",
 "cap": "19 sites. Left: all use the same frequency. Right: three groups of frequencies (reuse 3).",
 "pos": "a"
+},
+{
+"src": "../../content/acom/fig/lab4s2.webp",
+"cap": "Places of the sites, and the points of the cell.",
+"pos": "s2"
+},
+{
+"src": "../../content/acom/fig/lab4s3.webp",
+"cap": "The path loss and the noise: two lines after the function.",
+"pos": "s3"
+},
+{
+"src": "../../content/acom/fig/lab4s5.webp",
+"cap": "The interference inside the function.",
+"pos": "s5"
+},
+{
+"src": "../../content/acom/fig/lab4s6.webp",
+"cap": "The first run with the start file.",
+"pos": "s6"
+},
+{
+"src": "../../content/acom/fig/lab4s7.webp",
+"cap": "An example map with one single neighbor at the right side (not your result): the color shows the SINR, and the bad places lie next to the neighbor.",
+"pos": "s7"
 }
 ],
 "5": [
@@ -56,7 +156,37 @@
 {
 "src": "../../content/acom/fig/lab5b.svg",
 "cap": "What your plot should look like: an S. The nearest point is where the shift is zero, and the slope there gives the distance.",
-"pos": "b"
+"pos": "s4"
+},
+{
+"src": "../../content/acom/fig/lab5s2.webp",
+"cap": "The recordings are made in a few seconds.",
+"pos": "s2"
+},
+{
+"src": "../../content/acom/fig/lab5s3.webp",
+"cap": "The place for your spectrum: s is one second of the signal.",
+"pos": "s3"
+},
+{
+"src": "../../content/acom/fig/lab5s5.webp",
+"cap": "The three values of the second part.",
+"pos": "s5"
+},
+{
+"src": "../../content/acom/fig/lab5s7.webp",
+"cap": "The start file.",
+"pos": "s7"
+},
+{
+"src": "../../content/acom/fig/lab5s10.webp",
+"cap": "The first lines of multimon-ng: raw data of the satellite as numbers and letters.",
+"pos": "s10"
+},
+{
+"src": "../../content/acom/fig/lab5s9.webp",
+"cap": "Gpredict: the map, and at the top right the time of the next pass. First set your own place under Edit, Preferences.",
+"pos": "s9"
 }
 ],
 "6": [
@@ -68,7 +198,17 @@
 {
 "src": "../../content/acom/fig/lab6b.svg",
 "cap": "Loss of an event: extend the lines before and after it, and take the difference at the event.",
-"pos": "b"
+"pos": "s5"
+},
+{
+"src": "../../content/acom/fig/lab6s1.webp",
+"cap": "otdr.csv in LibreOffice: three columns. In the bar above you see how a cell with SLOPE() looks (here for 1310 nm, 0.2 to 4 km).",
+"pos": "s1"
+},
+{
+"src": "../../content/acom/fig/lab6s2.webp",
+"cap": "Mark the three columns, then Insert, Chart, XY (Scatter), Lines only. Here only the first kilometers.",
+"pos": "s2"
 }
 ],
 "7": [
@@ -80,7 +220,22 @@
 {
 "src": "../../content/acom/fig/lab7b.svg",
 "cap": "What your chart should show: the traffic in each hour. The busy hour has the highest bar (example data).",
-"pos": "b"
+"pos": "s4"
+},
+{
+"src": "../../content/acom/fig/lab7s2.webp",
+"cap": "The new column C with the hour. Copy the cell down to the last line.",
+"pos": "s2"
+},
+{
+"src": "../../content/acom/fig/lab7s3.webp",
+"cap": "The table at the right: hour, calls, traffic. The $ signs keep the ranges in place when you copy.",
+"pos": "s3"
+},
+{
+"src": "../../content/acom/fig/lab7s6.webp",
+"cap": "The column for Erlang B with A = 2. Each line uses the line above it.",
+"pos": "s6"
 }
 ],
 "8": [
@@ -88,6 +243,26 @@
 "src": "../../content/acom/fig/lab8.svg",
 "cap": "The own channel in the middle, and the two neighbor channels in which only little power may land.",
 "pos": "a"
+},
+{
+"src": "../../content/acom/fig/lab8s3.webp",
+"cap": "The two lines for your work. P and f are ready above them.",
+"pos": "s3"
+},
+{
+"src": "../../content/acom/fig/lab8s4.svg",
+"cap": "The three ranges of this step: your own channel in blue, the two neighbors in orange.",
+"pos": "s4"
+},
+{
+"src": "../../content/acom/fig/lab8s5.webp",
+"cap": "The start file.",
+"pos": "s5"
+},
+{
+"src": "../../content/acom/fig/lab8s6.webp",
+"cap": "Make a new recording, then run mask.m again.",
+"pos": "s6"
 }
 ],
 "9": [
@@ -104,7 +279,57 @@
 {
 "src": "../../content/acom/fig/lab9b.svg",
 "cap": "The symbols after each step: first a cloud, then a ring, at the end four points.",
-"pos": "b"
+"pos": "s11"
+},
+{
+"src": "../../content/acom/fig/lab9s2.webp",
+"cap": "The start file while it runs: the signal is weak, and the symbols are one cloud.",
+"pos": "s2"
+},
+{
+"src": "../../content/acom/fig/lab9s3.webp",
+"cap": "The new block, with its value.",
+"pos": "s3"
+},
+{
+"src": "../../content/acom/fig/lab9s4.webp",
+"cap": "Behind it, the matched filter.",
+"pos": "s4"
+},
+{
+"src": "../../content/acom/fig/lab9s5.webp",
+"cap": "The clock recovery. Only the output “out” is used.",
+"pos": "s5"
+},
+{
+"src": "../../content/acom/fig/lab9s6.webp",
+"cap": "The Costas Loop. “out” goes to the picture of the symbols and to the next step.",
+"pos": "s6"
+},
+{
+"src": "../../content/acom/fig/lab9s6b.webp",
+"cap": "The symbols now: four clear points.",
+"pos": "s6"
+},
+{
+"src": "../../content/acom/fig/lab9s7.webp",
+"cap": "Decision and map.",
+"pos": "s7"
+},
+{
+"src": "../../content/acom/fig/lab9s8.webp",
+"cap": "Difference and Gray code.",
+"pos": "s8"
+},
+{
+"src": "../../content/acom/fig/lab9s9.webp",
+"cap": "From numbers to bits, and into the file.",
+"pos": "s9"
+},
+{
+"src": "../../content/acom/fig/lab9s10.webp",
+"cap": "Two of the messages in the recording.",
+"pos": "s10"
 }
 ]
 }
