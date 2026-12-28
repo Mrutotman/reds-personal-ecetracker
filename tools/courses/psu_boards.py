@@ -47,6 +47,13 @@ B["charger"]=dict(size=(100,58),parts=[
  ("D1","LED_SMD:LED_0805_2012Metric",62,11,0,"RED",["VCC","S"]),("D2","LED_SMD:LED_0805_2012Metric",62,15,0,"GREEN",["VCC","D"]),
  ("BT1","Battery:BatteryHolder_Keystone_1042_1x18650",50,40,0,"18650",["BAT","GND"])],zones=[("VCC",[(3,4),(22,4),(22,15.2),(26,15.2),(26,17),(12,17),(3,17)]),("BAT",[(34,9),(47,5),(51,9),(51,12.5),(46,16),(40,20),(22,28),(18,46),(5,46),(5,30),(33,18)])])
 B["project"]=dict(size=(110,60),parts=[x for x in B["loop"]["parts"] if x[0] not in("D1","RL")]+[("Q2",TO,47,38,0,"FET LOW",["LO","SW","GND"])],zones=[B["buck"]["zones"][0],("SW",[(44.4,8),(62,8),(62,24),(54,30),(54,34),(50.8,40),(48.4,40),(45,40),(45,28),(44.4,22)]),B["loop"]["zones"][2]])
+T247="Package_TO_SOT_THT:TO-247-3_Vertical"; IHB3="Inductor_THT:L_Radial_D27.9mm_P18.29mm_Vishay_IHB-3"
+B["inverter"]=dict(size=(176,80),parts=[
+ ("J1",TB,8,30,-90,"400 V DC",["DP","DN"]),("C1",SNAP,28,28,-90,"470u 450V",["DP","DN"]),("Q1",T247,52,20,0,"650 V FET",["g1","DP","A"]),("Q3",T247,76,20,0,"650 V FET",["g3","DP","B"]),("Q2",T247,52,56,0,"650 V FET",["g2","A","DN"]),("Q4",T247,76,56,0,"650 V FET",["g4","B","DN"]),
+ ("U1",SO8,44,38,0,"DRIVER 1",["g1","x1","x2","x3","g2","x4","x5","x6"]),("U2",SO8,69,40,0,"DRIVER 2",["g3","y1","y2","y3","g4","y4","y5","y6"]),
+ ("L1",IHB3,106,22,0,"L1",["A","M"]),("C2","Capacitor_THT:C_Rect_L31.5mm_W13.0mm_P27.50mm_MKS4",112,60,0,"C",["K","B"]),("RD",R,124,47,-90,"RD",["M","K"]),("L2",IHB,136,22,0,"L2",["M","O"]),("J2",TB,167,42,90,"230 V~",["B","O"])],
+ zones=[("DP",[(3,8),(82.8,8),(82.8,26),(70,26),(70,16),(58.8,16),(58.8,26),(42,26),(42,31),(18,31),(18,33),(3,32)]),("A",[(60.4,17),(68.5,17),(68.5,34),(60,46),(58.8,60),(55,60),(55,50),(60.4,40)]),
+  ("B",[(84.4,14),(92,14),(92,32),(100,52),(150,52),(160,39.5),(172,39.5),(172,72),(104,72),(92,62),(83,62),(79,60),(79,48),(84.4,40)]),("M",[(118,12),(139,12),(139,34),(130,46.4),(118,46.4)]),("O",[(147,12),(172,12),(172,38.4),(160,38.4),(147,32)]),("DN",[(3,33.5),(20,34.5),(40,34.5),(40,44),(48,50),(48,64),(61,64),(61,53),(66,53),(66,64),(85,64),(85,53),(90,53),(90,76),(3,76)])],jump=("A",(64,18),(106,22)))
 def build(name,b):
     W,H=b["size"]; bd=pcbnew.BOARD(); nets={}
     def net(n):
@@ -78,7 +85,7 @@ def build(name,b):
         for x,y in pts: o.Append(mm(x),mm(y))
         z.SetAssignedPriority(pr); z.SetLocalClearance(mm(.6)); z.SetMinThickness(mm(.25)); z.SetPadConnection(pcbnew.ZONE_CONNECTION_FULL if pr else pcbnew.ZONE_CONNECTION_THERMAL); z.SetThermalReliefGap(mm(.5)); z.SetThermalReliefSpokeWidth(mm(1)); bd.Add(z)
     for i,(n,p) in enumerate(b["zones"]): zone(n,p,pcbnew.F_Cu,2+i)
-    g={"flyback":[("PG",(1,1,b.get("split",0)-6,H-1)),("SG",(b.get("split",0)+8,1,W-1,H-1))],"mains":[]}.get(name,[("GND",(1,1,W-1,H-1))])
+    g={"flyback":[("PG",(1,1,b.get("split",0)-6,H-1)),("SG",(b.get("split",0)+8,1,W-1,H-1))],"mains":[],"inverter":[]}.get(name,[("GND",(1,1,W-1,H-1))])
     for n,(x1,y1,x2,y2) in g: zone(n,[(x1,y1),(x2,y1),(x2,y2),(x1,y2)],pcbnew.F_Cu,0)
     # thin tracks for the small nets: from pad to pad
     big={z[0] for z in b["zones"]}|{x[0] for x in g}; pads={}
@@ -89,7 +96,11 @@ def build(name,b):
             A,C=a.GetPosition(),c.GetPosition(); dx,dy=C.x-A.x,C.y-A.y; k=min(abs(dx),abs(dy)); M=VECTOR2I(int(C.x-(k if dx>0 else -k)),A.y) if abs(dx)>abs(dy) else VECTOR2I(A.x,int(C.y-(k if dy>0 else -k)))
             for s,e in((A,M),(M,C)):
                 if s!=e: t=pcbnew.PCB_TRACK(bd); t.SetStart(s); t.SetEnd(e); t.SetWidth(mm(2.4 if name=="mains" else .5)); t.SetLayer(pcbnew.F_Cu); t.SetNet(a.GetNet()); bd.Add(t)
-    tx=pcbnew.PCB_TEXT(bd); tx.SetText("ECEN 352  "+name.upper()); tx.SetPosition(VECTOR2I(mm(W-9),mm(H-3))); tx.SetLayer(pcbnew.F_SilkS); tx.SetTextSize(VECTOR2I(mm(1.8),mm(1.8))); tx.SetTextThickness(mm(.3)); tx.SetHorizJustify(pcbnew.GR_TEXT_H_ALIGN_RIGHT); bd.Add(tx)
+    if "jump" in b:
+        n,q,e=b["jump"]
+        for u,v in(((q[0],q[1]),(q[0]+8,4.5)),((q[0]+8,4.5),(e[0]-14,4.5)),((e[0]-14,4.5),e)):
+            t=pcbnew.PCB_TRACK(bd); t.SetStart(VECTOR2I(mm(u[0]),mm(u[1]))); t.SetEnd(VECTOR2I(mm(v[0]),mm(v[1]))); t.SetWidth(mm(5)); t.SetLayer(pcbnew.B_Cu); t.SetNet(net(n)); bd.Add(t)
+    tx=pcbnew.PCB_TEXT(bd); tx.SetText(("ECEN 452  " if name=="inverter" else "ECEN 352  ")+name.upper()); tx.SetPosition(VECTOR2I(mm(W-9),mm(H-3))); tx.SetLayer(pcbnew.F_SilkS); tx.SetTextSize(VECTOR2I(mm(1.8),mm(1.8))); tx.SetTextThickness(mm(.3)); tx.SetHorizJustify(pcbnew.GR_TEXT_H_ALIGN_RIGHT); bd.Add(tx)
     f=f"{TMP}/{name}.kicad_pcb"; pcbnew.SaveBoard(f,bd); bd=pcbnew.LoadBoard(f); pcbnew.ZONE_FILLER(bd).Fill(bd.Zones()); pcbnew.SaveBoard(f,bd); json.dump(J,open(f"{OUT}/{name}.json","w"),separators=(",",":")); picture(f,f"{OUT}/{name}.webp",W,H); return J
 def picture(f,out,W,H,px=16):
     from PIL import Image, ImageFilter; import numpy as np

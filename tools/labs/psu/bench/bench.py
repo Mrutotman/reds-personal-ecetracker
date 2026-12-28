@@ -1,6 +1,6 @@
 """Live bench: your circuit file on a real board, with an oscilloscope and a thermal camera.
 
-  python3 bench/bench.py buck.sp        (or supply.sp, linear.sp, flyback.sp, inductor.sp, loop.sp, mains.sp, charger.sp, project.sp)
+  python3 bench/bench.py buck.sp        (or supply.sp, linear.sp, flyback.sp, inductor.sp, loop.sp, mains.sp, charger.sp, project.sp; and inverter.sp in the renewable energy labs)
 
 Then open http://localhost:8391/ and leave it open. Change the values in your file and save it: the bench starts ngspice again,
 and shows the new waves, currents and temperatures. The CODE is the same as with "ngspice buck.sp".
@@ -62,6 +62,10 @@ LAB = {
     add=lambda w: dict(ihi=w.f(lambda i: w.il[i] if w.vsw[i] > 4 else 0), ilo=w.f(lambda i: w.il[i] if w.vsw[i] <= 4 else 0)),
     heat=lambda w: {k: v for k, v in zip(("Q1", "Q2", "L1"), (lambda z: (.035 * z[0] + .1, .025 * z[1] + .05, w.p["DCR"] * (z[0] + z[1])))([sum((w.t[i + 1] - w.t[i]) * w.il[i]**2 * (w.vsw[i] > 4 if h else w.vsw[i] <= 4) for i in range(len(w.t) - 1)) / (w.t[-1] - w.t[0]) for h in (1, 0)]))}, tail=2e-4,
     rate={"Q1": 62, "Q2": 62, "L1": 30}, top={"Q1": 150, "Q2": 150, "L1": 125}, flow=[("ihi", "#ff5a3c", "J1.1 C1.1 C3.1 Q1.2 Q1.3"), ("ilo", "#37a6ff", "Q2.3 Q2.2 Q1.3"), ("il", "#ffc531", "Q1.3 L1.1 L1.2 C2.1 J2.2"), ("il", "#8fe08a", "J2.1 C2.2 Q2.3")]),
+ "inverter": dict(n=7, title="From DC to a clean 230 V", board="inverter", waves=dict(vsw="v(a1,b)", vo="v(o1,b)", il="i(L1)", io="i(L2)"), after="meas tran ripple", ch=[("vsw", "Bridge", "V", "#36d1c4", 0), ("il", "Current in L1", "A", "#ffd23c", 0), ("vo", "Output", "V", "#ff7ab8", 0)], win=[("2 periods", 0, 1), ("switching, 0.3 ms", .3, .309)],
+    add=lambda w: dict(pos=[max(0, x) for x in w.il], neg=[max(0, -x) for x in w.il], ic=w.f(lambda i: w.il[i] - w.io[i])), heat=lambda w: (lambda q: {"Q1": q, "Q2": q, "Q3": q, "Q4": q, "L1": .02 * w.rms(w.il)**2, "L2": .03 * w.rms(w.io)**2, "RD": w.p["RD"] * w.rms(w.ic)**2})(.02 * w.rms(w.il)**2 + 400 * w.avg([abs(x) for x in w.il]) * 40e-9 * 16e3 / 2),
+    rate={"Q1": 9, "Q2": 9, "Q3": 9, "Q4": 9, "L1": 14, "L2": 14, "RD": 45}, top={"Q1": 150, "Q2": 150, "Q3": 150, "Q4": 150, "L1": 125, "L2": 125, "RD": 155}, sink=["Q1", "Q2", "Q3", "Q4"],
+    flow=[("pos", "#ff5a3c", "J1.1 C1.1 Q1.2 Q1.3 L1.1"), ("pos", "#37a6ff", "Q4.2 Q4.3 C1.2 J1.2"), ("neg", "#ff5a3c", "J1.1 C1.1 Q3.2 Q3.3 J2.1"), ("neg", "#37a6ff", "Q2.2 Q2.3 C1.2 J1.2"), ("il", "#ffc531", "Q1.3 L1.1 L1.2 L2.1 L2.2 J2.2"), ("il", "#8fe08a", "J2.1 Q4.2"), ("ic", "#c58bff", "L1.2 RD.1 RD.2 C2.1 C2.2")]),
 }
 UNIT = dict(t=1e12, g=1e9, meg=1e6, k=1e3, m=1e-3, u=1e-6, n=1e-9, p=1e-12, f=1e-15)
 def number(s):

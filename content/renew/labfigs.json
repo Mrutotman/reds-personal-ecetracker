@@ -96,6 +96,11 @@
 "src": "../../content/renew/fig/lab7b.webp",
 "cap": "The output with the start values: pulses of the switches still sit on the sine.",
 "pos": "b"
+},
+{
+"src": "../../content/renew/fig/lab7b3.webp",
+"cap": "The inverter on the live bench with the start values. The current of the ripple burns the resistor RD.",
+"pos": "b"
 }
 ],
 "8": [

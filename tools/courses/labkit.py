@@ -56,6 +56,8 @@ def pack(slug, name=None, skip=("solutions",), shared={}):
             r = f.relative_to(src)
             if f.is_file() and not (set(r.parts) & {"__pycache__", *skip}) and not r.name.startswith("gen"): i = zipfile.ZipInfo(f"{slug}_labs/{r}", (2026, 12, 27, 0, 0, 0)); i.compress_type = zipfile.ZIP_DEFLATED; z.writestr(i, f.read_bytes())
         for d, k in shared.items():
-            for f in sorted((src.parent / k).glob("*")):
-                if f.is_file(): i = zipfile.ZipInfo(f"{slug}_labs/{d}/{f.name}", (2026, 12, 27, 0, 0, 0)); i.compress_type = zipfile.ZIP_DEFLATED; z.writestr(i, f.read_bytes())
+            k, ok = k if isinstance(k, tuple) else (k, lambda r: True)
+            for f in sorted((src.parent / k).rglob("*")):
+                r = f.relative_to(src.parent / k)
+                if f.is_file() and "__pycache__" not in r.parts and ok(str(r)): i = zipfile.ZipInfo(f"{slug}_labs/{d}/{r}", (2026, 12, 27, 0, 0, 0)); i.compress_type = zipfile.ZIP_DEFLATED; z.writestr(i, f.read_bytes())
 def ziplink(slug): return ("Download all files (zip)", f"../../content/{slug}/{slug}_labs.zip")

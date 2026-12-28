@@ -8,7 +8,7 @@ Each source of energy has its own tool. All of them are free.
 
 **The data:** `ilocos.csv` is a year of weather (2019) for Batac, Ilocos Norte, in the format of SAM. Sun and temperature are real: NASA computes them from satellites. The wind is **invented**, because I found no free hourly wind data for this place. `python3 get_weather.py 14.60 120.98 2025 manila.csv` gets a complete real year for your own town (I could not test this download here). `modules.csv` and `turbine_v90.csv` hold data of real products.
 
-**The live view** shows your numbers in a landscape with this weather. Start for example `python3 live/live.py village.m`, and open the address that it prints (http://localhost:8392/). Leave it open, change your file, and save: the picture changes. It needs Python 3 and the program of the lab (ngspice or Octave).
+**The live view** shows your numbers in a landscape with this weather. Start for example `python3 live/live.py village.m`, and open the address that it prints (http://localhost:8392/). Leave it open, change your file, and save: the picture changes. It needs Python 3 and the program of the lab (ngspice or Octave). For the inverter of Lab 7 there is a live bench: `python3 bench/bench.py inverter.sp`.
 
 XFOIL in Ubuntu (package `xfoil`) stops with "Floating point exception" here. Take the Windows version, or QBlade, which has XFOIL inside.
 """
@@ -196,7 +196,7 @@ The battery is never empty :: Check the sign of "net" and the MAX with 0.
 The program becomes slow :: Switch off the automatic calculation while you copy the formulas.
 """, sol="100 kWp: 100 kWh 29.6%, 200 kWh 5.0%, 300 kWh 3.2%, 400 kWh 2.1%, 500 kWh 1.4%.\n120 kWp: 200 kWh 3.3%, 300 kWh 1.9%.", more="Move the pumping of water (30 kWh each day) from the night to noon. How much smaller can the battery be?")
 
-lab(7, "From DC to a clean 230 V", tool="ngspice", time="75 min", tested="Tested with ngspice 42", links=[Z, NG],
+lab(7, "From DC to a clean 230 V", tool="ngspice", time="75 min", tested="Tested with ngspice 42 and the live bench", links=[Z, NG],
 goal="Design modulation and filter of a 3 kW inverter: the right voltage, clean sine, small ripple, and parts that are not too large.",
 hand=r"""
 400 V DC, 230 V, 60 Hz, 3 kW, 16 kHz. The bridge switches with three levels.
@@ -206,7 +206,7 @@ Compute M. Then L₁ for a ripple of 4 A.""",
 steps="""
 1. Do the calculation by hand.
 2. Open `inverter.sp`, and draw the circuit: bridge, L1, C with RD, L2, load.
-3. Run it with the given values: `plot v(o1,b)`. The voltage is not clean.
+3. Run it with the given values on the live bench (`python3 bench/bench.py inverter.sp`), or type `plot v(o1,b)`. The voltage is not clean, and one part smokes. Follow the current through the bridge in both halves of the sine.
 4. M: the filter and the resistances change the voltage a little. Reach 230 V within 1%.
 5. L1: the ripple may be 4.6 A at most.
 6. C and L2: they take the rest of the switching frequency away. The resonance must be above 600 Hz (ten times 60 Hz) and below 8 kHz: f = 1/(2π√(L_p C)) with L_p = L1·L2/(L1 + L2).
@@ -220,6 +220,7 @@ num :: L₁ for a ripple of 4 A :: 0.78 :: 2 :: mH :: 400/(8 · 4 · 16,000). ::
 num :: Largest C for 5% of 3 kW :: 7.5 :: 2 :: µF :: 150/(377 · 230²). :: Q = ωCV².
 mc :: The grid is switched off for repair, but your inverter goes on. What is the danger? :: The workers on the line get a shock :: The modules break :: The meter runs backwards :: Nothing :: Anti-islanding must stop it.
 mc :: Why does the inverter need at least about 340 V DC for 230 V AC? :: The peak of the sine is 325 V, and some reserve is needed :: The modules like it :: 230 + 110 :: Because of the fuse :: M cannot be above 1.
+mc :: With the given values, the resistor RD smokes on the live bench. Why? :: The ripple current of L1 is large, and it goes through C and RD :: The load current goes through RD :: The DC voltage lies across RD :: The transistors heat it :: P = RD · I², with the current that the load does not take.
 """, fixes="""
 The THD stays above 2% :: C or L2 is too small, or the resonance is near a harmonic.
 "the inductors are too large" :: L1 + L2 may be about 2.3 mH at most.
@@ -295,4 +296,8 @@ mc :: In the darkest week of the live view, the battery stays almost empty for d
 "the diesel runs with 30% to 100%" :: `gen = min(G, max(-net, 0.3 * G))`, only if something is missing.
 The price is above ₱20 :: The diesel runs most of the time: the battery never gives its energy.
 """, sol="PV = 80, NW = 1, CAP = 175: ₱10.31, 95.0% renewable, 453 hours of diesel.\n\nif net < 0\n  fromBattery = min(-net, soc * e);\n  soc -= fromBattery / e; net += fromBattery;\n  if net < -1e-9\n    gen = min(G, max(-net, 0.3 * G)); net += gen;\n  end\nend\nif net > 0\n  charge = min(net, (CAP - soc) / e);\n  soc += charge * e; net -= charge;\nend", more="Compare your result with HOMER, or with the REopt web tool of the NREL.")
-if __name__ == "__main__": write("renew", SETUP); pack("renew")
+if __name__ == "__main__": write("renew", SETUP)
+if __name__ == "__main__":
+    import json
+    j = json.load(open(ROOT / "tools/labs/psu/bench/boards/inverter.json")); need = {p["model"]["name"] + ".glb" for p in j["parts"]}
+    pack("renew", shared={"bench": ("psu/bench", lambda r: "/" not in r or r.startswith("boards/inverter") or r.split("/")[-1] in need)})
