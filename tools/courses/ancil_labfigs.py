@@ -71,4 +71,8 @@ def f(k):
     c = Ckt(U=.42)
     for i, (t, h, m) in enumerate((("smoke, heat,\npull, horn", "fire panel", 1), ("cameras", "recorder", 3), ("sockets", "rack", 0), ("speakers", "amplifier", 2))): x = i * 3.3; bx(c, x, 2.2, 2.9, 1.3, t, m, 10.5); bx(c, x, 0, 2.9, .9, h, 4, 10.5); ar(c, (x, 1.55), (x, .45))
     c.save(S, k)
+lab(1, "The same plan as a building: python3 building/walk.py school.dxf. No device is in it yet.", "b3")(picture(S, "lab1b3", "an1", (0, 41, 1110, 880)))
+lab(2, "A fire in the canteen, 16 seconds old. The smoke runs along the ceiling to the detectors.", "b3")(picture(S, "lab2b3", "an2", (0, 41, 1110, 880)))
+lab(3, "The same man with 118 pixels for each meter (12 m away) and with 304 pixels for each meter (4.7 m away).", "b3")(picture(S, "lab3b3", "an3"))
+lab(9, "The clinic without devices. The furniture shows you what each room is for.", "b3")(picture(S, "lab9b3", "an4", (0, 41, 1110, 880)))
 if __name__ == "__main__": go(S)

@@ -1,13 +1,19 @@
 """Labs of ECEN 462: LibreCAD (plans are checked by check.py), C++ and Wokwi, Audacity, Node-RED, spreadsheet. Files: tools/labs/ancil. Run with LibreCAD 2.2, g++ 13, Node-RED 5.0 and LibreOffice."""
 from labkit import *
 Z = ziplink("ancil"); CAD = ("LibreCAD", "https://librecad.org/"); WK = ("Wokwi", "https://wokwi.com/projects/new/esp32"); AU = ("Audacity", "https://www.audacityteam.org/"); NR = ("Node-RED", "https://nodered.org/docs/getting-started/local"); LO = ("LibreOffice", "https://www.libreoffice.org/")
-TC = "Tested with LibreCAD 2.2 and Python 3"
+TC = "Tested with LibreCAD 2.2, Python 3 and the 3D building"
 SETUP = r"""
 In this course you design the low-voltage systems of a school floor, as an engineering office does it.
 
 **LibreCAD** (labs 1, 2, 3, 6 and the project) is a free program for plans. The plan `school.dxf` has the walls, and a legend with all devices as blocks. You place the devices. Then `python3 check.py fire school.dxf` reads your drawing, and tells you what breaks a rule. When all is right, it prints a **CODE**.
 
 **How to place a device:** open the Block List, select a block (for example SMOKE), click "Insert", and click into the plan. Or select a device, and use Tools, Modify, Move/Copy with "Multiple copies". You can also type a position, for example `4.5,14.5`. One unit is one meter. Save as DXF.
+
+**Your plan as a real building:** the folder `building` turns your drawing into a building in 3D, with rooms, furniture, people and your devices:
+```
+python3 building/walk.py school.dxf
+```
+A page opens in the browser. Each time you save in LibreCAD, the building changes. You can walk through it, look through your cameras, see the reach of each detector, and set a waste bin on fire. You need Python 3 and a browser, and no extra packages.
 
 **Other tools:** a C++ compiler and Wokwi (lab 4), Audacity (lab 5), Node-RED (lab 7), LibreOffice or Excel (lab 8). For `check.py` you need Python, without extra packages.
 
@@ -27,7 +33,8 @@ steps="""
 5. Count for each room by hand: smoke detectors with a spacing of 9.1 m, that is length/9.1 and width/9.1, both rounded up.
 6. How many people can be in the canteen? Take 1.4 m² for each person with tables. Rooms with more than 50 people usually need two ways out. How many doors do you see?
 7. Draw a title block: project, drawing number, scale, date, name, revision.
-8. File, Print Preview: set the scale 1:100, and make a PDF. Check one length with a ruler.""",
+8. File, Print Preview: set the scale 1:100, and make a PDF. Check one length with a ruler.
+9. Start `python3 building/walk.py school.dxf`, press Walk, and go through the floor. Compare the rooms with your table. Where would you see a smoke detector best, and where does a lamp stand in its way?""",
 checks=r"""
 num :: Area of the lab :: 126 :: 0.5 :: m² :: 18 · 7. :: Measure both sides.
 num :: Area of the whole floor :: 648 :: 0.5 :: m² :: 36 · 18. :: Outer walls.
@@ -56,13 +63,17 @@ steps="""
 6. In each room: one horn.
 7. Save, and run `python3 check.py fire school.dxf`. Correct until the CODE comes.
 8. Draw the riser: panel, detector loop, horn line, battery. Write type and length of the wires.
-9. Make the matrix of causes and effects: what happens with a smoke detector, a heat detector, a pull station?""",
+9. Make the matrix of causes and effects: what happens with a smoke detector, a heat detector, a pull station?
+10. **Now let it burn.** Start `python3 building/walk.py school.dxf`. Switch on "Reach of the detectors": red floor is too far away. Set a waste bin on fire in the canteen, walk there, and watch the smoke run along the ceiling to your detector.
+11. The fire drill burns a bin at the worst place of each room: `python3 building/walk.py school.dxf drill`. The alarm must come within 30 s, the people must hear it, and cooking may not set it off.""",
 checks=r"""
 num :: The CODE :: 4538 :: 0 ::  :: All rules for fire. :: check.py fire.
 num :: Battery :: 10.7 :: 1.5 :: Ah :: 1.25 · (8.4 + 0.175). Take 12 Ah. :: 5 min = 0.083 h.
 num :: Voltage drop of the horn line :: 1.31 :: 1.5 :: V :: 2 · 45 · 0.0121 · 1.2. :: Forth and back.
 num :: Smoke detectors in the plan :: 12 :: 0 ::  :: The smallest number: 1+1+2+4+2+2. :: check.py counts them.
 mc :: Why does each fire alarm line have a resistor at its end? :: The panel measures a small current, and notices a broken wire :: To save power :: To make it louder :: For lightning :: Supervision.
+num :: The CODE of the fire drill :: 3856 :: 0 ::  :: Every room, within 30 s, with a horn. :: python3 building/walk.py school.dxf drill
+mc :: A smoke detector hangs 0.5 m beside the wall, and the fire is at the other end of the room. What takes most of the time? :: The smoke must run along the ceiling to the detector :: The panel thinks :: The horn starts slowly :: The wire is long :: Distance divided by the speed of the smoke.
 """, fixes="""
 "points are too far" :: The message gives you one point. Put the detector in the middle of equal boxes.
 "HEAT is wrong in this room" :: Only the kitchen gets heat detectors here.
@@ -84,7 +95,8 @@ steps="""
 5. The door must be at most 32° beside the middle of the picture.
 6. `python3 check.py cctv school.dxf` until the CODE comes.
 7. The exit has bright sun behind the persons. Which function of the camera do you need?
-8. Write the text of a sign for the entrance: who records, why, how long (Data Privacy Act).""",
+8. Look through your cameras: `python3 building/walk.py school.dxf`. At each exit stands a man. The page shows his face with exactly the pixels that your camera has there. Move one camera to 12 m, save, and look again: would you know him?
+9. Write the text of a sign for the entrance: who records, why, how long (Data Privacy Act).""",
 checks=r"""
 num :: The CODE :: 7016 :: 0 ::  :: Both exits are covered. :: check.py cctv.
 num :: Width of the picture for 250 pixels for each meter :: 10.24 :: 0.5 :: m :: 2560/250. :: Divide.
@@ -170,7 +182,8 @@ steps="""
 6. The mean cable must be shorter than 24.5 m. Move the rack until it is.
 7. Write numbers beside the sockets: rack – panel – port, for example A-1-07.
 8. Material list: cable boxes with 305 m, sockets, patch panels with 24 ports, switch, patch cords. Which switch do you need for the cameras?
-9. What does a cable tester measure? Name four values, and explain NEXT.""",
+9. Look at your cables in 3D: `python3 building/walk.py school.dxf`, and switch on "Data cables". Open the rack room. Which way would you take for the cable tray?
+10. What does a cable tester measure? Name four values, and explain NEXT.""",
 checks=r"""
 num :: The CODE :: 2963 :: 0 ::  :: Enough sockets and a good place for the rack. :: check.py data.
 num :: Cable of the hand example :: 26.8 :: 0.5 :: m :: 1.1 · 18 + 7. :: Add both ways first.
@@ -256,13 +269,14 @@ steps="""
 3. Place the fire devices. `python3 check.py fire clinic.dxf`.
 4. Place the cameras, the sockets, the rack and the speakers. Check each system alone.
 5. `python3 check.py all clinic.dxf` must print the CODE.
-6. Draw the riser diagram with panel, rack, amplifier and power supplies, and one detail of a door with lock, reader and exit button.
-7. Calculations on one page: battery of the fire panel, voltage drop of the longest horn line, storage of the cameras, power of the amplifier.
-8. Which doors of a clinic need access control? Use your controller from Lab 4, and write the rules for the records room.
-9. Bill of quantities with prices (Lab 8).
-10. Specification with one page, and a test plan with one page: who tests what, with which tool, and what is a pass?
-11. Print the plans at 1:100 on A2 or A1, with title block and legend.
-12. Give the set to a classmate as "owner". He must find three questions. Answer them in revision B.""",
+6. Walk through the clinic with `python3 building/walk.py clinic.dxf`, and look at each device: does a door, a cabinet or a lamp stand in its way? Then the fire drill: `python3 building/walk.py clinic.dxf drill`.
+7. Draw the riser diagram with panel, rack, amplifier and power supplies, and one detail of a door with lock, reader and exit button.
+8. Calculations on one page: battery of the fire panel, voltage drop of the longest horn line, storage of the cameras, power of the amplifier.
+9. Which doors of a clinic need access control? Use your controller from Lab 4, and write the rules for the records room.
+10. Bill of quantities with prices (Lab 8).
+11. Specification with one page, and a test plan with one page: who tests what, with which tool, and what is a pass?
+12. Print the plans at 1:100 on A2 or A1, with title block and legend.
+13. Give the set to a classmate as "owner". He must find three questions. Answer them in revision B.""",
 checks=r"""
 num :: The CODE of `check.py all` :: 8895 :: 0 ::  :: All four systems. :: Correct one system after the other.
 num :: Smoke detectors in the waiting room :: 4 :: 0 ::  :: 2 × 2. :: 14/9.1 and 10/9.1, rounded up.
@@ -270,6 +284,7 @@ num :: Speakers in the waiting room :: 6 :: 0 ::  :: 3 × 2. :: 14/5 and 10/5.
 num :: Middle to corner in a box with 4.67 m × 5 m :: 3.42 :: 1 :: m :: √(2.33² + 2.5²). Below 3.6 m. :: Half of both sides.
 num :: Smoke detectors on the whole floor :: 27 :: 0 ::  :: The smallest number. :: check.py counts them.
 mc :: Which person must sign the plans of an electronics system in the Philippines? :: A licensed Professional Electronics Engineer (PECE) :: The electrician :: The architect alone :: The owner :: RA 9292.
+num :: The CODE of the fire drill in the clinic :: 7204 :: 0 ::  :: Eleven rooms. :: python3 building/walk.py clinic.dxf drill
 """, fixes="""
 The numbers of the check do not change :: Save the drawing as DXF first, and check the name of the file.
 "heat, water or people" :: The rack may not be in the pantry or in the corridor.

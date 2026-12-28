@@ -9,6 +9,11 @@
 "src": "../../content/ancil/fig/lab1b.svg",
 "cap": "Layers are like clear sheets on top of each other. You can hide each one.",
 "pos": "b"
+},
+{
+"src": "../../content/ancil/fig/lab1b3.webp",
+"cap": "The same plan as a building: python3 building/walk.py school.dxf. No device is in it yet.",
+"pos": "b"
 }
 ],
 "2": [
@@ -21,6 +26,11 @@
 "src": "../../content/ancil/fig/lab2b.svg",
 "cap": "One detector line of a fire alarm: panel, devices, and a resistor at the end.",
 "pos": "b"
+},
+{
+"src": "../../content/ancil/fig/lab2b3.webp",
+"cap": "A fire in the canteen, 16 seconds old. The smoke runs along the ceiling to the detectors.",
+"pos": "b"
 }
 ],
 "3": [
@@ -32,6 +42,11 @@
 {
 "src": "../../content/ancil/fig/lab3b.svg",
 "cap": "Right angle and right distance: the camera must see the face, not the hair and not the side.",
+"pos": "b"
+},
+{
+"src": "../../content/ancil/fig/lab3b3.webp",
+"cap": "The same man with 118 pixels for each meter (12 m away) and with 304 pixels for each meter (4.7 m away).",
 "pos": "b"
 }
 ],
@@ -100,6 +115,11 @@
 "src": "../../content/ancil/fig/lab9a2.svg",
 "cap": "The four systems and the machine that each one ends in.",
 "pos": "a"
+},
+{
+"src": "../../content/ancil/fig/lab9b3.webp",
+"cap": "The clinic without devices. The furniture shows you what each room is for.",
+"pos": "b"
 }
 ]
 }

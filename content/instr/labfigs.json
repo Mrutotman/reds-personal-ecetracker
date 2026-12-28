@@ -28,6 +28,11 @@
 "src": "../../content/instr/fig/lab3b.svg",
 "cap": "The orifice: the narrow place makes a pressure difference. The flow follows the square root of it.",
 "pos": "b"
+},
+{
+"src": "../../content/instr/fig/lab3b3.webp",
+"cap": "The live plant of this lab. The orifice sits between two flanges, and the reference meter stands behind it. The start program already runs in the PLC, and its flow is wrong.",
+"pos": "b"
 }
 ],
 "4": [
@@ -35,6 +40,11 @@
 "src": "../../content/instr/fig/lab4.svg",
 "cap": "On-off control: heat until the upper point, then wait until the lower point. The temperature runs a little further each time.",
 "pos": "a"
+},
+{
+"src": "../../content/instr/fig/lab4b3.webp",
+"cap": "The live hot water tank. The element glows, and it stays hot for a while after the contactor goes off.",
+"pos": "b"
 }
 ],
 "5": [
@@ -46,6 +56,11 @@
 {
 "src": "../../content/instr/fig/lab5b.svg",
 "cap": "The loop with your PI controller. The dead time comes from the way between heater and sensor.",
+"pos": "b"
+},
+{
+"src": "../../content/instr/fig/lab5b3.webp",
+"cap": "The live heat exchanger. The valve is at the left, the sensor far away at the right: this is the dead time.",
 "pos": "b"
 }
 ],
@@ -59,6 +74,11 @@
 "src": "../../content/instr/fig/lab6b.svg",
 "cap": "The order of the start: button, horn, motor.",
 "pos": "b"
+},
+{
+"src": "../../content/instr/fig/lab6b3.webp",
+"cap": "The live conveyor with a real light barrier, push buttons and motor protection. Click the buttons on the panel, or beside it.",
+"pos": "b"
 }
 ],
 "7": [
@@ -66,6 +86,11 @@
 "src": "../../content/instr/fig/lab7.svg",
 "cap": "A noisy level near its limit. Without delay and dead band, each crossing makes a new alarm.",
 "pos": "a"
+},
+{
+"src": "../../content/instr/fig/lab7b3.webp",
+"cap": "The live tank. The surface moves, and the start program makes an alarm for each wave.",
+"pos": "b"
 }
 ],
 "8": [
@@ -85,6 +110,11 @@
 "src": "../../content/instr/fig/lab9.svg",
 "cap": "The batch tank with its valves and sensors.",
 "pos": "a"
+},
+{
+"src": "../../content/instr/fig/lab9b3.webp",
+"cap": "The live batch tank with pump, mixer, heater, two valves and the panel of the operator.",
+"pos": "b"
 }
 ]
 }
