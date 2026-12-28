@@ -26,17 +26,7 @@ def f(k):
     for x, h, t in ((0, 3.2, "reflector"), (2.8, 3, "dipole"), (5, 2.85, "director 1"), (7.6, 2.8, "director 2")): L(c, (x, -h), (x, h), lw=3.4, c=RED if t == "dipole" else BLUE); c.txt((x, h + .35), t, fs=10.5)
     c.circ((2.8, 0), .22, fc="white", ec=RED); c.txt((3.1, -.5), "feed", c=RED, ha="left", fs=10.5); ar(c, (8.8, 0), (11.4, 0), GREEN, 2.6); c.txt((10.1, .4), "front", c=GREEN); c.arrow((0, -3.6), (2.8, -3.6), c="#555", lw=1.1, both=True); c.txt((1.4, -4), "distance", fs=10.5); c.save(S, k)
 lab(3, "The start file yagi.nec in xnec2c.", "b")(picture(S, "lab3b", "xn2"))
-Q = {"STATION": (121.3, 14.4), "PORT": (121.42, 14.24), "NORTH": (121.42, 14.88), "VALLEY": (121.52, 14.55), "EAST": (121.88, 14.45), "RIDGE": (121.3, 14.62)}
-def land(pts, k, lines=()):
-    src = (ckt.ROOT / "tools/labs/btx/splat/make_map.py").read_text().split("with open")[0]; g = {}; exec(src, g); z = g["z"][::4, ::4]
-    from matplotlib.colors import LightSource
-    fig, a = plot(4.8, 4.5, "degrees east", "degrees north"); rgb = LightSource(315, 40).shade(z.astype(float), plt.cm.terrain, vert_exag=.02, blend_mode="soft", vmin=-250, vmax=900); a.imshow(rgb, origin="lower", extent=(121, 122, 14, 15), aspect=1.03)
-    for n, (x, y) in pts.items(): m = n == "STATION"; a.plot(x, y, "^" if m else "o", c=RED if m else INK, ms=9 if m else 6, mec="white"); a.annotate(n, (x, y), (6, 5), textcoords="offset points", fontsize=10.5, weight="bold", color=RED if m else INK, bbox=dict(fc="white", ec="none", alpha=.75, pad=1))
-    a.grid(False); fig.tight_layout()
-    fig.savefig("/tmp/_land.png", dpi=190); plt.close(fig)
-    from PIL import Image
-    Image.open("/tmp/_land.png").convert("RGB").save(ckt.ROOT / "content" / S / "fig" / f"{k}.webp", quality=84, method=6)
-lab(4, "The invented landscape with the station and the five towns. Brown and white places are hills.")(lambda k: land(Q, k))
+lab(4, "The first map: field of the station on Box Springs Mountain, computed by SPLAT!, on the real mountains. Behind the ridge, nobody hears you.")(picture(S, "lab4", "terra2", (0, 41, 1110, 880)))
 @lab(4, "Behind a mountain, the field is weak. More height at the station helps to look over it.", "b")
 def f(k):
     c = Ckt(U=.42); x = np.linspace(0, 13, 100); g = .3 + 2 * np.exp(-((x - 7) / 1.1) ** 2); c.poly([(0, -.4)] + list(zip(x, g)) + [(13, -.4)], fc="#e7dfcf", ec="#8a7a58"); L(c, (1, .3), (1, 4.6), lw=2.4)
@@ -74,4 +64,5 @@ def f(k):
     c = Ckt(U=.42); P_ = [("studio", 0, 0, 3), ("radio link", 3.5, 0, 0), ("transmitter", 7, 0, 1), ("filter", 10.5, 0, 4), ("cable", 10.5, -2.2, 4), ("antenna", 7, -2.2, 0), ("five towns", 3.5, -2.2, 3)]; [bx(c, x, y, 2.7, 1.1, t, m) for t, x, y, m in P_]
     for a, b in zip(P_, P_[1:]): d = (np.sign(b[1] - a[1]), np.sign(b[2] - a[2])); ar(c, (a[1] + 1.35 * d[0], a[2] + .55 * d[1]), (b[1] - 1.35 * d[0], b[2] - .55 * d[1]), RED if a[0] == "antenna" else INK)
     c.save(S, k)
+lab(9, "The four sites that you can rent, on the real mountains.", "b")(picture(S, "lab9b", "terra3", (0, 41, 1110, 880)))
 if __name__ == "__main__": go(S)

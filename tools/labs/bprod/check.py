@@ -41,25 +41,25 @@ def delivery(f):
     if abs(float(F["duration"]) - 4) > .1: bad(f"the length is {float(F['duration']):.2f} s, not 4 s")
     im = frames(f, 480, 270)[10:12].mean(0); side = im[:, :50].mean() + im[:, -50:].mean()
     if side > 12: bad("the old picture is 4:3 or was stretched: keep its form, and put black bars at the sides")
-    g = frames(f, 480, 540)[20].astype(int); comb = np.abs(2 * g[1:-1] - g[:-2] - g[2:]).mean()
-    if comb > 1.7: bad("combing: deinterlace before you change the size")
+    g = frames(f, 480, 540)[20].astype(int); comb = np.abs(np.diff(g, axis=0)).mean() / np.abs(g[2:] - g[:-2]).mean(); print(f"difference of neighbor lines: {comb:.2f}")
+    if comb > .85: bad("combing: deinterlace before you change the size")
 def audio(f):
     x = sound(f); r = sound(os.path.join(os.path.dirname(os.path.abspath(__file__)), "voice.flac")); level(f, peak=-1)
     if abs(len(x) - len(r)) > 14400: return bad(f"the length is {len(x) / 48000:.1f} s, not {len(r) / 48000:.1f} s")
     A = lambda y, a, b, F: abs(np.fft.rfft(y[int(a * 48000):int(b * 48000)] * np.hanning(int(b * 48000) - int(a * 48000))))[int(F * (int(b * 48000) - int(a * 48000)) / 48000) - 3:][:7].max() / (b - a) / 12000
     talk = np.sqrt(np.mean(x[int(1 * 48000):int(3 * 48000)] ** 2)); h = 20 * math.log10(max(A(x, 1, 3, 60), 1e-7) / talk); print(f"hum at 60 Hz: {h:.0f} dB against the voice")
     if h > -36: bad("the hum at 60 Hz is still there")
-    q = np.concatenate([x[int(a * 48000):int(b * 48000)] for a, b in ((3.62, 4.12), (13.4, 13.6), (18.05, 18.2))]); nz = 20 * math.log10(max(np.sqrt(np.mean(q ** 2)), 1e-7)); print(f"noise in the pauses: {nz:.0f} dBFS")
+    q = np.concatenate([x[int(a * 48000):int(b * 48000)] for a, b in ((5.3, 6.0), (12.2, 12.8), (21.2, 21.8))]); nz = 20 * math.log10(max(np.sqrt(np.mean(q ** 2)), 1e-7)); print(f"noise in the pauses: {nz:.0f} dBFS")
     if nz > -54: bad("the pauses are too noisy")
     for t in SPIKE:
         if np.abs(x[int((t - .03) * 48000):int((t + .03) * 48000)]).max() > .05: bad(f"the click at {t:.2f} s is still there")
     def e(y):
-        S = np.fft.rfft(y[:48000 * 28]); f_ = np.arange(len(S)) / 28; S[(f_ < 250) | (f_ > 4000)] = 0; y = np.fft.irfft(S)[:48000 * 28]
+        S = np.fft.rfft(y[:48000 * 25]); f_ = np.arange(len(S)) / 25; S[(f_ < 250) | (f_ > 4000)] = 0; y = np.fft.irfft(S)[:48000 * 25]
         for t in SPIKE: y[int((t - .05) * 48000):int((t + .05) * 48000)] = 0
         return np.sqrt(np.add.reduceat(y ** 2, np.arange(0, len(y), 2400)))
     E0 = e(r); k = max(np.corrcoef(e(np.roll(x, -n)), E0)[0, 1] for n in (0, 600, 1200, 1800, 2400, -600, -1200)); print(f"likeness with the original voice: {100 * k:.0f}%")
     if k < .93: bad("the voice was damaged or moved")
-SPIKE = (.25, 8.78, 18.3)
+SPIKE = (.25, 8.47, 16.7)
 def color(f):
     v = frames(f, 1280, 720, pix="yuv444p" if 0 else "rgb24")[5:15].mean(0) / 255; p = [v[100 + 310 * j:300 + 310 * j, 90 + 236 * i:240 + 236 * i].mean((0, 1)) * 255 for j in (0, 1) for i in range(5)]; n = ("black", "dark gray", "middle gray", "light gray", "white"); w = (16, 60, 128, 190, 235)
     for i in range(5):
@@ -67,6 +67,7 @@ def color(f):
         if max(p[i]) - min(p[i]) > 10: bad(f"{n[i]} is not neutral: R, G and B must be equal within 10")
         if abs(np.mean(p[i]) - w[i]) > 14: bad(f"{n[i]} is {np.mean(p[i]):.0f}, but {w[i]} is right")
     if p[5][0] - p[5][2] < 90 or p[7][2] - p[7][0] < 70: bad("the colors are too weak: did you turn the saturation down?")
+def skin(v): r, g, b = (v[..., i].astype(int) for i in range(3)); return float(((r > 55) & (r > b + 18) & (r >= g)).mean() * 100)
 def green(v): r, g, b = (v[..., i].astype(int) for i in range(3)); return ((g - np.maximum(r, b)) > 45).mean((1, 2)) * 100
 def key(f):
     F, v, a = video(f, *((1920, 1080) if probe(f)[1] and probe(f)[1]["width"] == 1920 else (1280, 720)), 30); V = frames(f, 320, 180)
@@ -75,8 +76,7 @@ def key(f):
     if g.max() > .6: bad("there is still green around or behind the person")
     m = V.mean(0); st = np.array([m[5:30, 5:60].mean((0, 1)), m[5:30, -60:-5].mean((0, 1))])
     if not (st[:, 2] > st[:, 0] + 60).all(): bad("the studio picture is not in the corners at the top")
-    face = V[:, 60:85, 145:175].mean((0, 1, 2))
-    if not (face[0] > 170 and face[0] > face[2] + 35): bad("the person is not in the middle, or the key took the face away")
+    if skin(V[:, 36:62, 150:172]) < 25: bad("the person is not in the middle, or the key took the face away")
     n = V.astype(int); l = n[len(n) // 2, 135:168, 20:300]; s = n[3, 135:168, 20:300]; d = np.abs(l - s).mean(); print(f"lower third: change of {d:.0f} between the start and the middle")
     if d < 25: bad("the name title must come in after the start (y = 75% to 93% of the picture)")
 def edit(f):
@@ -89,10 +89,15 @@ def edit(f):
             if abs(o) > 1: bad(f"shot {i + 1}: clip {'ABCDE'[cl - 1]} begins {abs(o)} frames too {'late' if o > 0 else 'early'} in the source")
         else: bad(f"shot {i + 1} (frames {t} to {t + n - 1}): clip {'ABCDE'[cl - 1]} is not there, or the cut is at another place")
         t += n
-    x = sound(f); hz = lambda t: (lambda s: np.argmax(np.abs(np.fft.rfft(s * np.hanning(len(s)), 48000))))(x[int(t * 48000):int(t * 48000) + 6000]) if len(x) > (t + .2) * 48000 else 0
-    if abs(hz(1) - 330) > 15: bad("shot 1 has not the sound of clip A")
-    if abs(hz(4.6) - 440) > 15: bad("the sound of shot 3 must begin 15 frames before its picture (at 4.5 s)")
-    if abs(hz(4.2) - 550) > 15: bad("before 4.5 s, the sound of clip C must play")
+    x = sound(f)
+    def like(t, clip, src, d=.4):
+        """is this piece of the edit the sound of this clip, at the right place (plus or minus 60 ms)?"""
+        a = x[int(t * 48000):int((t + d) * 48000)]; b = sound(os.path.join(os.path.dirname(os.path.abspath(__file__)), "media", f"clip_{clip}.mp4"))[int((src - .06) * 48000):int((src + d + .06) * 48000)]
+        if len(a) < d * 47000: return 0
+        n = len(b); c = np.fft.irfft(np.fft.rfft(b, 2 * n) * np.conj(np.fft.rfft(a, 2 * n)))[:n - len(a) + 1]; e = np.sqrt(np.convolve(b ** 2, np.ones(len(a)), "valid")[:len(c)] * (a ** 2).sum()); return float((c / np.maximum(e, 1e-9)).max())
+    if like(1, "A", 3) < .7: bad("shot 1 has not the sound of clip A")
+    if like(4.55, "B", 4.55) < .7: bad("the sound of shot 3 must begin 15 frames before its picture (at 4.5 s)")
+    if like(4.0, "C", 2.5) < .7: bad("before 4.5 s, the sound of clip C must play")
 def encode(f):
     F, v, a = video(f, 1280, 720, 30); ref = os.path.join(os.path.dirname(os.path.abspath(__file__)), "media", "sport.mp4"); br = float(F["size"]) * 8 / float(F["duration"]) / 1e6
     o = run(["ffmpeg", "-hide_banner", "-i", f, "-i", ref, "-lavfi", "ssim;[0:v][1:v]psnr", "-f", "null", "-"]).stderr.decode(errors="replace"); s = float((re.findall(r"All:([\d.]+)", o) or [0])[-1]); p = float((re.findall(r"average:([\d.]+)", o) or [0])[-1]); print(f"bit rate {br:.2f} Mbit/s, SSIM {s:.4f}, PSNR {p:.1f} dB")
@@ -101,7 +106,7 @@ def encode(f):
     if s < SSIM: bad(f"the SSIM must be {SSIM} or more")
     P = [float(q["pts_time"]) for q in json.loads(run(["ffprobe", "-v", "error", "-select_streams", "v", "-skip_frame", "nokey", "-show_entries", "frame=pts_time", "-of", "json", f]).stdout)["frames"]]
     if len(P) < 2 or max(np.diff(P + [6])) > 2.05: bad("a key frame is needed every 2 s or less (for changing the channel)")
-RATE, SSIM = 1.5, .920
+RATE, SSIM = 1.5, .930
 def playout(f):
     F, v, a = video(f, 1280, 720, 30); aac(a)
     if "mpegts" not in F["format_name"]: bad(f"the container is {F['format_name']}, not an MPEG transport stream (.ts)")
@@ -114,8 +119,8 @@ def playout(f):
             i, _ = loud(f, t + .3, d - .6)
             if abs(i + 23) > 1.2: bad(f"at {t} s: clip {'ABCDE'[cl - 1]} has {i:.1f} LUFS, not -23")
         t += d
-TEXT = ["Good evening. This is the news from the campus.", "The new broadcast studio opened today, after two years of work.", "Students built the control room, and every cable has a number.", "The first program goes on air on Monday, at seven in the evening.", "The weather: rain in the afternoon, and strong wind near the coast.", "That was the news. Thank you for watching, and good night."]
-SPEECH = [[0.6, 3.53], [4.23, 8.43], [9.13, 13.31], [14.01, 18.0], [18.7, 22.94], [23.64, 27.52]]
+TEXT = ["At the prow I carved the head, with open mouth and forked tongue thrust out.", "I painted the eyes red for anger.", "In the stern I curved the tail up almost as high as the head.", "There she sat on the rollers, as fair a ship as I ever saw.", "As our boat flashed down the rollers into the water, I made this song and sang it.", "A house smells of smoke, a ship smells of frolic."]
+SPEECH = [[0.62, 5.12], [6.17, 7.95], [9.0, 11.97], [13.02, 16.17], [17.22, 20.97], [22.02, 24.77]]
 def captions(f):
     s = open(f, encoding="utf-8-sig", errors="replace").read().replace("\r", ""); C = []; T = lambda x: (lambda h, m, z: int(h) * 3600 + int(m) * 60 + float(z.replace(",", ".")))(*x.split(":"))
     for m in re.finditer(r"(\d+:\d+:\d+[,.]\d+) --> (\d+:\d+:\d+[,.]\d+)[^\n]*\n((?:.+\n?)+)", s): C.append((T(m[1]), T(m[2]), [re.sub(r"<.*?>", "", l).strip() for l in m[3].strip().split("\n")]))
@@ -140,16 +145,17 @@ def captions(f):
             if c[1] < SPEECH[q][1] - .25: bad(f"the caption \"{c[2][-1][:20]}...\" ends before the voice")
 def program(f):
     F, v, a = video(f, 1920, 1080, 30); aac(a, 2); level(f); d = float(F["duration"])
-    if not 28 <= d <= 34: bad(f"the program has {d:.1f} s: 28 to 34 s are right")
+    if not 26 <= d <= 32: bad(f"the program has {d:.1f} s: 26 to 32 s are right")
     V = frames(f, 160, 90); g = green(V); c, _ = marks(f); y = V.mean((1, 2, 3)); B = lambda t: int(t * 30)
-    if g[:-5].max() > 1.2: bad(f"green pixels at {np.argmax(g) / 30:.1f} s: the key is not clean")
+    st = np.r_[g[:B(3.4)], g[B(22.5):B(24.5)]]
+    if st.max() > 1.2: bad(f"green pixels around the speaker ({st.max():.1f}% of the picture): the key is not clean")
     if (y[5:-15] < 12).any(): bad(f"a black picture at {(5 + np.argmax(y[5:-15] < 12)) / 30:.1f} s")
-    face = lambda n: (lambda q: q[0] > 165 and q[0] > q[2] + 30)(V[n, 30:42, 73:87].mean((0, 1)))
-    for t in (1.5, 3, 25, 27):
+    face = lambda n: skin(V[n, 18:31, 75:86]) > 25
+    for t in (1.5, 3, 23, 25):
         if B(t) >= len(V) or not face(B(t)): bad(f"at {t} s, the speaker must be in the studio")
-    s = c[B(4.4):B(23)]; n = set(s[s > 0]); L = np.diff(np.flatnonzero(np.diff(np.r_[-1, s, -1]) != 0))
-    if len(n) < 3: bad(f"between 4.4 and 23 s, {len(n)} different clips run: at least 3 are needed (leave the strip of blocks in the picture)")
-    if (s == 0).mean() > .5: bad("between 4.4 and 23 s, clips must run for most of the time")
+    s = c[B(4.4):B(21)]; n = set(s[s > 0]); L = np.diff(np.flatnonzero(np.diff(np.r_[-1, s, -1]) != 0))
+    if len(n) < 3: bad(f"between 4.4 and 21 s, {len(n)} different clips run: at least 3 are needed (leave the strip of blocks in the picture)")
+    if (s == 0).mean() > .5: bad("between 4.4 and 21 s, clips must run for most of the time")
     x = V[B(2.5)].astype(int)[68:84, 8:150]; z = V[2].astype(int)[68:84, 8:150]
     if np.abs(x - z).mean() < 18: bad("the name title of the speaker is missing at 2.5 s (it comes in after the start)")
     cp = os.path.splitext(f)[0] + ".srt"

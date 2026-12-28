@@ -1,0 +1,8 @@
+15.000 ; dielectric constant
+0.005 ; conductivity
+301.000 ; refractivity
+5800.000 ; MHz
+4 ; climate: desert
+1 ; vertical polarization
+0.50 ; situations
+0.90 ; time

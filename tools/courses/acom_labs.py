@@ -4,16 +4,16 @@ Z = ziplink("acom"); GR = ("GNU Radio", "https://wiki.gnuradio.org/index.php/Ins
 SETUP = r"""
 In this course you work with recordings of radio signals, with maps, and with measured data. The tools are free, and engineers really use them.
 
-**GNU Radio** (labs 1, 3 and the project): you connect blocks on the screen, and get a real receiver. **SPLAT!** (lab 2): planning of radio links over ground. **GNU Octave** (labs 4, 5, 8): calculation with files, almost the same language as MATLAB. **LibreOffice or Excel** (labs 6, 7).
+**GNU Radio** (labs 1, 3 and the project): you connect blocks on the screen, and get a real receiver. **SPLAT!** (lab 2): planning of radio links over real mountains, with a 3D view in the browser. **GNU Octave** (labs 4, 5, 8): calculation with files, almost the same language as MATLAB. **LibreOffice or Excel** (labs 6, 7).
 
-Ubuntu or WSL: `sudo apt install gnuradio octave splat gnuplot python3-numpy`. For Windows, GNU Radio also comes with the "radioconda" installer.
+Ubuntu or WSL: `sudo apt install gnuradio octave splat gnuplot python3-numpy multimon-ng sox`. For Windows, GNU Radio also comes with the "radioconda" installer.
 
-**Make the recordings first:** open a terminal in the folder and type `python3 make_iq.py`. It writes four files with together 80 MB. The files are made by calculation, so everybody has the same numbers.
+**Make the recordings first:** open a terminal in the folder and type `python3 make_iq.py`. It writes four files with together 80 MB. These files are made by calculation, so everybody has the same numbers. The folder `real` has recordings from real antennas: airplanes and satellites.
 
 The checks in the files print a **CODE** when your work is right.
 """
-lab(1, "What is on the air?", tool="GNU Radio", time="75 min", tested="Tested with GNU Radio 3.10.9, without a loudspeaker", links=[Z, GR],
-goal="Look at 480 kHz of the radio band in a recording, find four signals, and build a receiver for the weakest one. It sends a number to you.",
+lab(1, "What is on the air?", tool="GNU Radio, Octave", files=(lambda D: {"planes.m": (D / "planes.m").read_text()})(ROOT / "tools/labs/acom"), time="2 hours", tested="Tested with GNU Radio 3.10.9, without a loudspeaker, and Octave 8.4", links=[Z, GR],
+goal="Look at 480 kHz of the radio band in a recording, find four signals, and build a receiver for the weakest one. It sends a number to you. Then receive **a real airplane** from a real recording.",
 hand=r"""
 An FM signal has a deviation of 5 kHz and an audio of up to 1.5 kHz.
 $ B=2(\Delta f+f_m)
@@ -27,7 +27,11 @@ steps="""
 6. Connect it with an **Audio Sink** (48000) and a **QT GUI Frequency Sink** (type Float, bandwidth 48000).
 7. You hear four pairs of tones, as on a telephone. Read both frequencies of each pair in the spectrum.
 8. Find the four digits with the table: rows 697, 770, 852, 941 Hz, columns 1209, 1336, 1477 Hz.
-9. Now receive the strong signal at −150 kHz. What changes in your flowgraph?""",
+9. Now receive the strong signal at −150 kHz. What changes in your flowgraph?
+10. **Real airplanes.** The file `real/planes.bin` comes from an antenna on a roof: 0.18 seconds of 1090 MHz. Each plane sends its name, place, height and speed as short pulses (ADS-B). Open `planes.m`, and run it: `octave planes.m`. It finds no message.
+11. Your work 1: the size of each sample, from I **and** Q. Your work 2: the preamble has pulses at the samples 0, 2, 7 and 9, and gaps between them. Your work 3: a bit is 1 when its first half is higher than its second half.
+12. Now read the name, the place and the height of the plane. Put the place into a map: which island is it?
+13. The height falls by 4250 ft in 0.18 seconds. No plane can do this. What did the person who made the file do?""",
 checks=r"""
 num :: The four digits (one number) :: 5926 :: 0 ::  :: 770+1336, 852+1477, 697+1336, 770+1477. :: 1 2 3 are in the row 697 Hz.
 num :: Frequency of the weakest signal, from the center :: 62.5 :: 1.5 :: kHz :: The FM signal with the tones. :: Right half of the spectrum.
@@ -35,42 +39,51 @@ num :: Bandwidth of the hand example :: 13 :: 1 :: kHz :: 2 · (5 + 1.5). :: Car
 num :: Sample rate after the filter :: 48 :: 0 :: kHz :: 480/10. :: Complex samples: you can show ±24 kHz.
 mc :: What is the signal at 170 kHz? :: AM: a carrier with two lines at 1 kHz distance :: FM with music :: Only noise :: A data signal :: Two sidebands.
 mc :: You forget the filter and only shift the frequency. Then you keep each tenth sample. What happens? :: All other signals fold into your 48 kHz :: Nothing :: The tone is higher :: The level grows by 10 :: Aliasing: filter first.
+num :: The CODE of planes.m :: 7321 :: 0 ::  :: More than 100 messages with a good CRC. :: octave planes.m, after your three changes.
+num :: Number in the flight name (AMC…) :: 421 :: 0 ::  :: AMC421: a flight of Air Malta near Sicily. :: Line "plane".
+mc :: The CRC has 24 bits. What is it for? :: A message with one wrong bit is thrown away, so you never see a plane at a wrong place :: It hides the name of the plane :: It makes the signal louder :: It gives the time :: Error detection.
 """, fixes="""
 "firdes is not defined" :: Add the Import block, or use a Low-pass Filter Taps block.
 The window is empty :: `band.iq` is not in the folder where you started GNU Radio. Write the full path into the File Source.
 No sound :: In WSL, the sound can be missing. Read the tones in the spectrum. The device name can stay empty.
-""", sol="File Source, Throttle, Frequency Xlating FIR Filter (62500 Hz, decimation 10), NBFM Receive, Multiply Const 0.4, Audio Sink.\nThe finished flowgraph is tools/labs/acom/solutions/band.grc in the repository.", more="With an RTL-SDR stick (about 2,000 pesos), replace the File Source by the RTL-SDR Source, and listen to a real FM station.")
+Thousands of preambles, but no good CRC :: Look at all six gaps in "your work 2", and compare the two halves of a bit with each other, not with a fixed number.
+""", sol="File Source, Throttle, Frequency Xlating FIR Filter (62500 Hz, decimation 10), NBFM Receive, Multiply Const 0.4, Audio Sink.\nThe finished flowgraph is tools/labs/acom/solutions/band.grc in the repository.\n\nplanes.m:\nm = sqrt(I .^ 2 + Q .^ 2);\nlo = max([m(i+1), m(i+3), m(i+4), m(i+5), m(i+6), m(i+8)], [], 2);\nb = (m(s + 16 + 2*k) > m(s + 17 + 2*k))';", more="With an RTL-SDR stick (about 2,000 pesos), replace the File Source by the RTL-SDR Source, and listen to a real FM station.")
 
-lab(2, "A link over a mountain ridge", tool="SPLAT!", time="75 min", tested="Tested with SPLAT! 1.4.2. Radio Mobile is not tested", links=[Z, SP, RM],
-goal="Plan a 5.8 GHz link between a hill and a school with a terrain model. The direct way is blocked, so find a place for a relay.",
+lab(2, "A link over a mountain ridge", tool="SPLAT!", time="90 min", tested="Tested with SPLAT! 1.4.2. Radio Mobile is not tested", links=[Z, SP, RM],
+goal="Plan a 5.8 GHz link over **real mountains**: from Redlands in California up to Big Bear Lake, with the heights that the Space Shuttle measured. The direct way is blocked, so find a place for a relay.",
 hand=r"""
-Transmitter 27 dBm, two dishes with 30 dBi, 1 dB of cable loss at each end. The distance is 35.6 km.
+Transmitter 27 dBm, two dishes with 30 dBi, 1 dB of cable loss at each end. The distance is 33.3 km.
 $ L_0&=92.45+20\log_{10}d+20\log_{10}f
 $ P_r&=P_t+2G-2L_c-L
 Compute the free-space loss, and the received level without obstacles. The receiver needs −75 dBm. How large is the margin?""",
 steps="""
-1. In the folder `splat`: `python3 make_map.py` writes a map with an invented landscape.
-2. Look at `hill.qth` and `school.qth`: name, latitude, longitude, height of the antenna. SPLAT! counts the longitude to the west: 238.7 is 121.3° E.
-3. `splat -t hill.qth -r school.qth -metric -d . -p profile.png`. Open the picture, and read `HILL-to-SCHOOL.txt`.
-4. Compare the free-space loss with your calculation, and with the loss of the terrain model.
-5. How high must the antenna at the school be, so that 60% of the first Fresnel zone is free? Would you build this?
-6. Find a relay on the ridge: write `relay.qth` with 14.5220, 238.5760 and 30 meters. Copy `hill.lrp` to `relay.lrp`.
-7. Compute both parts: HILL to RELAY, and RELAY to SCHOOL.
-8. Compute the received level at the end of each part. Is the margin now at least 20 dB?
-9. Do the same for two real places near you: in Radio Mobile Online (free account, amateur frequencies only: take the nearest one), or with SRTM data (`srtm2sdf`) in SPLAT!.""",
+1. In the folder `splat`: `python3 terra.py map` writes the map of the San Bernardino Mountains for SPLAT!. The heights are real: 132 to 3492 m.
+2. Look at `redlands.qth` and `bigbear.qth`: name, latitude, longitude, height of the antenna. SPLAT! counts the longitude to the west.
+3. `splat -t redlands.qth -r bigbear.qth -metric -d . -p profile.png`. Open the picture, and read `REDLANDS-to-BIGBEAR.txt`.
+4. Now look at it: `python3 terra.py show redlands.qth bigbear.qth`. The page shows the mountains in 3D. The red part of the ray is inside the rock.
+5. Compare the free-space loss with your calculation, and with the loss of the terrain model.
+6. How high must the antenna in Big Bear be, so that 60% of the first Fresnel zone is free? Would you build this?
+7. Find a relay. Turn the map, and click on the ridges: the page gives you the place and the height in the form of a `.qth` file. The first good idea is Keller Peak (34.1968, 117.0498). Why does it fail?
+8. Write your place into `relay.qth` (name RELAY, mast 40 m at most). The file `relay.lrp` is ready. Then `python3 terra.py show redlands.qth relay.qth bigbear.qth`.
+9. Test the whole chain: `python3 terra.py check redlands.qth relay.qth bigbear.qth`. Each part needs a margin of 20 dB, and 60% of its Fresnel zone free.
+10. The second part of the chain is short, and its level is very high. What do you change there?
+11. Do the same for two real places near you: `README.md` shows how to load the tile of your province.""",
 checks=r"""
-num :: Free-space loss of the direct way :: 138.8 :: 0.2 :: dB :: 92.45 + 31.0 + 15.3. :: SPLAT! writes the same number.
-rng :: Loss of the direct way in the terrain model :: 205 :: 217 :: dB :: About 211 dB: 72 dB more than in free space. :: "ITWOM Version 3.0 path loss".
-num :: Antenna height at the school for 60% of the Fresnel zone :: 124.7 :: 1.5 :: m :: This tower costs more than a relay. :: Last lines of the report.
-rng :: Loss from HILL to RELAY :: 131 :: 136 :: dB :: About 133.7 dB: line of sight. :: The second report.
-rng :: Received level at the school from the relay :: -52 :: -46 :: dBm :: 27 + 60 − 2 − 133.8 = −48.8. :: Use the loss of the second part.
-num :: Compass direction from HILL to RELAY :: 44.5 :: 1 :: degrees :: To point the dish. :: "Azimuth to RELAY".
+num :: Free-space loss of the direct way :: 138.2 :: 0.2 :: dB :: 92.45 + 30.5 + 15.3. :: SPLAT! writes the same number.
+rng :: Loss of the direct way in the terrain model :: 221 :: 233 :: dB :: About 227 dB: 89 dB more than in free space. :: "ITWOM Version 3.0 path loss".
+num :: Antenna height in Big Bear for 60% of the Fresnel zone :: 906.8 :: 1.5 :: m :: Higher than any building. A relay is cheaper. :: Last lines of the report.
+rng :: Loss from REDLANDS to a relay at 34.2229, 116.8929 :: 136 :: 141 :: dB :: About 138.2 dB: line of sight. This is Snow Summit, a real ski mountain with a road and power. :: The second report.
+rng :: Received level in Big Bear from this relay :: -34 :: -28 :: dBm :: 27 + 60 − 2 − 116.2 = −31.2. :: Use the loss of the second part.
+num :: Compass direction from REDLANDS to this relay :: 55.0 :: 1 :: degrees :: To point the dish. :: "Azimuth".
 mc :: The path is free, but the margin falls to 5 dB each night in the hot season. What is the usual reason? :: Layers in the air bend the ray, or give a second way (multipath) :: The dish is colder :: The hill grows :: The transmitter sleeps :: Use space or frequency diversity.
+num :: The CODE of your chain :: 6417 :: 0 ::  :: Both parts are free, and have 20 dB of margin. :: python3 terra.py check redlands.qth relay.qth bigbear.qth
+mc :: Why does Keller Peak fail as a relay? :: Redlands sees it, but a ridge stands between it and Big Bear :: It is too low :: It is too far from Redlands :: SPLAT! has no map there :: Look at the second part of the chain.
 """, fixes="""
 "Longley-Rice parameters file not found" :: Each transmitter needs a file with the same name: `relay.lrp`.
-The profile is flat at 0 m :: SPLAT! does not find the map. Use `-d .` in the folder with the `.sdf` file.
-SPLAT! does not stop :: This happens here with a few points at the edge of a hill (for example 14.5200, 238.5750). Stop it with Ctrl+C, and move the point a little.
-""", sol="relay.qth:\nRELAY\n14.5220\n238.5760\n30 meters\n\nHILL to RELAY 19.0 km, about 133.7 dB. RELAY to SCHOOL 16.6 km, about 133.8 dB.", more="Draw a coverage map of the hill: `splat -t hill.qth -L 10 -metric -d . -o map`.")
+The profile is flat at 0 m :: SPLAT! does not find the map. Run `python3 terra.py map` first, and use `-d .` in the same folder.
+SPLAT! does not stop :: This happens with a few points (for example 34.1085, 117.2890). Stop it with Ctrl+C, and move the point by 0.002°.
+The page stays empty :: The browser needs WebGL. In WSL, copy the address into the browser of Windows.
+""", sol="relay.qth:\nRELAY\n34.2229\n116.8929\n30 meters\n\nREDLANDS to RELAY 32.5 km, about 138.2 dB, −53.2 dBm. RELAY to BIGBEAR 2.5 km, about 116.2 dB, −31.2 dBm: smaller dishes or less power are enough there.", more="Draw a coverage map of your relay at 433 MHz: change the frequency in `relay.lrp`, add a last line with the ERP in W, then `python3 terra.py cover relay.qth`.")
 
 lab(3, "Send bits through noise", tool="GNU Radio, Octave", time="60 min", tested="Tested with GNU Radio 3.10.9 and Octave 8.4", links=[Z, GR, OC],
 goal="Measure the bit error rate of QPSK and 16-QAM in a running flowgraph, and compare it with the theory.",
@@ -126,7 +139,7 @@ The SINR is above 50 dB :: The interference is missing, or the noise has no band
 "nonconformant arguments" :: rx has one column for each site. Use `.*` with the row `use(2:end)'`, and sum over dimension 2.
 """, sol="other = sum(w(:, 2:end) .* use(2:end)', 2);\ns = 10 * log10(own ./ (other + n));\nL = 128.1 + 37.6 * log10(d);\nN = -174 + 10 * log10(Bw) + NF;", more="Give each site three sector antennas, and compute the map again.")
 
-lab(5, "Track a satellite by its Doppler shift", tool="GNU Octave", time="75 min", tested="Tested with Octave 8.4", links=[Z, OC, ("Gpredict", "https://oz9aec.dk/gpredict/")],
+lab(5, "Track a satellite by its Doppler shift", tool="GNU Octave", time="90 min", tested="Tested with Octave 8.4 and multimon-ng 1.3", links=[Z, OC, ("Gpredict", "https://oz9aec.dk/gpredict/")],
 goal="A satellite sends a tone at 437 MHz and flies over you. Find out from the recording when it was nearest, and how far away.",
 hand=r"""
 The satellite moves with 7,500 m/s.
@@ -142,7 +155,9 @@ steps="""
 6. The nearest point is where the shift is 0. The distance follows from the slope.
 7. `octave pass.m` must print the CODE.
 8. Open `pass.iq` also in GNU Radio (File Source, sample rate 24000, waterfall). You see the same curve.
-9. Install Gpredict, load the amateur satellites, and find the next pass over your home. Which one could you hear with a hand-held receiver?""",
+9. Install Gpredict, load the amateur satellites, and find the next pass over your home. Which one could you hear with a hand-held receiver?
+10. **A real satellite.** `real/irazu.wav` is the signal of Irazú, the first satellite of Central America, as an FM receiver heard it. Listen to it: it sounds like noise, but it has 9600 bits each second. Type `multimon-ng -t wav -a FSK9600 real/irazu.wav` (first `sudo apt install multimon-ng sox`).
+11. You see the call signs, and the telemetry: time, voltages (G), currents, temperatures. Read them. Then do the same with `real/tigrisat.wav`: which text does this satellite send?""",
 checks=r"""
 num :: The CODE :: 9035 :: 0 ::  :: Time and distance are right. :: octave pass.m.
 num :: Largest possible shift :: 10.9 :: 1 :: kHz :: 437 MHz · 7500/3 · 10⁸. :: Only when it flies directly to you.
@@ -150,6 +165,8 @@ num :: Slope for 1,000 km :: 82 :: 1.5 :: Hz/s :: 437·10⁶ · 7500²/(3·10⁸
 rng :: Nearest distance in the recording :: 620 :: 665 :: km :: 640 km. :: From the slope of about −127 Hz/s.
 mc :: At the first second, the tone is higher than 437 MHz. What does this mean? :: The satellite comes nearer :: It goes away :: It is broken :: It stands still :: Waves are pushed together.
 mc :: Your receiver has a filter of 3 kHz. What do you need? :: A correction of the frequency during the pass :: A larger dish only :: More power :: Nothing :: ±10 kHz is much more than 3 kHz.
+num :: First of the two voltages of Irazú (after the letter G) :: 12.80 :: 0.2 :: V :: G12.80/13.20. :: Output of multimon-ng.
+mc :: The clock of Irazú says 01-01-1970. What does this tell you? :: Its computer has started again, and nobody has set the clock yet :: The satellite is from 1970 :: The receiver is wrong :: It flies back in time :: 1970 is the zero of computer time.
 """, fixes="""
 The curve jumps between −12000 and 12000 :: `fftshift` is missing, or the index is not changed into a frequency: `i - 1 - fs / 2`.
 The distance is a little wrong :: Use only the straight part, for example |f| < 1500 Hz.
@@ -267,7 +284,7 @@ steps="""
 9. **Bits:** Unpack K Bits (2), then File Sink `bits.bin`. Switch off "Repeat" in the File Source.
 10. `python3 read_packets.py bits.bin` shows the messages. Count the good packets.
 11. Take out one block after the other (filter, Costas Loop), and note what happens. This is the best part of your report.
-12. **Link:** the station is at HILL of Lab 2, your house at the relay place. Choose power and antennas at 433 MHz (allowed power: look at the NTC rules), and prove a margin of 20 dB with SPLAT!.
+12. **Link:** the station is on the relay mountain of Lab 2, your house in Redlands. Choose power and antennas at 433 MHz (allowed power: look at the NTC rules), and prove a margin of 20 dB with SPLAT!.
 13. Report: block diagram, pictures before and after the receiver, table with step 11, link calculation, two improvements.""",
 checks=r"""
 num :: The CODE in the messages :: 7743 :: 0 ::  :: The third message. :: read_packets.py.
@@ -282,4 +299,4 @@ mc :: After the Costas Loop, the picture can be turned by 90°. Why do you still
 Sync words, but CRC errors :: Too many bit errors: gain, filter (roll-off, symbol rate), or loop bandwidth.
 `bits.bin` is empty :: Wait until the recording is finished, and use "Unbuffered: On".
 """, sol="File Source (no repeat), Throttle, Multiply Const 5, Root Raised Cosine Filter (88 taps, 0.35), Symbol Sync (Gardner, 8), Costas Loop (0.0628, order 4), Constellation Decoder (QPSK), Map [2, 3, 1, 0], Differential Decoder (4), Map [0, 1, 3, 2], Unpack K Bits (2), File Sink.\n\nThe finished flowgraph is tools/labs/acom/solutions/packet.grc in the repository. Open it only after your own try.", more="Build the transmitter too, and send your own message through the air with two SDR boards or, for a test, through a cable with 40 dB of attenuation.")
-if __name__ == "__main__": write("acom", SETUP); pack("acom")
+if __name__ == "__main__": write("acom", SETUP); pack("acom", shared={"splat": "terra"})

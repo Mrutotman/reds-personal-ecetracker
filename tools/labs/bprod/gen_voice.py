@@ -1,12 +1,13 @@
-"""voice.flac: a computer voice (espeak-ng) with hum, noise, clicks and a low level; news.txt; speech times for the captions"""
-import numpy as np, subprocess, wave, json, os
-r=np.random.default_rng(363); fs=48000
-S=["Good evening. This is the news from the campus.","The new broadcast studio opened today, after two years of work.","Students built the control room, and every cable has a number.","The first program goes on air on Monday, at seven in the evening.","The weather: rain in the afternoon, and strong wind near the coast.","That was the news. Thank you for watching, and good night."]
-out=[];t=.6;T=[]; x=np.zeros(int(fs*32))
-for s in S:
-    subprocess.run(["espeak-ng","-v","en-us","-s","150","-w","/tmp/v.wav",s],check=True); w=wave.open("/tmp/v.wav"); a=np.frombuffer(w.readframes(w.getnframes()),"<i2")/32768; f=w.getframerate(); a=a[np.abs(a)>-1]; nz=np.where(abs(a)>.01)[0]; a=a[nz[0]:nz[-1]]; n=int(len(a)*fs/f); a=np.interp(np.arange(n)*f/fs,np.arange(len(a)),a); i=int(t*fs); x[i:i+n]+=a; T.append([round(t,2),round(t+n/fs,2)]); t+=n/fs+.7
-N=int((t+.3)*fs); x=x[:N]; tt=np.arange(N)/fs; x=x/np.abs(x).max()*.10; np.save('/tmp/voice_clean.npy',x)
-y=x+.012*np.sin(2*np.pi*60*tt)+.004*np.sin(2*np.pi*180*tt)+r.normal(size=N)*.0009
-for c in (.25,T[1][1]+.35,T[3][1]+.3): i=int(c*fs); y[i:i+40]+=.5*np.exp(-np.arange(40)/8)*np.sign(r.normal())
-y=np.clip(y,-1,1); w=wave.open('/tmp/voice.wav','wb'); w.setparams((1,2,fs,0,'NONE','')); w.writeframes((y*32767).astype('<i2').tobytes()); w.close(); subprocess.run("ffmpeg -y -loglevel error -i /tmp/voice.wav voice.flac",shell=True,check=True); print(T,N/fs, os.path.getsize('voice.flac'))
-open('news.txt','w').write("\n".join(S)+"\n"); json.dump(T,open('/tmp/speech.json','w'))
+"""voice.flac: a real voice (LibriSpeech, speaker 5142, "Viking Tales" by Jennie Hall, CC BY 4.0) with added hum, noise, clicks and a low level; news.txt; speech times"""
+import numpy as np, subprocess, json, os, sys
+D=sys.argv[1]; r=np.random.default_rng(363); fs=48000
+S=[("0007","At the prow I carved the head, with open mouth and forked tongue thrust out."),("0008","I painted the eyes red for anger."),("0010","In the stern I curved the tail up almost as high as the head."),("0011","There she sat on the rollers, as fair a ship as I ever saw."),("0015","As our boat flashed down the rollers into the water, I made this song and sang it."),("0020","A house smells of smoke, a ship smells of frolic.")]
+t=.6;T=[]; x=np.zeros(int(fs*40)); mid=lambda i:(T[i][1]+T[i+1][0])/2
+for n,s in S:
+    a=np.frombuffer(subprocess.run(["ffmpeg","-v","error","-i",f"{D}/5142-33396-{n}.wav","-ar",str(fs),"-ac","1","-f","f32le","-"],capture_output=True).stdout,np.float32); e=np.convolve(a**2,np.ones(960)/960,"same")**.5; nz=np.where(e>.012*e.max()/.12)[0]; nz=np.where(e>.05*e.max())[0]; a=a[max(0,nz[0]-960):nz[-1]+1440].copy(); f=np.linspace(0,1,480); a[:480]*=f; a[-480:]*=f[::-1]
+    i=int(round(t*fs)); x[i:i+len(a)]+=a; T.append([round(t+.02,2),round(t+len(a)/fs-.03,2)]); t+=len(a)/fs+1.0
+N=int((t-1.0+.6)*fs); x=x[:N]; tt=np.arange(N)/fs; x=x/np.abs(x).max()*.10; np.save('/tmp/voice_clean.npy',x)
+y=x+.012*np.sin(2*np.pi*60*tt)+.004*np.sin(2*np.pi*180*tt)+r.normal(size=N)*.0009; C=(.25,round(mid(1),2),round(mid(3),2))
+for c in C: i=int(c*fs); y[i:i+40]+=.5*np.exp(-np.arange(40)/8)*np.sign(r.normal())
+np.clip(y,-1,1).astype('<f4').tofile('/tmp/voice.f32'); subprocess.run(f"ffmpeg -y -loglevel error -f f32le -ar {fs} -ac 1 -i /tmp/voice.f32 -sample_fmt s16 voice.flac",shell=True,check=True); x.astype('<f4').tofile('/tmp/clean.f32'); subprocess.run(f"ffmpeg -y -loglevel error -f f32le -ar {fs} -ac 1 -i /tmp/clean.f32 -af volume=14dB /tmp/clean.wav",shell=True,check=True)
+print("SPEECH",T,"SPIKE",C,"len",N/fs,os.path.getsize('voice.flac')); open('news.txt','w').write("\n".join(s for _,s in S)+"\n"); json.dump(dict(T=T,S=[s for _,s in S]),open('/tmp/speech.json','w'))

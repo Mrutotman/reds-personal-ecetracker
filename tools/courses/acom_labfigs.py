@@ -8,7 +8,12 @@ def f(k):
     c = Ckt(U=.42); x = np.linspace(0, 13, 120); g = .4 + 2.6 * np.exp(-((x - .6) / 1.3) ** 2) + 3.1 * np.exp(-((x - 7.2) / 1) ** 2) + .15 * np.sin(x * 3); c.poly([(0, -.4)] + list(zip(x, g)) + [(13, -.4)], fc="#e7dfcf", ec="#8a7a58")
     A, B = (.8, 3.6), (12.4, 1.3); [L(c, (a, b), (a, b - .9), lw=2.2) for a, b in (A, B)]; L(c, A, B, c=RED, ls="--"); t = np.linspace(0, 2 * pi, 80); an = math.atan2(B[1] - A[1], B[0] - A[0]); a = math.dist(A, B) / 2; m = ((A[0] + B[0]) / 2, (A[1] + B[1]) / 2); c.plot(m[0] + a * np.cos(t) * math.cos(an) - .6 * np.sin(t) * math.sin(an), m[1] + a * np.cos(t) * math.sin(an) + .6 * np.sin(t) * math.cos(an), c=ORANGE, lw=1.2, ls="--")
     R = (7.2, 4.6); L(c, R, (7.2, 3.5), lw=2.2); L(c, A, R, c=GREEN, lw=2); L(c, R, B, c=GREEN, lw=2); c.txt((7.2, 4.8), "relay", c=GREEN); c.txt((.9, 4), "hill", ha="left"); c.txt((12.6, 1.5), "school", ha="left"); c.save(S, k)
-lab(2, "The terrain profile that SPLAT! draws. The ground between both places is not flat.", "b")(picture(S, "lab2b", "profile"))
+lab(2, "The direct way in the 3D view of terra.py: real heights of the San Bernardino Mountains. The red part of the ray is inside the rock. The profile below shows how much.", "b")(picture(S, "lab2b", "terra1", (0, 41, 1110, 880)))
+@lab(1, "The start of one real message from planes.bin. Four pulses say: here begins an airplane. Then each bit has two halves.", "b2")
+def f(k):
+    r = np.fromfile(ckt.ROOT / "tools/labs/acom/real/planes.bin", np.uint8).astype(float) - 127.5; m = np.hypot(r[::2], r[1::2]); a = 42070; fig, A = plot(6.2, 2.4, "time in µs", "size of the signal"); y = m[a - 6:a + 40]; x = (np.arange(len(y)) - 6) / 2; A.step(x, y, where="post", c=BLUE, lw=1.6); A.fill_between(x, y, step="post", color=BLUE, alpha=.15)
+    for i in (0, 2, 7, 9): A.annotate("", (i / 2 + .25, y.max() * 1.02), (i / 2 + .25, y.max() * 1.2), arrowprops=dict(arrowstyle="->", color=RED))
+    A.axvline(8, c=GREEN, ls="--", lw=1.2); A.text(2.2, y.max() * 1.24, "preamble", color=RED, ha="center", fontsize=10.5); A.text(12, y.max() * 1.1, "bits, 1 µs each", color=GREEN, ha="center", fontsize=10.5); A.set_ylim(0, y.max() * 1.4); fig.tight_layout(); figkit.save(fig, S, k)
 lab(3, "The start file ber.grc: random bits, constellation, noise, decision, comparison.")(picture(S, "lab3", "grc_ber"))
 @lab(3, "The received symbols of both modulations with the same signal power and noise. The dashed lines are the decision limits.", "b")
 def f(k):

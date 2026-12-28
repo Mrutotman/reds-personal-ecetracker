@@ -2,7 +2,7 @@
 0.005 ; conductivity
 301.000 ; refractivity of the air
 98.000 ; MHz
-1 ; climate: equatorial
+4 ; climate: desert
 0 ; horizontal polarization
 0.50 ; situations
 0.50 ; time

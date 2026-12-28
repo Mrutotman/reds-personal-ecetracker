@@ -19,7 +19,7 @@ def f(k):
             for j in range(4): w = 1 if o == 0 else 2; h = 2 if o > 9 else 1; (i % w == 0 and j % h == 0) and c.box(o + i * .9 + .04, -j * .9 - (h - 1) * .9 + .04, w * .9 - .08, h * .9 - .08, None, fc=F[2][0], ec=ORANGE, r=0); c.circ((o + i * .9 + .45, -j * .9 + .45), .13, fc=INK)
         c.txt((o + 1.8, -3.2), t, bold=True)
     c.save(S, k)
-lab(2, "The recording voice.flac in Audacity: quiet, with hum, noise and three clicks.")(picture(S, "lab2", "aud1"))
+lab(2, "The recording voice.flac in Audacity: a real voice, quiet, with hum, noise and three clicks.")(picture(S, "lab2", "aud1"))
 @lab(2, "The order of the repair. The loudness always comes last.", "b")
 def f(k):
     c = Ckt(U=.42); P_ = [("clicks\nout", 1), ("high-pass,\nnotch", 0), ("noise\nreduction", 4), ("compressor", 2), ("loudness", 3)]; flowrow(c, [(t, m, None) for t, m in P_], w=2.5, g=.5, h=1.3); c.save(S, k)
@@ -27,13 +27,14 @@ lab(3, "The start picture chart.mp4: the five fields in the upper row should be 
 @lab(3, "The parade of the start picture. In the upper row of the chart, red, green and blue must become equal.", "b")
 def f(k):
     from PIL import Image
-    im = np.asarray(Image.open(f"{SHOTS}/bp_chart.png").convert("RGB")).astype(float); up = im[60:150]; fig, A = plot(5.6, 2.5, "", "level", 3)
+    im = np.asarray(Image.open(f"{SHOTS}/bp_chart.png").convert("RGB")).astype(float); up = im[100:200, 60:1220]; fig, A = plot(5.6, 2.5, "", "level", 3)
     for i, a in enumerate(A): q = up[::9, ::4, i]; x = np.tile(np.arange(q.shape[1]), q.shape[0]); a.plot(x, q.ravel() / 2.55, ".", ms=1.6, c=("#d33", "#2a2", "#36c")[i]); a.set_ylim(0, 100); a.set_xticks([]); a.set_title(("red", "green", "blue")[i], fontsize=11); i and a.set_yticklabels([])
     fig.tight_layout(); figkit.save(fig, S, k)
+lab(3, "scene.mp4 from the same camera. Your correction must also bring the skin and the shirt back.", "b2")(picture(S, "lab3b2", "bp_scene"))
 @lab(4, "The studio from above. The green wall gets its own even light, and the person stands far away from it.")
 def f(k):
     c = Ckt(U=.42); c.poly([(0, 6), (9, 6), (9, 6.35), (0, 6.35)], fc="#3cb043"); c.txt((4.5, 6.75), "green wall", c=GREEN); c.circ((4.5, 3), .42, fc=F[2][0], ec=INK); c.txt((5.1, 3), "person", ha="left", fs=10.5); bx(c, 4.5, -.6, 1.8, .8, "camera", 4, 10); [bx(c, x, 4.9, 1.1, .5, "light", 3, 9.5) for x in (.2, 8.8)]; ar(c, (.6, 5.2), (2.6, 5.95), GREEN); ar(c, (8.4, 5.2), (6.4, 5.95), GREEN); bx(c, 1, .6, 1.4, .6, "key", 2, 10.5); bx(c, 8, .6, 1.4, .6, "fill", 2, 10.5); ar(c, (1.5, .95), (4.1, 2.7), ORANGE); ar(c, (7.5, .95), (4.9, 2.7), ORANGE); c.arrow((2.9, 3.05), (2.9, 5.95), c="#555", lw=1.1, both=True); c.txt((2.7, 4), "far", ha="right", fs=10.5); c.save(S, k)
-lab(4, "The finished scene in OBS Studio: studio picture, keyed person, and name title.", "b")(picture(S, "lab4b", "obs"))
+lab(4, "The scene in OBS Studio with a first try of the key: folds, corners and edges are still green.", "b")(picture(S, "lab4b", "obs2", (0, 0, 1080, 728)))
 @lab(5, "How a timeline works. Shot 3 is a J-cut: its sound starts before its picture.")
 def f(k):
     c = Ckt(U=.42); 
@@ -46,7 +47,8 @@ def f(k):
     for i in range(12): on = 3 <= i < 9; c.box(i * 1.05, 0, .98, .8, str(i + 10), fc=F[3][0] if on else "white", ec=GREEN if on else "#bbb", fs=10.5, r=0)
     for i, t in ((3, "In = 13"), (9, "Out = 19")): ar(c, (i * 1.05 + .5, 1.6), (i * 1.05 + .5, .85), RED); c.txt((i * 1.05 + .5, 1.9), t, c=RED)
     c.txt((6.3, -.4), "19 − 13 = 6 frames", c=GREEN); c.save(S, k)
-lab(6, "One frame of sport.mp4. The left part has film grain, and grain costs many bits.")(picture(S, "lab6", "bp_sport"))
+lab(5, "The clips A to E with name, time code, and the strip that check.py reads. Film: Big Buck Bunny, © Blender Foundation, CC BY 3.0.", "b2")(picture(S, "lab5b2", "bp_clips"))
+lab(6, "One frame of sport.mp4. The camera moves fast, and grain costs many bits. Film: Big Buck Bunny, © Blender Foundation, CC BY 3.0.")(picture(S, "lab6", "bp_sport"))
 @lab(6, "I frames are whole pictures and large. P and B frames only hold changes. A player can start only at an I frame.", "b")
 def f(k):
     c = Ckt(U=.42); c.txt((0, 3.4), "size of the frames", ha="left", fs=10.5)

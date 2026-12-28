@@ -14,7 +14,7 @@
 "2": [
 {
 "src": "../../content/bprod/fig/lab2.webp",
-"cap": "The recording voice.flac in Audacity: quiet, with hum, noise and three clicks.",
+"cap": "The recording voice.flac in Audacity: a real voice, quiet, with hum, noise and three clicks.",
 "pos": "a"
 },
 {
@@ -33,6 +33,11 @@
 "src": "../../content/bprod/fig/lab3b.svg",
 "cap": "The parade of the start picture. In the upper row of the chart, red, green and blue must become equal.",
 "pos": "b"
+},
+{
+"src": "../../content/bprod/fig/lab3b2.webp",
+"cap": "scene.mp4 from the same camera. Your correction must also bring the skin and the shirt back.",
+"pos": "b"
 }
 ],
 "4": [
@@ -43,7 +48,7 @@
 },
 {
 "src": "../../content/bprod/fig/lab4b.webp",
-"cap": "The finished scene in OBS Studio: studio picture, keyed person, and name title.",
+"cap": "The scene in OBS Studio with a first try of the key: folds, corners and edges are still green.",
 "pos": "b"
 }
 ],
@@ -57,12 +62,17 @@
 "src": "../../content/bprod/fig/lab5b.svg",
 "cap": "In an edit list, “Out” is the first frame that is not in the edit any more.",
 "pos": "b"
+},
+{
+"src": "../../content/bprod/fig/lab5b2.webp",
+"cap": "The clips A to E with name, time code, and the strip that check.py reads. Film: Big Buck Bunny, © Blender Foundation, CC BY 3.0.",
+"pos": "b"
 }
 ],
 "6": [
 {
 "src": "../../content/bprod/fig/lab6.webp",
-"cap": "One frame of sport.mp4. The left part has film grain, and grain costs many bits.",
+"cap": "One frame of sport.mp4. The camera moves fast, and grain costs many bits. Film: Big Buck Bunny, © Blender Foundation, CC BY 3.0.",
 "pos": "a"
 },
 {

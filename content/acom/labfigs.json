@@ -9,6 +9,11 @@
 "src": "../../content/acom/fig/lab1b.webp",
 "cap": "The running flowgraph shows the spectrum of the recording: four signals wait for you.",
 "pos": "b"
+},
+{
+"src": "../../content/acom/fig/lab1b2.svg",
+"cap": "The start of one real message from planes.bin. Four pulses say: here begins an airplane. Then each bit has two halves.",
+"pos": "b"
 }
 ],
 "2": [
@@ -19,7 +24,7 @@
 },
 {
 "src": "../../content/acom/fig/lab2b.webp",
-"cap": "The terrain profile that SPLAT! draws. The ground between both places is not flat.",
+"cap": "The direct way in the 3D view of terra.py: real heights of the San Bernardino Mountains. The red part of the ray is inside the rock. The profile below shows how much.",
 "pos": "b"
 }
 ],

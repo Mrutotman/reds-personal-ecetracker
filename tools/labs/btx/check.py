@@ -1,5 +1,5 @@
 """Checks your files:   python3 check.py WHAT FILE
-WHAT: fm (recording fm.iq), yagi (output of nec2c or xnec2c), ts (transport stream), hls (master playlist), station (folder with SPLAT! reports)
+WHAT: fm (recording fm.iq), listen (makes heard.wav from fm.iq, as a radio does), yagi (output of nec2c or xnec2c), ts (transport stream), hls (master playlist), station (folder with SPLAT! reports)
 Needs Python with numpy. ts and hls need ffprobe (FFmpeg)."""
 import glob, json, math, os, re, subprocess, sys
 import numpy as np
@@ -17,6 +17,13 @@ def fm(f):
     M = lp(m); D = lp(2 * m * c38); L, R = (M + D) / 2, (M - D) / 2; B = lambda y, q: 2 * abs(np.mean(y * np.exp(-2j * np.pi * q * t))); s1 = 20 * math.log10(B(L, 1000) / max(B(R, 1000), 1e-3) + 1e-9); s2 = 20 * math.log10(B(R, 400) / max(B(L, 400), 1e-3) + 1e-9); print(f"left channel {B(L, 1000) / 1000:.1f} kHz, right channel {B(R, 400) / 1000:.1f} kHz, separation {s1:.0f} and {s2:.0f} dB")
     if min(s1, s2) < 30: bad("left and right are mixed (or exchanged): the separation must be 30 dB. Check the phase of 19 and 38 kHz, and the levels of L+R and L-R")
     if abs(20 * math.log10(B(L, 1000) / max(B(R, 400), 1) + 1e-9)) > 1: bad("left and right must have the same level")
+def listen(f):
+    """an FM radio: demodulator, stereo decoder, de-emphasis 75 us (only if there is a pre-emphasis), 48 kHz"""
+    import wave
+    x = np.fromfile(f, np.complex64); m = np.angle(x[1:] * np.conj(x[:-1])) * 384000 / 2 / np.pi / 75000; n = len(m) // 8 * 8; m = m[:n]; S = np.fft.rfft(m); hz = np.arange(len(S)) * 384000 / n; lp = lambda y: np.fft.irfft(np.fft.rfft(y) * (hz < 15000), n)
+    P = np.fft.irfft(S * (abs(hz - 19000) < 60), n); pil = np.sqrt(np.mean(P ** 2)); mono = lp(m); o = [mono, mono]
+    if pil > .02: a = np.zeros(n, complex); H = np.fft.fft(P); H[n // 2:] = 0; a = np.fft.ifft(2 * H); a /= abs(a) + 1e-9; d = lp(-2 * m * (a ** 2).imag); o = [(mono + d) / 2, (mono - d) / 2]
+    y = np.stack(o, 1)[::8]; y = y / max(1e-6, abs(y).max()) * .8; w = wave.open("heard.wav", "wb"); w.setparams((2, 2, 48000, 0, "NONE", "")); w.writeframes((y * 32767).astype("<i2").tobytes()); w.close(); print(f"heard.wav: {len(y) / 48000:.1f} s, {'stereo' if pil > .02 else 'mono'}, left {np.sqrt(np.mean(y[:, 0] ** 2)):.2f}, right {np.sqrt(np.mean(y[:, 1] ** 2)):.2f}")
 def yagi(f):
     s = open(f, errors="replace").read(); z = re.findall(r"ANTENNA INPUT PARAMETERS.*?\n(?:.*\n){2}(.*)\n", s); g = {}
     P = re.findall(r"^\s*(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+[\d.]+", s.split("RADIATION PATTERNS")[1] if "RADIATION PATTERNS" in s else "", re.M)
@@ -62,7 +69,7 @@ def hls(f):
     for (bw, res, _), q in zip(R, lim):
         if bw > q * 1e6: bad(f"{res}: {bw / 1e6:.2f} Mbit/s, but at most {q} are allowed")
 def station(d):
-    N = dict(NORTH=66, PORT=60, VALLEY=66, EAST=54, RIDGE=66); erp = None; seen = {}
+    N = dict(RIVERSIDE=66, SANBERNARDINO=66, REDLANDS=66, CRESTLINE=66, HESPERIA=66); erp = None; seen = {}
     for f in glob.glob(os.path.join(d, "*-to-*.txt")):
         s = open(f, encoding="latin1").read(); a, b = re.search(r"([\w-]+)-to-(\w+)\.txt", os.path.basename(f)).groups()
         if b not in N or a != "STATION": continue
@@ -70,15 +77,17 @@ def station(d):
         loc = re.search(r"Site location: ([\d.]+) North / ([\d.]+) West", s); pos = (float(loc[1]), float(loc[2]))
     miss = [n for n in N if n not in seen]
     if miss: return bad(f"no report STATION-to-... for: {', '.join(miss)}")
-    print(f"site {pos[0]:.4f} N {360 - pos[1]:.4f} E, ground {gr:.0f} m, antenna {h:.0f} m, ERP {erp:.0f} W, {fq:.1f} MHz"); [print(f"  {n:7s} {v:5.1f} dBuV/m (needs {N[n]})") for n, v in sorted(seen.items())]
+    print(f"site {pos[0]:.4f} N {pos[1]:.4f} W, ground {gr:.0f} m, antenna {h:.0f} m, ERP {erp:.0f} W, {fq:.1f} MHz"); [print(f"  {n:13s} {v:5.1f} dBuV/m (needs {N[n]})") for n, v in sorted(seen.items())]
     for n, v in seen.items():
         if not v >= N[n]: bad(f"{n}: {v:.1f} dBuV/m, but {N[n]} are needed")
     if abs(fq - 98) > .3: bad("the frequency must be 98 MHz")
     if erp > 3050: bad("the ERP may be 3 kW at most")
     if h > 60.5: bad("the antenna may be 60 m above the ground at most")
-    S = dict(S1=(14.4000, 121.3000), S2=(14.5220, 121.4240), S3=(14.6600, 121.6200), S4=(14.7500, 121.1500)); w = [k for k, p in S.items() if math.hypot(p[0] - pos[0], p[1] - (360 - pos[1])) < .003]
+    S = dict(S1=(33.9617, 117.2802), S2=(34.2325, 117.2350), S3=(34.2229, 116.8929), S4=(34.0337, 117.0920)); w = [k for k, p in S.items() if math.hypot(p[0] - pos[0], p[1] - pos[1]) < .003]
     if not w: bad("the site is not one of the four that you can rent")
 if __name__ == "__main__":
-    if len(sys.argv) != 3 or sys.argv[1] not in CODES: sys.exit(__doc__)
+    if len(sys.argv) != 3 or sys.argv[1] not in (*CODES, "listen"): sys.exit(__doc__)
     if not os.path.exists(sys.argv[2]): sys.exit(f"{sys.argv[2]} is not here")
-    globals()[sys.argv[1]](sys.argv[2]); [print("  -", e) for e in E]; print(f"{len(E)} things to correct" if E else f"CODE {CODES[sys.argv[1]]}")
+    globals()[sys.argv[1]](sys.argv[2])
+    if sys.argv[1] == "listen": sys.exit()
+    [print("  -", e) for e in E]; print(f"{len(E)} things to correct" if E else f"CODE {CODES[sys.argv[1]]}")

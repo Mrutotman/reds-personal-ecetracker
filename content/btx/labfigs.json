@@ -38,7 +38,7 @@
 "4": [
 {
 "src": "../../content/btx/fig/lab4.webp",
-"cap": "The invented landscape with the station and the five towns. Brown and white places are hills.",
+"cap": "The first map: field of the station on Box Springs Mountain, computed by SPLAT!, on the real mountains. Behind the ridge, nobody hears you.",
 "pos": "a"
 },
 {
@@ -90,6 +90,11 @@
 "src": "../../content/btx/fig/lab9.svg",
 "cap": "From the microphone to five towns: the parts that you design.",
 "pos": "a"
+},
+{
+"src": "../../content/btx/fig/lab9b.webp",
+"cap": "The four sites that you can rent, on the real mountains.",
+"pos": "b"
 }
 ]
 }

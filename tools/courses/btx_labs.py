@@ -4,13 +4,13 @@ Z = ziplink("btx"); GR = ("GNU Radio", "https://wiki.gnuradio.org/index.php/Inst
 SETUP = r"""
 In this course you build the way from the studio to the listener: transmitter, antenna, coverage, cable and internet.
 
-**GNU Radio** (lab 1) makes the FM signal. **GNU Octave** (lab 2) measures digital TV. **NEC** with xnec2c or 4nec2 (lab 3) computes antennas. **SPLAT!** (lab 4 and the project) computes coverage over ground. **FFmpeg** and **VLC** (labs 6, 7) make transport streams and internet streams. **LibreOffice or Excel** (labs 5, 8) for the rest.
+**GNU Radio** (lab 1) makes the FM signal. **GNU Octave** (lab 2) measures digital TV. **NEC** with xnec2c or 4nec2 (lab 3) computes antennas. **SPLAT!** (lab 4 and the project) computes coverage over real mountains, and a page shows it in 3D. **FFmpeg** and **VLC** (labs 6, 7) make transport streams and internet streams. **LibreOffice or Excel** (labs 5, 8) for the rest.
 
 Ubuntu or WSL: `sudo apt install gnuradio octave nec2c xnec2c splat gnuplot ffmpeg python3-numpy`.
 
 Many labs have an automatic check: `python3 check.py fm fm.iq`. When all is right, it prints a **CODE**.
 
-**Never send without a license.** All labs stay inside your computer. A transmitter with an antenna needs a permit of the NTC, also for a few milliwatts.
+**Never send without a license.** All labs stay inside your computer. `voice.wav` is a real voice from LibriSpeech (speaker 5142, CC BY 4.0). A transmitter with an antenna needs a permit of the NTC, also for a few milliwatts.
 """
 lab(1, "Build an FM stereo transmitter", tool="GNU Radio", time="75 min", tested="Tested with GNU Radio 3.10.9", links=[Z, GR],
 goal="Turn a mono transmitter into stereo: sum, difference, pilot tone and a suppressed carrier. The check measures deviation and channel separation like a station monitor.",
@@ -28,7 +28,8 @@ steps="""
 7. Add all three parts, and connect the sum with the throttle.
 8. Look at the baseband: 0 to 15 kHz, 19 kHz, 23 to 53 kHz. Where are your two tones now?
 9. Check again. Then change the phase of the pilot by 0.5 rad. What happens to the separation?
-10. Add **FM Preemphasis** in front of left and right. Why does a real station need it, and a limiter too?""",
+10. Add **FM Preemphasis** in front of left and right. Why does a real station need it, and a limiter too?
+11. **Send a real voice:** replace the left tone by a **Wav File Source** with `voice.wav` (48 kHz), a **Rational Resampler** (interpolation 8), and a Multiply Const of 0.6. Set the block Head to 4600000 samples. After the run, `python3 check.py listen fm.iq` works like a radio: it writes `heard.wav`. Put on headphones: on which ear is the voice, and on which one the tone?""",
 checks=r"""
 num :: The CODE :: 4261 :: 0 ::  :: Deviation, pilot and separation. :: check.py fm.
 num :: Bandwidth by Carson :: 256 :: 0.5 :: kHz :: 2 · (75 + 53). :: Stations have 200 kHz, so the rest must be small.
@@ -101,34 +102,38 @@ mc :: You mount the horizontal Yagi vertically, but the station sends horizontal
 The gain is good, but the VSWR is bad :: First set the distance to the reflector (0.5 to 0.6 m), then the length of the dipole.
 """, sol="Reflector 1.568 m at 0, dipole 1.440 m at 0.587, directors 1.336 m at 1.131 and 1.267 m at 2.007 m: 43.6 Ω, VSWR 1.15, 9.25 dBi, front to back 20.9 dB.", more="Put two of them above each other with 2 m of distance. How much gain do you win?")
 
-lab(4, "Coverage of an FM station", tool="SPLAT!", time="75 min", tested="Tested with SPLAT! 1.4.2. Radio Mobile is not tested", links=[Z, SP, RM],
-goal="Compute the field strength in five towns, draw the coverage map, and find out what helps more: power, height or another hill.",
+lab(4, "Coverage of an FM station", tool="SPLAT!", time="90 min", tested="Tested with SPLAT! 1.4.2. Radio Mobile is not tested", links=[Z, SP, RM],
+goal="Put a station on a **real mountain**, compute the field strength in five real towns, and see the coverage on the mountains in 3D. Find out what helps more: power, height or another mountain.",
 hand=r"""
 Transmitter 1 kW, cable loss 1.2 dB, antenna 4.2 dBd.
 $ ERP&=P\cdot10^{(G-L)/10}
 $ E&=\sqrt{\frac{30\cdot1.64\cdot ERP}{d^2}}
-Compute the ERP. Then the field in free space for 1 kW ERP at 22 km, in mV/m and in dBµV/m.""",
+Compute the ERP. Then the field in free space for 1 kW ERP at 10.7 km, in mV/m and in dBµV/m.""",
 steps="""
 1. Do the calculation by hand.
-2. In the folder `splat`: `python3 make_map.py` makes an invented landscape.
-3. Read `station.qth` (place, 30 m high) and `station.lrp` (98 MHz, horizontal, 1000 W ERP).
-4. For each town: `splat -t station.qth -r port.qth -metric -d .`, then read "Field strength" in `STATION-to-PORT.txt`. Do the same for north, valley, east, ridge.
+2. In the folder `splat`: `python3 terra.py map` writes the map: Riverside, San Bernardino and the mountains behind, with heights measured from space.
+3. Read `station.qth` (Box Springs Mountain, 30 m high) and `station.lrp` (98 MHz, horizontal, 1000 W ERP).
+4. For each town: `splat -t station.qth -r riverside.qth -metric -d .`, then read "Field strength" in `STATION-to-RIVERSIDE.txt`. Do the same for sanbernardino, redlands, yucaipa, crestline.
 5. A town needs 66 dBµV/m for good stereo, a rural area 54. Who gets it?
-6. Ten times the power: change the last line of `station.lrp` to 10000. How many dB more?
-7. Double the height: 60 m. Which towns get more, which one almost nothing? Look at the profile (`-p profile.png`).
-8. Map: `splat -t station.qth -L 10 -metric -d . -R 60 -o map`. Find the shadows behind the mountains.
-9. Make a map for a real hill of your town with Radio Mobile Online. It needs a free account and has only amateur frequencies, so take the 144 MHz band instead of FM.""",
+6. The whole map: `python3 terra.py cover station.qth`. SPLAT! computes 1.6 million points, and the page shows them on the mountains. Turn it, and find the shadows.
+7. Ten times the power: change the last line of `station.lrp` to 10000. How many dB more does each town get? Does CRESTLINE hear you now?
+8. Look why: `python3 terra.py show station.qth crestline.qth`.
+9. Double the height: 60 m. Which towns get more, which one almost nothing?
+10. Move the station to another mountain: click on the map, take the place of the page, and compute the map again.
+11. Do it for a real hill of your province: `README.md` shows how to load its tile.""",
 checks=r"""
 num :: ERP of the hand example :: 1995 :: 1 :: W :: 1000 · 10^0.3. :: 4.2 − 1.2 = 3 dB.
-num :: Field in free space at 22 km for 1 kW :: 80.1 :: 0.5 :: dBµV/m :: 10.1 mV/m. :: √49200/22000 V/m.
-num :: Field in PORT with 1 kW and 30 m :: 66.1 :: 1 :: dBµV/m :: Just good enough for stereo. :: "Field strength at PORT".
-num :: Towns with 66 dBµV/m or more :: 1 :: 0 ::  :: Only PORT. RIDGE has 63, the others about 50. :: Read all five reports.
+num :: Field in free space at 10.7 km for 1 kW :: 86.3 :: 0.5 :: dBµV/m :: 20.7 mV/m. :: √49200/10700 V/m.
+num :: Field in RIVERSIDE with 1 kW and 30 m :: 84.3 :: 1 :: dBµV/m :: Only 2 dB less than in free space. :: "Field strength at RIVERSIDE".
+num :: Towns with 66 dBµV/m or more :: 3 :: 0 ::  :: RIVERSIDE, SANBERNARDINO and REDLANDS. :: Read all five reports.
 num :: Gain for ten times the power :: 10 :: 1 :: dB :: The same in every town. :: 10 log 10.
-mc :: NORTH gets only 50 dBµV/m, because a mountain stands between. What helps best? :: A better site, or a small second transmitter behind the mountain :: Ten times the power :: A red antenna :: More bass :: Ten times the power gives only 60 dBµV/m.
+mc :: CRESTLINE gets only 7 dBµV/m, because a mountain stands between. What helps best? :: A better site, or a small second transmitter behind the mountain :: Ten times the power :: A red antenna :: More bass :: Ten times the power gives only 17 dBµV/m.
+num :: Field in CRESTLINE with 1 kW from Strawberry Peak (34.2325, 117.2350, 30 m) :: 89.7 :: 1.5 :: dBµV/m :: 83 dB more, without one watt more. :: Change `station.qth`.
 """, fixes="""
 "No field strength" in the report :: The last line of `station.lrp` (ERP) is missing.
-SPLAT! does not stop :: Stop it with Ctrl+C, and move the receiver by 0.002°. This happens with some points here.
-""", sol="1 kW, 30 m: PORT 66.1, RIDGE 63.2, VALLEY 54.4, NORTH 49.9, EAST 48.7 dBµV/m.\n60 m: PORT 66.9, RIDGE 63.9, but VALLEY only 50.5: the model changes between several ways over the hills.", more="Compute the field for 90% of the time instead of 50%, and explain the difference.")
+All heights are 0 m :: Run `python3 terra.py map` first, and use `-d .` in the same folder.
+SPLAT! does not stop :: Stop it with Ctrl+C, and move the receiver by 0.002°. This happens with a few points.
+""", sol="Box Springs, 1 kW, 30 m: RIVERSIDE 84.3, SANBERNARDINO 75.2, REDLANDS 72.0, YUCAIPA 57.6, CRESTLINE 6.8 dBµV/m.\nThe steep side of the San Bernardino Mountains, 1000 m high, stands between the station and Crestline.", more="Compute the field for 90% of the time instead of 50%, and explain the difference.")
 
 lab(5, "Up to the satellite and back", tool="LibreOffice or Excel", time="60 min", tested="Numbers tested with Python", links=[Z, LO],
 goal="Aim a dish at a satellite, compute its link with and without rain, and choose the modulation. The result is a sheet that works for each town.",
@@ -170,7 +175,7 @@ $ R=5.274\cdot8\cdot\frac{188}{204}
 Compute the bit rate. How many HD programs with 6 Mbit/s fit, if 5% are for tables?""",
 steps="""
 1. Do the calculation by hand.
-2. Choose two short videos of your own, or let FFmpeg make pictures: `-f lavfi -i testsrc2=size=1280x720:rate=30:duration=20` and tones `-f lavfi -i sine=440:sample_rate=48000:duration=20`.
+2. Choose two short videos of your own, take the film of the Broadcast Production labs (`footage/bunny.mp4`), or let FFmpeg make pictures: `-f lavfi -i testsrc2=size=1280x720:rate=30:duration=20` and tones `-f lavfi -i sine=440:sample_rate=48000:duration=20`.
 3. The order: 101 "Campus News" and 102 "Campus Sport" (video and sound), 103 "Campus Radio" (sound only).
 4. H.264 with 2.8 Mbit/s, key frame every 2 s, AAC 128 kbit/s.
 5. Programs: `-program program_num=101:title="Campus News":st=0:st=1`, and the same for the others. `st` is the number of the output stream.
@@ -200,7 +205,7 @@ $ V&=\frac{R\,t}{8}
 Compute the rate at the server, and the data volume in GB.""",
 steps="""
 1. Do the calculation by hand.
-2. Take a video with 20 s or more (your own, or `testsrc2`).
+2. Take a video with 20 s or more: your own, or `footage/bunny.mp4` from the zip of the Broadcast Production labs. A real film shows you what each rate does to grass and hair.
 3. Three versions: 426 × 240 (at most 0.6 Mbit/s in the playlist), 640 × 360 (1.2), 1280 × 720 (3.2). Use `-filter_complex` with `split` and `scale`.
 4. The pieces have 4 seconds, and begin at the same time in all versions: `-g 120 -keyint_min 120 -sc_threshold 0`. Why?
 5. `-f hls -hls_time 4 -hls_playlist_type vod -master_pl_name master.m3u8 -var_stream_map "v:0,a:0 v:1,a:1 v:2,a:2" v%v.m3u8`.
@@ -256,25 +261,25 @@ lab(9, "Final project: a radio station for the valley", m=8, project=True, tool=
 goal="""The university gets a license for 98.0 MHz with at most 3 kW ERP. Four sites are for rent. Find the right one, design the way from the studio to the antenna, and prove that five towns can hear you.
 
 | Site | Place | Rent for a month
-| S1 | 14.4000 N, 121.3000 E | ₱40,000
-| S2 | 14.5220 N, 121.4240 E | ₱55,000
-| S3 | 14.6600 N, 121.6200 E | ₱90,000
-| S4 | 14.7500 N, 121.1500 E | ₱35,000
+| S1 | Box Springs Mountain, 33.9617, 117.2802 | ₱40,000
+| S2 | Strawberry Peak, 34.2325, 117.2350 | ₱90,000
+| S3 | Snow Summit, 34.2229, 116.8929 | ₱75,000
+| S4 | Crafton Hills, 34.0337, 117.0920 | ₱35,000
 
-Needed field: NORTH 66, PORT 60, VALLEY 66, EAST 54, RIDGE 66 dBµV/m. The antenna may be 60 m high at most.""",
+The mountains and towns are real, only the rents are invented. Needed field: 66 dBµV/m in RIVERSIDE, SANBERNARDINO, REDLANDS, CRESTLINE and HESPERIA. The antenna may be 60 m high at most.""",
 hand=r"""
 The transmitter has 1.5 kW. The cable has 80 m with 0.7 dB for 100 m, and 0.3 dB for connectors and filter.
 $ ERP=P\cdot10^{(G-L)/10}
 Compute the loss. Which antenna gain (dBd) do you need for 3 kW ERP?""",
 steps="""
 1. Do the calculation by hand.
-2. Lab 4 has all files. For each site, write `station.qth` (the longitude to the west: 360 − E), and 3000 W into `station.lrp`.
+2. Lab 4 has all files. For each site, write `station.qth`, and 3000 W into `station.lrp`.
 3. Compute all five towns for all four sites. Make a table with 20 numbers.
 4. Choose the site. Put the five reports into one folder, and run `python3 check.py station folder`.
-5. How low can the antenna be? How small can the power be? Give each town at least 0.5 dB of reserve.
-6. Draw the coverage map with `-L 10 -R 60`, and mark the towns.
+5. How low can the antenna be? How small can the power be? Give each town at least 0.5 dB of reserve. Then answer: is the license for 3 kW needed at all?
+6. Show the coverage in 3D: `python3 terra.py cover station.qth`. The town YUCAIPA lies in a shadow. Plan a small second transmitter at S4 for it.
 7. **Antenna:** design one bay (a dipole, or a Yagi if one direction is enough) with NEC, and stack it for the gain you need.
-8. **Studio link:** the studio is in VALLEY. Plan a link to the site at 950 MHz or 7 GHz: distance, Fresnel zone, level, margin.
+8. **Studio link:** the studio is in REDLANDS. Plan a link to the site at 950 MHz or 7 GHz: distance, Fresnel zone, level, margin.
 9. **Signal:** use your stereo flowgraph from Lab 1 with real music, and check the deviation with the limiter.
 10. **Site:** power supply with generator and UPS, air conditioner, lightning protection and earth (below 5 Ω), fence with the safe distance from Lab 8, lamp on the tower.
 11. **Money:** investment, and the cost of one month: rent, electricity (transmitter with 65% efficiency, 24 hours), people.
@@ -285,11 +290,13 @@ num :: The CODE :: 9713 :: 0 ::  :: Site, height, power and five towns. :: check
 num :: Loss of cable, connectors and filter :: 0.86 :: 1 :: dB :: 0.56 + 0.3. :: 80 m of 100 m.
 num :: Antenna gain for 3 kW ERP :: 3.87 :: 1.5 :: dBd :: 3.01 + 0.86. :: 3 kW/1.5 kW = 3 dB.
 num :: Power from the grid with an efficiency of 65% :: 2.31 :: 1 :: kW :: 1.5/0.65. :: Without the air conditioner.
-num :: Number of the right site (1 to 4) :: 3 :: 0 ::  :: The highest mountain. The others do not reach NORTH. :: Table with 20 numbers.
+num :: Number of the right site (1 to 4) :: 2 :: 0 ::  :: It stands on the edge: it sees the valley in the south and the desert in the north. S3 is 600 m higher, but behind the edge. :: Table with 20 numbers.
 mc :: The most expensive site needs the least power. How do you decide? :: Compare the cost of ten years: rent, electricity, transmitters, and who can hear you :: Always the cheapest rent :: Always the highest site :: By the view :: Life cycle cost.
+num :: Smallest ERP at the right site (60 m) that still gives RIVERSIDE 66 dBµV/m :: 102 :: 6 :: W :: 80.7 − 66 = 14.7 dB less than 3 kW. :: 3000/10^(1.47).
+num :: Smallest ERP of a second transmitter at S4 (30 m) for 66 dBµV/m in YUCAIPA :: 56 :: 7 :: W :: 1 kW gives 78.5 dBµV/m. :: 12.5 dB less than 1 kW.
 """, fixes="""
-"the site is not one of the four" :: The longitude in the file is 360 − E: S3 has 238.3800.
+"the site is not one of the four" :: Copy the numbers of the table. SPLAT! counts the longitude to the west, so they have no minus sign.
 "no report STATION-to-…" :: The name in the first line of `station.qth` must be STATION.
-VALLEY is suddenly weak :: With a low antenna, the top of the mountain itself is in the way. Go higher.
-""", sol="S3, 60 m, 3 kW: NORTH 70.0, PORT 60.6, VALLEY 86.4, EAST 67.3, RIDGE 68.6 dBµV/m.\nWith 30 m, VALLEY falls to 46 dBµV/m. With 2 kW, PORT has only 58.9.", more="Add a small second transmitter for a valley without reception, on the same frequency, and plan the delay between both.")
-if __name__ == "__main__": write("btx", SETUP); pack("btx")
+RIVERSIDE is suddenly weak :: With a low antenna, the top of the mountain itself is in the way. Go higher than 20 m.
+""", sol="S2, 60 m, 3 kW: RIVERSIDE 80.7, SANBERNARDINO 87.8, REDLANDS 85.2, CRESTLINE 94.7, HESPERIA 84.2 dBµV/m.\nWith 25 m it still works, with 18 m RIVERSIDE has only 58.9. S1 does not reach Crestline and Hesperia, S3 not Riverside and San Bernardino, S4 none of the five.", more="Add a small second transmitter for a valley without reception, on the same frequency, and plan the delay between both.")
+if __name__ == "__main__": write("btx", SETUP); pack("btx", shared={"splat": "terra"})
